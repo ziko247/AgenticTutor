@@ -1,10 +1,27 @@
 # Source du chapitre « Types de base et variables »
 
-Ce chapitre en français fait partie de la formation « Initiation à Python » d’InseeFrLab. Romain Avouac en est l’auteur principal. Le dépôt crédite aussi Yves-Laurent Bénichou, Olivier Chateau, Thomas Faria et Antoine Palazzolo.
+Ce chapitre bilingue fait partie de la formation « Initiation à Python » d’InseeFrLab. Romain Avouac en est l’auteur principal. Le dépôt crédite aussi Yves-Laurent Bénichou, Olivier Chateau, Thomas Faria et Antoine Palazzolo.
 
 - Fichier d’origine : `source/fundamentals/types-variables/tutorial.qmd`.
 - Révision importée : `05bebb86e404c2e757b0cdee054aa292598b338a`.
 - Licence : MIT. La notice originale figure dans [LICENSE](LICENSE).
-- État : source importée à l’identique, en attente de revue pédagogique pour le chapitre « Premiers programmes » de Python, niveau 1.
+- SHA-256 avant et après renommage : `5ede51a8184cdeb3a5c5c1b929999e5b0f27b8d67e63633d48dba4a88e3098b6`.
 
 [Fichier d’origine à cette révision](https://github.com/InseeFrLab/formation-python-initiation/blob/05bebb86e404c2e757b0cdee054aa292598b338a/source/fundamentals/types-variables/tutorial.qmd) · [Chapitre publié](https://inseefrlab.github.io/formation-python-initiation/source/fundamentals/types-variables/tutorial.html)
+
+## Trois versions à relire pour le niveau 1 de Python
+
+| Version | Contenu |
+| --- | --- |
+| [Pas à pas](../../adaptations/python/types-variables/types-variables-guided.qmd) | Explications détaillées en français, avec des questions avant les calculs et une lecture des résultats. |
+| [Standard](types-variables-standard.qmd) | Original bilingue renommé, conservé à l’octet près. Utiliser le profil Quarto `fr` pour la version française. |
+| [En bref](../../adaptations/python/types-variables/types-variables-concise.qmd) | Rappels de syntaxe et explications courtes en français. |
+
+AgenticTutor a produit les deux adaptations par IA à partir du profil français de la révision indiquée ci-dessus. Chaque fichier reprend les sections Nombres, Chaînes de caractères, Variables et Exercices dans l’ordre du TP. Le code, les erreurs volontaires et toute la section Exercices, corrigés compris, restent identiques. Les adaptations se lisent sans sélectionner de profil Quarto. Conserver la [notice MIT](LICENSE) avec les copies.
+
+Ces supports attendent une revue pédagogique avant leur découpage en leçons. L’application ne les charge pas encore.
+
+## Points à vérifier dans les corrigés d’origine
+
+- Questions de compréhension, réponse 8. La restriction de `len()` aux séquences est inexacte. La fonction compte aussi les clés d’un dictionnaire.
+- Les `f-strings`, premier cas. La question porte sur `format()`, qui accepte un entier. L’erreur illustrée dans la solution vient de la concaténation directe d’une chaîne et d’un entier avec `+`.

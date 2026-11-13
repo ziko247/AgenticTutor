@@ -1,5 +1,7 @@
 # Contenus pédagogiques versionnés
 
+- `sources/` conserve les originaux et leurs licences. La [fiche InseeFrLab](sources/inseefrlab/README.md) réunit les trois versions du TP Python et les points à relire.
+- `adaptations/` contient les variantes françaises proposées pour la revue pédagogique.
 - `curricula/` : notions, objectifs, liens de prérequis et parcours du domaine pilote.
 - `resources/` : ressources dont l'utilisation et la publication sont autorisées.
 - `exercises/` : exercices avec notions, difficultés, indices et corrections de référence.
@@ -7,7 +9,7 @@
 
 La banque de démonstration regroupe dix fichiers JSON dans `exercises/`, un par langage. Chaque exercice original possède un identifiant stable, un extrait à lire, une question, un indice, une réponse et trois explications. Git conserve les versions. Ces contenus de développement attendent une validation pédagogique.
 
-Le score du diagnostic suggère « Avec une image » sous 10/20, « Pas à pas » de 10 à 14 et « L’essentiel » à partir de 16. Le choix du lecteur vaut pour la séance en cours.
+Pour les exercices de démonstration, le score du diagnostic suggère « Avec une image » sous 10/20, « Pas à pas » de 10 à 14 et « L’essentiel » à partir de 16. Le choix du lecteur vaut pour la séance en cours.
 
 Chaque élément devra avoir un identifiant stable, une version, une origine/licence et un statut de validation. Seuls les contenus validés pourront être utilisés par le tuteur. Les changements de correction doivent rester rattachables aux anciennes tentatives.
 

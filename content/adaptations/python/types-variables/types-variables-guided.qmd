@@ -1,0 +1,846 @@
+# Types de base et variables (Pas à pas)
+
+<!-- Adaptation française par IA pour AgenticTutor, à relire. InseeFrLab, source/fundamentals/types-variables/tutorial.qmd, profil fr, révision 05bebb86e404c2e757b0cdee054aa292598b338a. Copyright (c) 2021 InseeFrLab. Licence MIT et crédits dans ../../../sources/inseefrlab/. -->
+
+Combien font `8 + 9` ? Et si l’on veut afficher le résultat dans une phrase ? Dans ce TP, nous allons faire quelques calculs, manipuler du texte et donner un nom aux résultats pour pouvoir les réutiliser. Exécutez les cellules dans l’ordre. Certaines provoquent volontairement une erreur. Prenez le temps de lire le message avant de passer à la suivante.
+
+## Nombres
+
+### Types de nombres
+
+Pour compter les pages d’un livre, on utilise un nombre entier. Pour en indiquer le prix, on peut avoir besoin de décimales. Python distingue ces deux façons d’écrire un nombre.
+
+- `3` est un entier, de type `int` (de l’anglais *integer*).
+
+- `3.14` est un nombre à virgule flottante, de type `float`. En Python, on écrit un point à la place de la virgule décimale.
+
+Pour connaître le type d’un objet, on le place entre les parenthèses de `type`. Comparez les résultats des deux cellules.
+
+```{python}
+type(3)
+```
+
+```{python}
+type(3.14)
+```
+
+Que devient `3` si on le convertit en nombre à virgule flottante ? La fonction `float` donne `3.0`. La quantité reste la même. Pour vérifier ce qui a changé, la deuxième cellule demande le type du résultat.
+
+```{python}
+# Conversion en float
+float(3)
+```
+
+```{python}
+# Conversion en float
+type(float(3))
+```
+
+Dans l’autre sens, `int` donne la partie entière. Quel résultat attendez-vous pour `3.79` ?
+
+```{python}
+# Conversion en int
+int(3.79)
+```
+
+On obtient `3`. La conversion supprime la partie décimale sans arrondir à l’entier le plus proche. C’est ce qu’on appelle une troncature.
+
+On peut aussi écrire un nombre en notation scientifique. Dans `2e3`, le `3` indique la puissance de dix. On lit « deux fois dix à la puissance trois », soit `2000.0`. Vérifiez le type de ce nombre dans la cellule suivante.
+
+```{python}
+2e3
+```
+
+```{python}
+type(2e3)
+```
+
+### Opérations arithmétiques de base
+
+Python utilise les signes habituels pour l’addition et la soustraction. Sur le clavier, on écrit `*` pour multiplier et `/` pour diviser. Essayez de prévoir chaque résultat, surtout celui de la division.
+
+```{python}
+# Addition
+8 + 9
+```
+
+```{python}
+# Soustraction
+5 - 2
+```
+
+```{python}
+# Multiplication
+2 * 6
+```
+
+```{python}
+# Division
+9 / 4
+```
+
+Le résultat de `9 / 4` est `2.25`. Que se passe-t-il si le diviseur vaut zéro ?
+
+```{python}
+# Division par 0
+3 / 0
+```
+
+Python interrompt le calcul. Ici, le diviseur est écrit dans le code. Dans un calcul statistique, il peut provenir d’une étape précédente. Si vous travaillez avec NumPy ou pandas, vérifiez aussi les valeurs qui servent de diviseurs.
+
+::: {.callout-tip title="Lire un message d’erreur"}
+Commencez par la dernière ligne du message. `ZeroDivisionError` donne le nom de l’exception et « division by zero » en précise la cause.
+
+Remontez ensuite dans le `Traceback`. Ce compte rendu indique les étapes qui ont conduit à l’erreur. La ligne à examiner ici est `3 / 0`. Si le message vous est inconnu, son nom et sa description sont de bons termes de recherche.
+:::
+
+Reprenons `9 / 4`. Avec neuf cartes, combien de paquets complets de quatre peut-on former ? Deux paquets, et il reste une carte. L’opérateur `//` donne le quotient entier et `%` donne le reste.
+
+```{python}
+# Division euclidienne : quotient
+9 // 4
+```
+
+```{python}
+# Division euclidienne : reste
+9 % 4
+```
+
+Pour une puissance, on écrit deux astérisques. Le calcul `2 ** 5` revient à multiplier cinq facteurs égaux à 2. Pour obtenir la racine carrée d’un nombre positif, on utilise l’exposant `0.5`.
+
+```{python}
+# Puissance
+2 ** 5
+```
+
+```{python}
+# Racine carrée
+5 ** 0.5
+```
+
+Dans le calcul suivant, commencez par les parenthèses. Il reste `2 + 5 * 6`. La multiplication passe avant l’addition, ce qui donne `32`.
+
+```{python}
+# Ordre des opérations : convention usuelle
+2 + 5 * (10 - 4)
+```
+
+## Chaînes de caractères
+
+Un code postal peut commencer par un zéro. Si on veut conserver ce zéro, on peut écrire le code sous forme de texte. En Python, on appelle ce texte une chaîne de caractères (*string*). Les chaînes utilisent [Unicode](https://fr.wikipedia.org/wiki/Unicode) et peuvent contenir des lettres de différents alphabets, des chiffres, des espaces, des signes de ponctuation ou des émojis.
+
+Comment Python reconnaît-il le début et la fin du texte ?
+
+### Définition
+
+On peut entourer le texte d’apostrophes ou de guillemets doubles. Repérez le signe qui ouvre chaque chaîne et celui qui la ferme.
+
+```{python}
+# Première manière 
+'mot'
+```
+
+```{python}
+# Deuxième manière
+"ça fonctionne aussi"
+```
+
+Dans la cellule suivante, regardez où Python rencontre la deuxième apostrophe.
+
+```{python}
+# Mais attention au mélange des deux !
+'l'apostrophe, quelle catastrophe'
+```
+
+Pour Python, la chaîne se termine juste après le `l`. Il essaie ensuite de lire le reste de la phrase comme du code et signale une erreur de syntaxe.
+
+::: {.callout-note title="Erreurs de syntaxe et exceptions"}
+Comparez cette erreur avec celle de la division par zéro. À quel moment Python s’arrête-t-il ?
+
+- Avec l’apostrophe mal placée, Python ne peut même pas lire la cellule en entier. Il signale une `SyntaxError` avant de l’exécuter. Le repère sous la ligne indique où il a détecté le problème. La cause peut se trouver un peu avant.
+
+- La division `3 / 0` respecte les règles d’écriture de Python. C’est au moment du calcul qu’une exception se produit.
+
+Il faut corriger la syntaxe pour pouvoir exécuter la cellule. Pour une exception, on peut prévoir une réponse dans le programme. Par exemple, si un diviseur vaut zéro dans une série de calculs, on peut choisir de signaler une valeur manquante et poursuivre la série.
+:::
+
+Pour écrire une apostrophe au milieu du texte, ouvrons et fermons la chaîne avec des guillemets doubles.
+
+```{python}
+"l'apostrophe, aucun problème"
+```
+
+Si le texte contient des guillemets doubles, on peut l’entourer d’apostrophes.
+
+```{python}
+'les guillemets, "aucun problème"'
+```
+
+### La fonction `print`
+
+Comparez ces deux cellules dans un notebook Jupyter. La première vous montre la valeur de la chaîne avec ses guillemets. La seconde demande à `print` d’afficher le texte. Par défaut, `print` passe à la ligne après l’affichage.
+
+```{python}
+# Affichage de la chaîne "moi"
+"moi"
+```
+
+```{python}
+# Affichage de la chaîne "moi" avec print
+print("moi")
+```
+
+Écrivons maintenant deux chaînes dans une seule cellule, sans appeler `print`. Combien de lignes de texte voyez-vous en sortie ?
+
+```{python}
+# Qui va être affiché ?
+"moi"
+"non moi"
+```
+
+Par défaut, Jupyter montre le résultat de la dernière expression de la cellule. Ici, on ne voit donc que `"non moi"`. Pour afficher les deux messages, appelons `print` à chaque ligne.
+
+```{python}
+# Et cette fois ?
+print("moi")
+print("moi aussi")
+```
+
+### Longueur d'une chaîne
+
+Comptez les caractères de la phrase suivante, puis comparez votre réponse à celle de `len`. L’apostrophe, les espaces et chacun des deux chiffres comptent. Les guillemets qui délimitent le texte restent en dehors du décompte.
+
+```{python}
+len("J'ai 19 charactères")
+```
+
+Que se passe-t-il s’il ne reste qu’une lettre ? En Python, `"a"` est encore une chaîne, de type `str`. Sa longueur vaut `1`. Les deux appels à `print` permettent de vérifier ces deux informations dans la même cellule.
+
+```{python}
+print(type("a"))
+print(len("a"))
+```
+
+### Indexation
+
+Une chaîne est une séquence. On peut imaginer un numéro sous chaque caractère, espaces compris. Ce numéro s’appelle un indice. Pour lire le caractère à un indice donné, on écrit cet indice entre crochets `[]` après la chaîne.
+
+Pour extraire plusieurs caractères, on indique les limites de la portion à lire. Dans `x[a:b:c]`, on part de l’indice `a`, on s’arrête avant `b` et on avance de `c` positions à chaque fois. Si on omet le pas `c`, on avance d’une position.
+
+Le premier indice est `0`. Dans le mot « une », le `u` est donc à l’indice `0`, le `n` à l’indice `1` et le `e` à l’indice `2`.
+
+```{python}
+"une séquence que l'on va indexer"
+```
+
+```{python}
+# Premier élémént
+"une séquence que l'on va indexer"[0]
+```
+
+```{python}
+# Deuxième élémént
+"une séquence que l'on va indexer"[1]
+```
+
+On peut aussi compter depuis la fin. L’indice `-1` désigne le dernier caractère, ici la lettre `r`.
+
+```{python}
+# Dernier élémént
+"une séquence que l'on va indexer"[-1]
+```
+
+L’espace après « une » occupe l’indice `3`. L’indice `4` correspond donc au `s` de « séquence ». En laissant la limite de droite vide, on lit jusqu’à la fin.
+
+```{python}
+# Extraire tout à partir d'un certain caractère
+"une séquence que l'on va indexer"[4:]
+```
+
+Cette fois, on part du début. La limite `12` est exclue. Le dernier caractère retenu est celui d’indice `11`.
+
+```{python}
+# Extraire tout jusqu'à un certain caractère
+"une séquence que l'on va indexer"[:12]
+```
+
+En combinant les deux limites, quel mot reste-t-il ? Les indices `4` à `11` donnent les huit lettres de « séquence ».
+
+```{python}
+# Extraire un sub-string
+"une séquence que l'on va indexer"[4:12]
+```
+
+Le troisième nombre règle le pas. À partir de l’indice `4`, on prend un caractère sur deux, aux indices `4`, `6`, `8` et ainsi de suite.
+
+```{python}
+# Extraire tous les 2 caractères, à partir de la 4 ème position
+"une séquence que l'on va indexer"[4::2]
+```
+
+Avec un pas de `-1` et les deux limites vides, on part de la fin et on recule d’un caractère à la fois.
+
+```{python}
+# Inverser une séquence
+"une séquence que l'on va indexer"[::-1]
+```
+
+Un entier comme `2` n’est pas une séquence. Quand on lui demande le caractère d’indice `3`, Python signale une erreur de type (`TypeError`).
+
+```{python}
+2[3]
+```
+
+### Quelques propriétés utiles
+
+Entre deux chaînes, `+` met les textes bout à bout. C’est la concaténation. Repérez l’espace juste avant le guillemet qui ferme la première chaîne. C’est lui qui sépare les deux parties de l’adresse.
+
+```{python}
+# Concaténation de strings
+"mon adresse est : " + "10 rue des Peupliers"
+```
+
+Avec `*` et un entier, on répète la chaîne entière. Le tiret et les espaces sont répétés eux aussi.
+
+```{python}
+# Répétition
+"echo - " * 5
+```
+
+### Quelques méthodes utiles
+
+Pour connaître la longueur d’une chaîne, on a placé le texte entre les parenthèses de `len`. Pour le mettre en majuscules, on écrit d’abord la chaîne, puis un point et `upper()`. On dit qu’on appelle une méthode de la chaîne.
+
+La forme générale est `objet.methode(parametres)`. Certaines méthodes intégrées (*built-in*) s’utilisent sans argument. Les parenthèses restent obligatoires pour les appeler. Comparez `upper()` et `lower()`. Que deviennent les chiffres ?
+
+```{python}
+# Mettre en majuscules
+"sequence 850".upper()
+```
+
+```{python}
+# Mettre en minuscules
+"sequence 850".lower()
+```
+
+Pour découper un texte en mots, on peut appeler `split()`. Remarquez les quatre espaces après « séquence ». Sans argument, `split()` traite une suite d’espaces comme une seule séparation.
+
+```{python}
+# Séparer les mots selon les espaces
+"une séquence    à séparer".split()
+```
+
+On peut aussi choisir le séparateur. Ici, `split("-")` coupe le texte à chaque tiret et conserve les espaces à l’intérieur de chaque partie.
+
+```{python}
+# Séparer les mots selon un caractère arbitraire
+"pratique pour faire des sous-séquences".split("-")
+```
+
+Pour réutiliser une phrase avec plusieurs adresses, on peut laisser un emplacement vide, marqué par `{}`. La méthode `format` y insère la valeur fournie entre parenthèses.
+
+```{python}
+# Utiliser les strings comme templates
+"mon adresse est : {}".format("10 rue des Peupliers")
+```
+
+### Pour aller plus loin avec les *strings*
+
+La [documentation officielle](https://docs.python.org/3/library/stdtypes.html#string-methods) décrit les autres méthodes des chaînes. Dans les exercices, vous pourrez y chercher comment compter les occurrences d’une lettre ou repérer sa première position.
+
+## Variables
+
+Si l’on veut faire plusieurs calculs à partir du même nombre, on peut lui donner un nom. Pensez à une étiquette que l’on pourra déplacer sur une autre valeur.
+
+Ce nom est une variable. Une fois qu’on lui a associé une valeur, on peut utiliser le nom dans les calculs suivants.
+
+### Assignation et opérations
+
+L’assignation s’écrit `nom_de_la_variable = objet`. Dans `x = 5`, Python lit la valeur à droite du signe `=` et l’associe au nom `x`, à gauche. La deuxième ligne demande à Jupyter de montrer ce que désigne `x`.
+
+```{python}
+x = 5
+x
+```
+
+On peut maintenant poser la même question qu’au début du TP. Quel est le type de la valeur désignée par `x` ?
+
+```{python}
+type(x)
+```
+
+Essayez d’ajouter `5` à `x`. Le résultat vaut `10`. A-t-on changé la valeur de `x` pour autant ?
+
+```{python}
+x + 5
+```
+
+Comme on n’a rien réaffecté à `x`, il désigne toujours `5`. Dans la cellule suivante, remplacez les deux `x` par `5` sur le papier. Python calcule `5 + 2 * 5` puis associe le résultat, `15`, à un nouveau nom, `y`.
+
+```{python}
+y = x + 2*x
+y
+```
+
+On peut déplacer l’étiquette `x`. Dans les deux premières lignes, elle passe de l’entier `3` à la chaîne `"blabla"`. Quel type indiquera la dernière ligne ?
+
+```{python}
+x = 3
+x = "blabla"
+type(x)
+```
+
+La dernière ligne indique `str`. On parle de typage dynamique. En cours d’exécution, un même nom peut désigner des objets de types différents. Si un calcul échoue, vérifiez ce que désigne chaque nom à ce moment précis. Ici, `+` reçoit du texte d’un côté et un entier de l’autre.
+
+```{python}
+x = "test"
+y = 3
+x + y
+```
+
+Python ne peut pas concaténer ces deux objets tels quels. Pour obtenir le texte `"test3"`, on convertit l’entier avec `str(y)`. On appelle `z` la chaîne obtenue. La valeur de `y` reste l’entier `3`.
+
+```{python}
+x = "test"
+y = 3
+z = str(y)
+x + z
+```
+
+### Incrémentation
+
+Supposons que nous comptions les réponses reçues à un questionnaire. Avant la première réponse, le compteur `a` vaut zéro. À chaque nouvelle réponse, on augmente sa valeur d’une unité. On dit qu’on l’incrémente.
+
+```{python}
+a = 0
+print(a)
+a = a +1
+print(a)
+```
+
+Dans `a = a + 1`, Python commence par le calcul de droite avec l’ancienne valeur de `a`. Il obtient `0 + 1`, puis associe `1` à `a`. C’est pour cela que les deux affichages diffèrent. Pour ce compteur entier, on peut raccourcir l’instruction en écrivant `a += 1`.
+
+```{python}
+a = 0
+a += 1
+a
+```
+
+Le même principe s’applique à la multiplication. Avant d’exécuter la cellule, remplacez mentalement `b *= 3` par `b = b * 3`. Si `b` vaut `5` au départ, quelle valeur obtiendrez-vous ?
+
+```{python}
+b = 5
+b *= 3
+b
+```
+
+## Exercices
+
+### Questions de compréhension
+
+- Quels sont les différents types de base de Python vus dans ce tutoriel ?
+
+- Comment convertir un entier en réel et inversement ?
+
+- Comment définit-on une chaîne de caractères en Python ?
+
+- Qu'est ce qu'un *Traceback* ?
+
+- Quelle est la différence entre une erreur de syntaxe et une exception ?
+
+- A quoi sert la fonction `print` ?
+
+- Comment afficher plusieurs valeurs dans une cellule de notebook Jupyter ?
+
+- A quoi sert la fonction `len` ?
+
+- Qu'est-ce qu'une méthode *built-in* et comment la reconnaître ?
+
+- A quoi servent les variables ?
+
+- Pourquoi dit-on que Python est "*dynamiquement* typé" ?
+
+::: {.cell .markdown}
+
+<details>
+<summary>Afficher la solution</summary>
+
+- 1/ Les types de base en Python vus dans ce tutoriel sont les types numériques, notamment les entiers (`int`) et les réels (nombres à virgule flottante, `float`), et les chaînes de caractères (`str`), qui stockent de l'information textuelle.
+
+- 2/ Pour convertir un entier en réel, on utilise la fonction `float()`. Pour convertir un réel en entier, on utilise la fonction `int()`.
+
+- 3/ Une chaîne de caractères est définie en mettant l'information entre apostrophes (') ou entre guillemets (").
+
+- 4/ Un `Traceback` est un rapport d'erreur qui montre la séquence d'opérations qui ont conduit à une exception. Il aide à identifier l'origine de l'erreur dans le code.
+
+- 5/ Une erreur de syntaxe survient lorsque le code Python ne respecte pas les règles de syntaxe du langage, rendant le script non exécutable. Une exception est une erreur détectée pendant l'exécution, même si le code a une syntaxe correcte. Les exceptions peuvent être gérées dans le code, alors que les erreurs de syntaxe produisent conduisent nécessairement à l'arrêt de l'exécution du code.
+
+- 6/ La fonction `print` affiche le contenu de l'argument qu'on lui passe entre parenthèses sur la console Python ou dans une cellule de notebook Jupyter.
+
+- 7/ Par défaut, l'exécution d'une cellule Jupyter affiche la dernière valeur renvoyée par le code exécuté dans cette cellule. Si deux lignes de code renvoient quelque chose, seul le dernier sera donc affiché. Pour pouvoir afficher plusieurs éléments dans une même cellule, on utilise la fonction `print` pour chaque opération dont on souhaite afficher le résultat.
+
+- 8/ La fonction `len` renvoie le nombre d'éléments d'un objet. Par exemple, le nombre de caractères dans une chaîne de caractères. Cette fonction n'a de sens que pour les objets de type séquence.
+
+- 9/ Une méthode *built-in* est une fonction intégrée à un type d'objet en Python qui permet d'effectuer des opérations spécifiques sur cet objet. On la reconnaît car elle est appelée directement sur l'objet avec la syntaxe `objet.methode()`.
+
+- 10/ Les variables servent à stocker des valeurs ou des objets pour pouvoir les réutiliser et les manipuler plus facilement dans le code. Elles permettent égalemetn de donner un nom aux données pour les rendre plus lisibles et faciliter leur manipulation.
+
+- 11/ Python est dit *dynamiquement typé* parce que le type des variables est déterminé au moment de l'exécution et peut changer au cours de l'exécution. Ainsi, une variable initialement définie comme chaîne de caractère peut tout à fait devenir une variable numérique au cours de l'exécution du code, ce qui est impossible dans les langages de programmation basés sur un *typage statique*.
+
+</details>
+
+:::
+
+### Affichage de types de base
+
+Afficher le type de x lorsque : 
+
+
+- x = 3
+
+
+- x = "test"
+
+
+- x = 3.5
+
+```{python}
+# Tapez votre réponse dans cette cellule
+
+```
+
+::: {.cell .markdown}
+
+<details>
+<summary>Afficher la solution</summary>
+
+```python
+x = 3
+print(type(x))
+
+x = "test"
+print(type(x))
+
+x = 3.5
+print(type(x))
+```
+</details>
+
+:::
+
+### Longueurs de chaînes
+
+
+
+Calculer la somme des longueurs des trois chaînes de caractères suivantes : 
+
+- "une première chaîne"
+
+- "et une deuxième"
+
+- "jamais deux sans trois"
+
+```{python}
+# Tapez votre réponse dans cette cellule
+
+```
+
+::: {.cell .markdown}
+
+<details>
+<summary>Afficher la solution</summary>
+
+```python
+a = "une première chaîne"
+b = "et une deuxième"
+c = "jamais deux sans trois"
+
+len(a) + len(b) + len(c)
+```
+</details>
+
+:::
+
+### Formattage des codes postaux
+
+Quel est le type adapté pour définir un code postal ?
+
+Essayer de définir les codes postaux suivants au format `int` et au format `string` :
+
+- 92120
+
+- 02350
+
+Que concluez-vous ?
+
+```{python}
+# Tapez votre réponse dans cette cellule
+
+```
+
+::: {.cell .markdown}
+
+<details>
+<summary>Afficher la solution</summary>
+
+```python
+cp1_int = 92120
+cp1_str = "92120"
+
+print(cp1_int, cp1_str) # Pas de problème
+
+cp2_int = 02350 
+```
+
+Erreur : Python n'accepte pas de définir un entier qui commence par un 0. Il faut donc définir les codes postaux comme des strings.
+
+</details>
+
+:::
+
+### Comptage de lettres
+
+Compter le nombre de fois où la lettre e est présente dans la chaîne suivante :
+"Je fais un comptage des e."
+
+**Indice** : on peut utiliser la méthode *built-in* [count](https://docs.python.org/fr/3/library/stdtypes.html#str.count).
+
+```{python}
+# Tapez votre réponse dans cette cellule
+
+```
+
+::: {.cell .markdown}
+
+<details>
+<summary>Afficher la solution</summary>
+
+```python
+a = "Je fais un comptage des e."
+a.count('e')
+```
+</details>
+
+:::
+
+### Détection de lettres
+
+Repérer la première position où la lettre e est présente dans la chaîne suivante : "Je fais un comptage des e."
+
+**Indice** : on peut utiliser la méthode *built-in* [find](https://docs.python.org/fr/3/library/stdtypes.html#str.find).
+
+```{python}
+# Tapez votre réponse dans cette cellule
+
+```
+
+::: {.cell .markdown}
+
+<details>
+<summary>Afficher la solution</summary>
+
+```python
+a = "Je fais un comptage des e."
+a.find('e')
+```
+</details>
+
+:::
+
+### Suppression d'espaces dans une chaîne
+
+Supprimer les espaces superflus au début et à la fin de la chaîne suivante :
+
+**Indice** : on peut utiliser la méthode *built-in* [strip](https://docs.python.org/fr/3/library/stdtypes.html#str.strip).
+
+```{python}
+# Tapez votre réponse dans cette cellule
+a = "    Un string très mal formatté.         "
+```
+
+::: {.cell .markdown}
+
+<details>
+<summary>Afficher la solution</summary>
+
+```python
+a = "    Un string très mal formatté.         "
+a.strip()
+```
+</details>
+
+:::
+
+### Echappement de caractères
+
+Le caractère `\` permet d'échapper (neutraliser) un caractère spécial au sein d'une chaîne de caractères. Trouvez comment ce caractère permet de résoudre le problème lié à l'utilisation de guillemets (ou d'apostrophes) dans une chaîne définie par des guillemets (apostrophe).
+
+**Indice** : des exemples d'utilisation sont disponibles dans la [documentation officielle](https://docs.python.org/fr/3.8/reference/lexical_analysis.html#literals).
+
+```{python}
+# Tapez votre réponse dans cette cellule
+
+```
+
+::: {.cell .markdown}
+
+<details>
+<summary>Afficher la solution</summary>
+
+```python
+"juste un \"petit\" test"
+```
+</details>
+
+:::
+
+### Un premier algorithme
+
+Réaliser la suite d'opérations suivantes à l'aide des opérateurs d'incrémentation, et imprimer la valeur finale :
+
+- initialiser une variable à 1
+
+- lui soustraire 5
+
+- la multiplier par 4
+
+- lui ajouter 22
+
+```{python}
+# Tapez votre réponse dans cette cellule
+
+```
+
+::: {.cell .markdown}
+
+<details>
+<summary>Afficher la solution</summary>
+
+```python
+a = 1
+a -= 5
+a *= 4
+a += 22
+print(a)
+```
+</details>
+
+:::
+
+### Composition de chaînes de caractères
+
+Considérons les deux séquences suivantes :
+
+- "nous sommes en"
+
+- "2024"
+
+Trouvez à partir du tutoriel deux manières différentes de les utiliser pour composer la séquence "nous sommes en 2024".
+
+**Indice** : l'une des deux méthodes implique de modifier (légèrement) une des deux séquences.
+
+```{python}
+# Tapez votre réponse dans cette cellule
+
+```
+
+::: {.cell .markdown}
+
+<details>
+<summary>Afficher la solution</summary>
+
+```python
+a1 = "nous sommes en"
+a2 = "nous sommes en {}"
+b = "2024"
+
+print(a1 + " " + b)
+print(a2.format(b))
+```
+</details>
+
+:::
+
+### Les `f-strings`
+
+Les `f-strings` sont une forme de *strings* un peu particulière mais très pratique, qui ont été ajoutés dans la version 3.6 de `Python`. Pour comprendre leur intérêt, repartons de la solution de l'exercice précédent, qui illustrait deux manières de composer la chaîne "nous sommes en 2024".
+
+```{python}
+a1 = "nous sommes en"
+a2 = "nous sommes en {}"
+b = "2024"
+
+print(a1 + " " + b)
+print(a2.format(b))
+```
+
+Ces deux méthodes fonctionnent mais présentent des limites. Réfléchissez à ce qui se passerait dans les cas suivants, et n'hésitez pas à faire des tests pour vous en convaincre :
+
+- si l'on souhaite injecter via la méthode `format()` une variable qui n'est pas un *string* (ex : si "2024" était un entier et non un *string*) ?
+
+- si l'on souhaite concaténer plusieurs *strings* ensemble ?
+
+- si l'on souhaite concaténer plusieurs *strings* ensemble et qu'en plus on souhaite injecter les valeurs d'autres variables dans chaque partie ?
+
+En vous inspirant de la [documentation officielle](https://docs.python.org/fr/3/tutorial/inputoutput.html#formatted-string-literals), utilisez les `f-strings` pour résoudre ces différents problèmes.
+
+```{python}
+# Tapez votre réponse dans cette cellule
+
+```
+
+::: {.cell .markdown}
+
+<details>
+<summary>Afficher la solution</summary>
+
+Premier problème : composition de strings avec des valeurs numériques.
+
+```python
+a1 = "nous sommes en"
+b = 2024
+
+# print(a1 + " " + b)  # Erreur
+print(a1 + " " + str(b))
+```
+La concaténation directe renvoie une erreur -> il faut au préalable convertir la valeur numérique en string.
+
+Deuxième problème : juxtaposition de multiples chaînes de caractères.
+
+```python
+a = "nous sommes en"
+b = "2024"
+c = "et je m'appelle"
+d = "Miranda"
+
+print(a + " " + b + " " + c + " " + d)
+```
+
+La syntaxe devient vite illisible, car il faut ajouter les séparateurs (espace) manuellement entre chaque partie.
+
+Troisième problème : composition de chaînes de caractères avec injection de variables.
+
+```python
+a = "nous sommes en {}"
+b = "2024"
+c = "et je m'appelle {}"
+d = "Miranda"
+
+print(a.format(b) + " " + c.format(d))
+```
+
+La syntaxe reste peu lisibile, car il faut injecter les valeurs dans chaque chaîne.
+
+Solution : avec les f-strings.
+
+```python
+annee = 2024
+prenom = "Miranda"
+
+print(f"nous sommes en {annee} et je m'appelle {prenom}")
+```
+
+Beaucoup plus lisible !
+</details>
+
+:::
