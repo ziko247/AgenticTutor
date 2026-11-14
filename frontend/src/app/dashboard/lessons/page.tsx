@@ -1,6 +1,8 @@
 import { account } from "@/features/auth/account";
 import { loadDiagnostic } from "@/features/diagnostic/actions";
 import { hasPythonLessons } from "@/features/lessons/access";
+import { PythonLesson } from "@/features/lessons/python-lesson";
+import chapter from "../../../../../content/curricula/python/level-1/premiers-programmes.json";
 import introduction from "../../../../../content/curricula/python/level-1/introduction.json";
 import { ArrowLeft, MessageSquare } from "lucide-react";
 import Link from "next/link";
@@ -9,16 +11,25 @@ import "@/styles/lessons.css";
 
 export const metadata = { title: "Leçons Python" };
 
-export default async function LessonsPage() {
-  const [session, { attempt }] = await Promise.all([
+export default async function LessonsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ lesson?: string | string[] }>;
+}) {
+  const [session, { attempt }, params] = await Promise.all([
     account(),
     loadDiagnostic(),
+    searchParams,
   ]);
   if (
     !session ||
     !hasPythonLessons(attempt, session.profile.preferred_language)
   )
     redirect("/dashboard");
+
+  const lesson = chapter.lessons[0];
+  const reading = params.lesson === lesson.id;
+  const href = `/dashboard/lessons?lesson=${lesson.id}`;
 
   return (
     <main id="main" className="container lessons-page">
@@ -35,12 +46,18 @@ export default async function LessonsPage() {
         <nav className="lessons-outline" aria-label="Sommaire du niveau">
           <h2>Sommaire du niveau</h2>
           <div className="lessons-module">
-            <Link href="/dashboard/lessons" aria-current="page">
+            <Link
+              href="/dashboard/lessons"
+              aria-current={reading ? undefined : "page"}
+            >
               Introduction
+            </Link>
+            <h3>{chapter.title}</h3>
+            <Link href={href} aria-current={reading ? "page" : undefined}>
+              {lesson.title}
             </Link>
           </div>
           <ul className="lessons-upcoming">
-            <li>Premiers programmes</li>
             <li>Texte et interaction</li>
             <li>Décisions et répétitions</li>
             <li>Réutiliser son code</li>
@@ -50,18 +67,33 @@ export default async function LessonsPage() {
 
         <article className="lesson-reading" aria-labelledby="lesson-title">
           <header>
-            <h2 id="lesson-title">{introduction.title}</h2>
+            {reading && <p className="lesson-module-name">{chapter.title}</p>}
+            <h2 id="lesson-title">
+              {reading ? lesson.title : introduction.title}
+            </h2>
           </header>
-          {introduction.sections.map(({ title, text }) => (
-            <section key={title}>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </section>
-          ))}
-          <section>
-            <h3>Suite</h3>
-            <p>Le chapitre « Premiers programmes » est en préparation.</p>
-          </section>
+          {reading ? (
+            <PythonLesson
+              key={attempt?.id}
+              lesson={lesson}
+              difficulty={attempt?.answers.difficulty}
+            />
+          ) : (
+            <>
+              {introduction.sections.map(({ title, text }) => (
+                <section key={title}>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </section>
+              ))}
+              <section>
+                <h3>Suite</h3>
+                <Link className="text-link" href={href}>
+                  Commencer la leçon « {lesson.title} »
+                </Link>
+              </section>
+            </>
+          )}
         </article>
 
         <aside className="lessons-support" aria-label="Aide à la leçon">

@@ -49,7 +49,9 @@ Après l’envoi, chaque question technique passée indique si la réponse est c
 
 ## Leçons Python
 
-Après un diagnostic Python terminé au niveau 1, la barre supérieure et le bouton sous le calendrier ouvrent l’introduction à la programmation, à Python et à la programmation orientée objet. Le sommaire affiche les chapitres prévus. Le premier chapitre sera adapté à partir du support InseeFrLab. La sauvegarde de la progression et le chat restent à implémenter.
+Après un diagnostic Python terminé au niveau 1, le sommaire et la fin de l’introduction ouvrent « Donner un nom à une valeur » sur `/dashboard/lessons?lesson=assignment`. La page charge [le chapitre](../content/curricula/python/level-1/premiers-programmes.json) et lit `attempt.answers.difficulty` (0 pour Pas à pas, 1 pour Standard, 2 pour En bref). Si la réponse manque, la page affiche Standard. Le style choisi sur place vaut pour la visite en cours.
+
+Le brouillon de l’exercice reste dans la page, sans exécution ni sauvegarde. La vérification à choix unique donne un retour immédiat. La progression et le chat restent à implémenter. Pour tester la leçon avec la pile locale, exécuter `npm.cmd run test:e2e -- tests/flows.spec.ts -g "Python lesson defaults|Python beginner keeps"` depuis `frontend/`.
 
 Le texte de l’introduction est dans [le JSON du niveau 1](../content/curricula/python/level-1/introduction.json). La [fiche InseeFrLab](../content/sources/inseefrlab/README.md) indique le fichier d’origine, la révision et la licence du support.
 

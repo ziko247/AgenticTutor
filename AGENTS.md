@@ -127,11 +127,11 @@ Lenis est initialisé dans frontend/src/components/smooth-scroll.tsx depuis le l
 
 ## État actuel : diagnostic connecté
 
-F02, F08–F10, pilote Leçons : un diagnostic Python terminé au niveau 1 ouvre l’accès à `/dashboard/lessons` depuis la barre supérieure et le tableau de bord. La page affiche l’introduction depuis `content/curricula/python/level-1/introduction.json`. Les trois leçons de « Premiers programmes » seront adaptées du support InseeFrLab et chargées depuis un JSON de chapitre. La reprise et le chat restent à réaliser.
+F02, F08–F10, pilote Leçons : un diagnostic Python terminé au niveau 1 ouvre `/dashboard/lessons`. L’introduction et le sommaire mènent à « Donner un nom à une valeur » (`?lesson=assignment`). Les contenus se trouvent dans `content/curricula/python/level-1/{introduction,premiers-programmes}.json`. Le brouillon et la vérification restent dans la page. « Afficher un message », « Calculer avec des variables », la reprise et le chat restent à réaliser.
 
 ### Préférences du diagnostic pour le parcours Python
 
-Pour les leçons du niveau 1, la variante affichée par défaut sera déterminée par `attempt.answers.difficulty` dans le diagnostic terminé du compte. La question est « Quel point de départ vous rassure ? ». L’API renvoie l’indice de l’option, y compris pour le parcours dispensé du test technique.
+La leçon pilote lit `attempt.answers.difficulty` dans le diagnostic terminé du compte. La question est « Quel point de départ vous rassure ? ». L’API renvoie l’indice de l’option, y compris pour le parcours dispensé du test technique. En l’absence de réponse connue, utiliser Standard.
 
 | Indice | Réponse du diagnostic | Variante initiale |
 | --- | --- | --- |
@@ -139,7 +139,7 @@ Pour les leçons du niveau 1, la variante affichée par défaut sera déterminé
 | `1` | Un équilibre entre indices et autonomie | Standard |
 | `2` | Des défis pour me tester | En bref |
 
-Ce choix est une préférence de présentation. Le score technique sert au placement. L’étudiant pourra choisir une autre variante dans la leçon.
+Le score technique sert au placement. L’étudiant peut changer le style dans la leçon. Une nouvelle visite rétablit la préférence du diagnostic.
 
 Usages prévus pour des tranches ultérieures :
 

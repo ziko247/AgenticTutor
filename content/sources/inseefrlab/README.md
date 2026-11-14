@@ -9,7 +9,7 @@ Ce chapitre bilingue fait partie de la formation « Initiation à Python » d’
 
 [Fichier d’origine à cette révision](https://github.com/InseeFrLab/formation-python-initiation/blob/05bebb86e404c2e757b0cdee054aa292598b338a/source/fundamentals/types-variables/tutorial.qmd) · [Chapitre publié](https://inseefrlab.github.io/formation-python-initiation/source/fundamentals/types-variables/tutorial.html)
 
-## Trois versions à relire pour le niveau 1 de Python
+## Trois versions pour le niveau 1 de Python
 
 | Version | Contenu |
 | --- | --- |
@@ -19,7 +19,7 @@ Ce chapitre bilingue fait partie de la formation « Initiation à Python » d’
 
 AgenticTutor a produit les deux adaptations par IA à partir du profil français de la révision indiquée ci-dessus. Chaque fichier reprend les sections Nombres, Chaînes de caractères, Variables et Exercices dans l’ordre du TP. Le code, les erreurs volontaires et toute la section Exercices, corrigés compris, restent identiques. Les adaptations se lisent sans sélectionner de profil Quarto. Conserver la [notice MIT](LICENSE) avec les copies.
 
-Ces supports attendent une revue pédagogique avant leur découpage en leçons. L’application ne les charge pas encore.
+Le porteur du projet a relu les trois versions. La leçon pilote « Donner un nom à une valeur » reprend le début de « Assignation et opérations » dans [le JSON du chapitre](../../curricula/python/level-1/premiers-programmes.json). L’explication Standard reprend le paragraphe original. Les variantes guidée et concise utilisent le même exemple que la leçon. Les exercices du TP restent à relire avant intégration.
 
 ## Points à vérifier dans les corrigés d’origine
 

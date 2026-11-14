@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "title": "Premiers programmes",
+  "source": {
+    "author": "InseeFrLab",
+    "path": "source/fundamentals/types-variables/tutorial.qmd",
+    "revision": "05bebb86e404c2e757b0cdee054aa292598b338a",
+    "section": "fr / Variables / Assignation et opérations",
+    "license": "MIT",
+    "credits": "content/sources/inseefrlab/README.md",
+    "adaptation": "Extrait standard et variantes françaises du TP. Exemple, exercice et vérification propres à AgenticTutor."
+  },
+  "lessons": [
+    {
+      "id": "assignment",
+      "title": "Donner un nom à une valeur",
+      "objective": "Vous allez donner un nom à un nombre, puis utiliser ce nom pour afficher le nombre.",
+      "prerequisite": "Il suffit de savoir que `print(6)` affiche `6`.",
+      "explanations": {
+        "guided": "Pensez à une étiquette que l’on pose sur une valeur. Dans `pages = 6`, l’étiquette s’appelle `pages`. Python lit la valeur à droite du signe `=` et l’associe au nom à gauche. C’est ce qu’on appelle une assignation. Chaque fois que Python rencontre ensuite `pages`, il retrouve la valeur `6` tant qu’on ne lui en a pas associé une autre.",
+        "standard": "L'assignation se fait suivant le format : `nom_de_la_variable = objet`. Cela permet ensuite de réaliser des opérations à partir de ces variables.",
+        "concise": "L’assignation `pages = 6` associe le nom `pages` à l’entier `6`."
+      },
+      "example": {
+        "code": "pages = 6\nprint(pages)",
+        "output": "6",
+        "explanation": "La première ligne associe le nombre au nom `pages`. Seule la deuxième ligne affiche quelque chose. Avec des guillemets, `print(\"pages\")` afficherait le mot `pages`."
+      },
+      "exercise": {
+        "prompt": "Vous avez lu 12 pages. Écrivez deux lignes pour associer ce nombre à la variable `pages_lues`, puis afficher sa valeur.",
+        "solution": "pages_lues = 12\nprint(pages_lues)",
+        "explanation": "Vous devez obtenir `12`. Vérifiez que le nom est identique sur les deux lignes et que vous l’avez écrit sans guillemets dans `print`."
+      },
+      "check": {
+        "question": "Qu’affiche ce programme ?",
+        "code": "livres = 3\nprint(livres)",
+        "choices": [
+          { "text": "livres", "feedback": "Pour afficher ce mot, il faudrait des guillemets. Quelle valeur la première ligne associe-t-elle à `livres` ?" },
+          { "text": "3", "feedback": "Exact. Python retrouve la valeur associée à `livres` et affiche `3`." },
+          { "text": "livres = 3", "feedback": "L’assignation ne produit aucun affichage. Regardez ce que reçoit `print` sur la deuxième ligne." }
+        ],
+        "correct": 1
+      },
+      "next": "Essayez de remplacer `6` par `9` dans le premier exemple. Quelle ligne pouvez-vous garder telle quelle ? La prochaine leçon portera sur les calculs avec des variables."
+    }
+  ]
+}

@@ -13,17 +13,17 @@ async function createAccount(page: Page) {
   await expect(page).toHaveURL(/\/onboarding$/);
   return email;
 }
-test("Python beginner keeps level one after signing in again", async ({
-  page,
-}) => {
-  test.setTimeout(100_000);
+async function completePythonBeginner(page: Page, difficulty: number) {
   const email = await createAccount(page);
   await page.getByRole("button", { name: "Python", exact: true }).click();
   for (let i = 0; i < 6; i++) {
     await expect(
       page.getByRole("heading", { name: profileQuestions[i].title }),
     ).toBeVisible();
-    await page.getByRole("radio").first().check();
+    await page
+      .getByRole("radio")
+      .nth(profileQuestions[i].id === "difficulty" ? difficulty : 0)
+      .check();
     await expect(page.locator(".storage-note [role=status]")).toHaveText(
       "Diagnostic enregistré sur votre compte.",
     );
@@ -40,6 +40,69 @@ test("Python beginner keeps level one after signing in again", async ({
     page.getByRole("heading", { name: "Correction du diagnostic" }),
   ).toHaveCount(0);
   await page.getByRole("link", { name: "Retour à mon espace" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  return email;
+}
+
+for (const [difficulty, label] of [
+  "Pas à pas",
+  "Standard",
+  "En bref",
+].entries()) {
+  test(`Python lesson defaults to ${label}`, async ({ page }) => {
+    test.setTimeout(100_000);
+    await completePythonBeginner(page, difficulty);
+    await page.goto("/dashboard/lessons");
+    await page.getByRole("link", { name: /Commencer la leçon/ }).click();
+    const article = page.getByRole("article", {
+      name: "Donner un nom à une valeur",
+    });
+    await expect(article.getByRole("radio", { name: label })).toBeChecked();
+    await expect(article.locator("h3")).toHaveText([
+      "Objectif et prérequis",
+      "Explication",
+      "Exemple guidé",
+      "Exercice",
+      "Vérification",
+      "Suite",
+    ]);
+    const draft = article.getByRole("textbox");
+    await draft.fill("pages_lues = 12");
+    for (const [style, phrase] of [
+      ["Standard", "nom_de_la_variable = objet"],
+      ["En bref", "à l’entier 6"],
+      ["Pas à pas", "une étiquette"],
+    ]) {
+      await article.getByRole("radio", { name: style }).check();
+      await expect(article.locator("[aria-live=polite]")).toContainText(phrase);
+      await expect(draft).toHaveValue("pages_lues = 12");
+    }
+    await article.getByText("Voir la correction").click();
+    await expect(article.locator("details pre")).toContainText(
+      "print(pages_lues)",
+    );
+    await article.getByRole("radio", { name: "livres", exact: true }).check();
+    await expect(article.getByRole("status")).toContainText("guillemets");
+    await article.getByRole("radio", { name: "3", exact: true }).check();
+    await expect(article.getByRole("status")).toContainText("Exact.");
+    for (const width of [1440, 768, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(
+        await page.locator("body").evaluate((body) => body.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
+    await page.reload();
+    await expect(article.getByRole("radio", { name: label })).toBeChecked();
+  });
+}
+
+test("Python beginner keeps level one after signing in again", async ({
+  page,
+}) => {
+  test.setTimeout(100_000);
+  const email = await completePythonBeginner(page, 0);
+  await page.goto("/dashboard/lessons?lesson=assignment");
+  await page.getByRole("radio", { name: "En bref" }).check();
   await page.locator(".account-menu summary").click();
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
@@ -86,6 +149,11 @@ test("Python beginner keeps level one after signing in again", async ({
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Conseils" })).toBeVisible();
   await expect(page.getByText("Chat à venir")).toBeVisible();
+  await page
+    .getByRole("link", { name: "Donner un nom à une valeur", exact: true })
+    .click();
+  await expect(page.getByRole("radio", { name: "Pas à pas" })).toBeChecked();
+  await page.getByRole("link", { name: "Introduction", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Pourquoi commencer avec Python ?" }),
   ).toBeVisible();

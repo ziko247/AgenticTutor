@@ -131,7 +131,7 @@ Pour arrêter le projet, faites `Ctrl+C` dans les terminaux 2 et 3, puis exécut
 
 **Parcours à construire.** Le bilan par notion doit guider le choix de la prochaine activité. Les leçons, les exercices progressifs et le test de passage restent à concevoir et à valider avec l’encadrant. L’étudiant pourra demander le test de passage ou suivre la recommandation du tuteur.
 
-**Pilote Leçons Python.** Les étudiants Python de niveau 1 peuvent ouvrir l’introduction depuis la barre supérieure ou sous le calendrier. Les [trois versions du TP InseeFrLab](content/sources/inseefrlab/README.md) attendent une relecture avant la préparation du chapitre « Premiers programmes ». Seule l’introduction est accessible dans l’application.
+**Pilote Leçons Python.** Depuis la barre supérieure ou le calendrier du tableau de bord, les étudiants Python de niveau 1 peuvent lire l’introduction puis « Donner un nom à une valeur ». La réponse au diagnostic détermine le style initial de l’explication. L’étudiant peut changer de style sans perdre son brouillon pendant la leçon. [Sources et licence](content/sources/inseefrlab/README.md)
 
 Les cases cochées correspondent au parcours vérifié en local. Le détail des exigences et des critères de recette figure dans le [cahier des charges](CAHIER_DES_CHARGES_AGENTICTUTOR.md).
 
@@ -144,6 +144,8 @@ Les cases cochées correspondent au parcours vérifié en local. Le détail des 
 - [x] F03, Python : pour une tentative adaptative notée, la base enregistre le niveau 1 de 0 à 6/20, le niveau 2 de 8 à 14/20 et le niveau 3 de 16 à 20/20. Le dashboard affiche la note et le niveau de départ.
 - [x] F02/F03, compatibilité vérifiée sur la pile de recette locale : reprise d’une tentative Python à questionnaire fixe, lecture de son résultat, isolation entre deux comptes et parcours noté des neuf autres langages.
 - [ ] Faire valider les questions par l’encadrant. Cartographier les cinq notions Python et leurs prérequis, puis calculer une première estimation de maîtrise par notion (F03, F04).
+- [x] F02, F08–F10, pilote Python niveau 1 : ouvrir « Donner un nom à une valeur », changer de style d’explication, comparer son brouillon au corrigé et vérifier sa compréhension.
+- [ ] Compléter « Premiers programmes » avec « Afficher un message » et « Calculer avec des variables ».
 - [x] Proposer 100 exercices d’entraînement sur une page dédiée accessible depuis le défi du jour, avec indice, réponse et trois styles de correction.
 - [x] Suivre les exercices terminés, relever le défi du jour et consulter le calendrier des 365 derniers jours. Un exercice compte une fois par jour et par compte, à l’heure de Casablanca, dès que l’étudiant le marque comme terminé.
 - [ ] Valider le corpus et créer une banque d’au moins 50 exercices avec difficulté, indices et correction. Prévoir la publication et la provenance des contenus (F08 à F10, F14).
