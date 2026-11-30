@@ -28,6 +28,7 @@ def test_attempt_lifecycle_and_isolation(database, students, admin):
     assert response.status_code == 200, response.text
     attempt = response.json()
     assert len(attempt["questions"]) == 16
+    assert attempt["context_decision"] is None
     assert client.get("/api/v1/me/profile").json()["preferred_language"] == "python"
     assert (
         client.post(
@@ -47,6 +48,7 @@ def test_attempt_lifecycle_and_isolation(database, students, admin):
     assert saved.status_code == 200, saved.text
     attempt = saved.json()
     assert attempt["answers"] == answers
+    assert attempt["context_decision"] == "provisional_level_2"
     assert (
         client.put("/api/v1/diagnostic/attempts/" + attempt["id"], json=payload).status_code == 409
     )

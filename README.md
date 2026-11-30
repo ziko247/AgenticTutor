@@ -113,6 +113,7 @@ Les cases cochées correspondent au parcours vérifié en local. Le détail des 
 - [x] Présenter le projet sur la page d’accueil et proposer des exemples de code interactifs prédéfinis (F02, partie livrée).
 - [x] Créer un compte, se connecter, se déconnecter et récupérer son mot de passe en local. Protéger le tableau de bord et enregistrer le profil (F01, partie livrée).
 - [x] Choisir un langage, répondre à 6 questions de profil et 10 questions techniques, reprendre le diagnostic et obtenir une note sur 20 calculée côté serveur (F02/F03, partie livrée).
+- [x] F02/F03, Python v1 : une fois les six réponses de contexte enregistrées, le backend indique dans `context_decision` la dispense débutant ou le niveau pressenti (2 ou 3). L’interface demande encore les dix réponses techniques à tous les profils.
 - [ ] Faire valider les questions par l’encadrant. Cartographier les cinq notions Python et leurs prérequis, puis calculer une première estimation de maîtrise par notion (F03, F04).
 - [x] Proposer 100 exercices d’entraînement dans le tableau de bord, avec indice, réponse et trois styles de correction.
 - [x] Suivre les exercices terminés, relever le défi du jour et consulter le calendrier des 365 derniers jours. Un exercice compte une fois par jour et par compte, à l’heure de Casablanca, dès que l’étudiant le marque comme terminé.

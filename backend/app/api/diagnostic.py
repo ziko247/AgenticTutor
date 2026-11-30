@@ -7,6 +7,7 @@ from psycopg.rows import dict_row
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 from app.api.profile import Language, db, identity
+from app.pedagogy.diagnostic import context_decision
 
 router = APIRouter(prefix="/api/v1/diagnostic")
 Identity = Annotated[UUID, Depends(identity)]
@@ -61,13 +62,14 @@ def read_attempt(cursor, attempt_id):
     ).fetchone()
     if row is None:
         raise HTTPException(404, "Attempt not found")
-    answers = cursor.execute(
+    answer_rows = cursor.execute(
         """SELECT q.source_key, o.ordinal FROM app_private.diagnostic_answers a
            JOIN app_private.questions q ON q.id=a.question_id
            JOIN app_private.answer_options o ON o.id=a.option_id
            WHERE a.attempt_id=%s""",
         (attempt_id,),
     ).fetchall()
+    answers = {a["source_key"]: a["ordinal"] for a in answer_rows}
     return {
         "id": row["id"],
         "language": row["language_code"],
@@ -80,7 +82,10 @@ def read_attempt(cursor, attempt_id):
         "questionnaire_id": row["questionnaire_id"],
         "questionnaire_version": row["questionnaire_version"],
         "content_hash": row["content_hash"],
-        "answers": {a["source_key"]: a["ordinal"] for a in answers},
+        "answers": answers,
+        "context_decision": context_decision(
+            row["language_code"], row["questionnaire_version"], answers
+        ),
         "questions": questionnaire(cursor, row["questionnaire_id"]),
     }
 
