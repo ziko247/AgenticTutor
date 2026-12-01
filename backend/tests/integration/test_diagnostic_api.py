@@ -10,6 +10,45 @@ from app.main import create_app
 pytestmark = pytest.mark.integration
 
 
+def test_python_five_common_five_adapted(database, students):
+    app = create_app()
+    app.state.database = database
+    app.dependency_overrides[identity] = lambda: students[0]
+    client = TestClient(app)
+    root = "/api/v1/diagnostic"
+    attempt = client.post(
+        root + "/attempts", json={"language": "python", "request_id": str(uuid4())}
+    ).json()
+    url = root + "/attempts/" + attempt["id"]
+
+    def save(answers):
+        response = client.put(
+            url, json={"answers": answers, "revision": attempt["revision"], "step": 1}
+        )
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    context = {q["id"]: 0 for q in attempt["questions"][:6]}
+    attempt = save({**context, "experience": 2})
+    first = attempt["questions"]
+    answers = {q["id"]: 0 for q in first}
+    attempt = save({**answers, "experience": 2})
+    attempt = save({**attempt["answers"], "experience": 3})
+    second = attempt["questions"]
+    assert len(first) == len(second) == 16
+    assert first[:11] == second[:11]
+    assert {q["id"] for q in first[11:]}.isdisjoint(q["id"] for q in second[11:])
+    assert set(attempt["answers"]) == {q["id"] for q in first[:11]}
+    assert client.get(root + "/current").json() == attempt
+    attempt = save({**attempt["answers"], second[-1]["id"]: 1})
+    attempt = save({**attempt["answers"], "experience": 1})
+    assert attempt["questions"] == first
+    assert second[-1]["id"] not in attempt["answers"]
+    assert client.post(
+        root + "/reset", json={"attempt_id": attempt["id"], "revision": attempt["revision"]}
+    ).is_success
+
+
 def test_attempt_lifecycle_and_isolation(database, students, admin):
     app = create_app()
     app.state.database = database

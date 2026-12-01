@@ -83,9 +83,10 @@ def test_banks_are_complete_and_private(admin):
            FROM app_private.questionnaires q
            JOIN app_private.questions r ON r.questionnaire_id=q.id
            LEFT JOIN app_private.answer_keys k ON k.question_id=r.id
-           WHERE q.status='published' GROUP BY q.language_code"""
+           WHERE q.status='published' GROUP BY q.id"""
     ).fetchall()
-    assert len(counts) == 10
+    assert len(counts) == 11
+    assert len({language for language, _, _ in counts}) == 10
     assert all(questions == 16 and keys == 10 for _, questions, keys in counts)
     for role in ("anon", "authenticated"):
         assert not admin.execute(

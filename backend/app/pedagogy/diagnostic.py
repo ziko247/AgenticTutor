@@ -10,6 +10,6 @@ PYTHON_V1_ROUTES = {
 
 
 def context_decision(language: str, version: int, answers: dict[str, int]) -> str | None:
-    if language != "python" or version != 1 or not CONTEXT_KEYS.issubset(answers):
+    if language != "python" or version not in (1, 3) or not CONTEXT_KEYS.issubset(answers):
         return None
     return PYTHON_V1_ROUTES.get(answers["experience"])

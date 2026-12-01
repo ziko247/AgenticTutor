@@ -59,6 +59,53 @@ test("Python beginner keeps level one after signing in again", async ({
   ).toBeVisible();
   await expect(page.locator("main")).not.toContainText(/0\s*\/\s*20/);
 });
+test("Python keeps five common answers when experience changes", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await createAccount(page);
+  await page.goto("/onboarding");
+  await page.getByRole("button", { name: "Python", exact: true }).click();
+  for (let i = 0; i < 16; i++) {
+    await expect(
+      page.getByText(`Question ${i + 1} sur 16`, { exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("radio")
+      .nth(i === 1 ? 2 : 0)
+      .check();
+    await expect(page.locator(".storage-note [role=status]")).toHaveText(
+      "Diagnostic enregistré sur votre compte.",
+    );
+    if (i === 11)
+      await expect(page.locator("h1")).toHaveText(
+        "Que produit list(range(3)) ?",
+      );
+    await page
+      .getByRole("button", {
+        name: i === 15 ? "Vérifier mes réponses" : "Continuer",
+        exact: true,
+      })
+      .click();
+  }
+  await page
+    .getByRole("button", { name: "Modifier la réponse 2", exact: true })
+    .click();
+  await page.getByRole("radio").nth(3).check();
+  for (let i = 2; i < 12; i++) {
+    await expect(
+      page.getByText(`Question ${i} sur 16`, { exact: true }),
+    ).toBeVisible();
+    if (i >= 7) await expect(page.getByRole("radio").first()).toBeChecked();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
+  }
+  await expect(page.locator(".question-code")).toContainText("b = a");
+  await expect(page.locator("input:checked")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".question-code")).toContainText("b = a");
+  await expect(page.locator("input:checked")).toHaveCount(0);
+});
+
 test("interactive lesson", async ({ page }) => {
   await page.goto("/");
   await page

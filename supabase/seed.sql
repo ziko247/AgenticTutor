@@ -940,3 +940,4 @@ INSERT INTO app_private.answer_options(id,question_id,ordinal,label) VALUES ('db
 INSERT INTO app_private.answer_options(id,question_id,ordinal,label) VALUES ('d74bc1c1-7975-5886-95a4-203a8b43bbcd','1b7e6d8b-851a-59c1-bcb5-e0fb4d3b8f78',3,'Je ne sais pas encore');
 INSERT INTO app_private.answer_keys(question_id,correct_option_id) VALUES ('1b7e6d8b-851a-59c1-bcb5-e0fb4d3b8f78','ffb3f603-1b9f-502f-a94d-c12b5a7cc24b');
 UPDATE app_private.questionnaires SET status='published',published_at='2026-11-15T00:00:00Z' WHERE id='79fde226-4dd1-591e-af5d-16c90da062d4';
+SELECT app_private.publish_python_advanced();

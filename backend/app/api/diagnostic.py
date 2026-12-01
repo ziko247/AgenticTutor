@@ -133,6 +133,7 @@ def start(body: StartInput, request: Request, user_id: Identity):
         )
         q = cursor.execute(
             """SELECT id FROM app_private.questionnaires WHERE language_code=%s AND status='published'
+               AND (language_code <> 'python' OR version=1)
                ORDER BY version DESC LIMIT 1""",
             (body.language,),
         ).fetchone()
@@ -140,10 +141,10 @@ def start(body: StartInput, request: Request, user_id: Identity):
             raise HTTPException(404, "Questionnaire unavailable")
         row = cursor.execute(
             """INSERT INTO app_private.diagnostic_attempts
-               (user_id,questionnaire_id,client_request_id,create_payload_hash)
-               VALUES (%s,%s,%s,%s) ON CONFLICT (user_id,client_request_id) DO NOTHING
+               (user_id,questionnaire_id,client_request_id,create_payload_hash,adaptive_python)
+               VALUES (%s,%s,%s,%s,%s) ON CONFLICT (user_id,client_request_id) DO NOTHING
                RETURNING id""",
-            (user_id, q["id"], body.request_id, digest),
+            (user_id, q["id"], body.request_id, digest, body.language == "python"),
         ).fetchone()
         if row is None:
             row = cursor.execute(
@@ -189,18 +190,44 @@ def save(attempt_id: UUID, body: SaveInput, request: Request, user_id: Identity)
             )
             created = cursor.execute(
                 """INSERT INTO app_private.diagnostic_attempts
-                   (user_id,questionnaire_id,client_request_id,create_payload_hash,supersedes_attempt_id)
-                   VALUES (%s,%s,%s,%s,%s) RETURNING id""",
+                   (user_id,questionnaire_id,client_request_id,create_payload_hash,
+                    supersedes_attempt_id,adaptive_python)
+                   VALUES (%s,%s,%s,%s,%s,%s) RETURNING id""",
                 (
                     user_id,
                     row["questionnaire_id"],
                     uuid4(),
                     hashlib.sha256(str(attempt_id).encode()).hexdigest(),
                     attempt_id,
+                    row["adaptive_python"],
                 ),
             ).fetchone()
             attempt_id = created["id"]
             row["revision"] = 1
+        decision = context_decision(row["language_code"], row["version"], body.answers)
+        if row["adaptive_python"]:
+            version = 3 if decision == "provisional_level_3" else 1
+            switching = version != row["version"]
+            if switching or decision == "beginner_exempt":
+                cutoff = 6 if decision == "beginner_exempt" else 11
+                obsolete = cursor.execute(
+                    "SELECT source_key FROM app_private.questions WHERE questionnaire_id=%s AND ordinal>%s",
+                    (row["questionnaire_id"], cutoff),
+                ).fetchall()
+                for question in obsolete:
+                    body.answers.pop(question["source_key"], None)
+                body.step = min(body.step, cutoff - 1)
+            if switching:
+                cursor.execute(
+                    "DELETE FROM app_private.diagnostic_answers WHERE attempt_id=%s", (attempt_id,)
+                )
+                row["questionnaire_id"] = cursor.execute(
+                    """UPDATE app_private.diagnostic_attempts a SET questionnaire_id=q.id,
+                       cursor_question_id=NULL FROM app_private.questionnaires q
+                       WHERE a.id=%s AND q.language_code='python' AND q.version=%s
+                       AND q.status='published' RETURNING a.questionnaire_id""",
+                    (attempt_id, version),
+                ).fetchone()["questionnaire_id"]
         questions = cursor.execute(
             """SELECT q.id,q.source_key,q.ordinal, o.id AS option_id,o.ordinal AS option_ordinal
                FROM app_private.questions q JOIN app_private.answer_options o ON o.question_id=q.id
