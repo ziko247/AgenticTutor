@@ -107,7 +107,7 @@ export function Onboarding({
     draft.step === 5 &&
     count === 6 &&
     attempt?.context_decision === "beginner_exempt";
-  const exempt = attempt?.placement_level === 1;
+  const exempt = attempt?.placement_level === 1 && attempt.score === null;
   const correct = attempt?.correct_count ?? 0;
   return (
     <>
@@ -214,8 +214,10 @@ export function Onboarding({
                     <strong>{attempt?.score} / 20</strong>
                     <span>
                       Note de votre diagnostic {languageLabel} : {correct}{" "}
-                      bonnes réponses sur {scored.length}. Ce résultat ne
-                      certifie pas votre niveau.
+                      bonnes réponses sur {scored.length}.{" "}
+                      {attempt?.placement_level
+                        ? `Niveau de départ : ${attempt.placement_level}.`
+                        : "Ce résultat ne certifie pas votre niveau."}
                     </span>
                   </>
                 )}

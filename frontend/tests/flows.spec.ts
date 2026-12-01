@@ -106,6 +106,63 @@ test("Python keeps five common answers when experience changes", async ({
   await expect(page.locator("input:checked")).toHaveCount(0);
 });
 
+for (const [score, level] of [
+  [0, 1],
+  [6, 1],
+  [8, 2],
+  [10, 2],
+  [14, 2],
+  [16, 3],
+]) {
+  test(`Python placement: ${score}/20 gives level ${level}`, async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await createAccount(page);
+    await page.goto("/onboarding");
+    await page.getByRole("button", { name: "Python", exact: true }).click();
+    const correct = [
+      ...diagnosticBanks.python.slice(0, 5).map((q) => q.correct!),
+      1,
+      0,
+      2,
+      1,
+      0,
+    ];
+    for (let i = 0; i < 16; i++) {
+      await expect(
+        page.getByText(`Question ${i + 1} sur 16`, { exact: true }),
+      ).toBeVisible();
+      const radios = page.getByRole("radio");
+      const answer = i < 6 ? (i === 1 ? 3 : 0) : correct[i - 6];
+      await (i >= 6 + score / 2 ? radios.last() : radios.nth(answer)).check();
+      await expect(page.locator(".storage-note [role=status]")).toHaveText(
+        "Diagnostic enregistré sur votre compte.",
+      );
+      await page
+        .getByRole("button", {
+          name: i === 15 ? "Vérifier mes réponses" : "Continuer",
+          exact: true,
+        })
+        .click();
+    }
+    await page
+      .getByRole("button", { name: "Terminer le diagnostic", exact: true })
+      .click();
+    await expect(page.locator(".summary-line strong")).toHaveText(
+      `${score} / 20`,
+    );
+    await page.getByRole("link", { name: "Retour à mon espace" }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await page.reload();
+    await expect(
+      page.getByText(
+        `Diagnostic terminé. Votre résultat : ${score} / 20. Niveau de départ : ${level}.`,
+      ),
+    ).toBeVisible();
+  });
+}
+
 test("interactive lesson", async ({ page }) => {
   await page.goto("/");
   await page

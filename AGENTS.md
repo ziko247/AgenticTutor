@@ -115,6 +115,8 @@ Lenis est initialisé dans frontend/src/components/smooth-scroll.tsx depuis le l
 
 ## État actuel : diagnostic connecté
 
+F03 : depuis le schéma 7, PostgreSQL attribue le niveau de départ à partir de la note des tentatives Python adaptatives. Un niveau 1 avec une note représente un test passé. La dispense se reconnaît à sa note NULL.
+
 F02/F03 : la migration `20261201000100_python_five_adapted.sql` (schéma 6) active la sélection 5 + 5 pour les nouvelles tentatives Python. Les tentatives antérieures conservent leur questionnaire. Les cinq questions communes sont aux positions 7 à 11, la variante aux positions 12 à 16.
 
 F02/F03, Python v1 : après six réponses de contexte, FastAPI et PostgreSQL peuvent terminer une tentative « Jamais, je découvre » au niveau 1 avec `score` et `correct_count` à NULL. Le récapitulatif, le dashboard et le profil affichent la dispense. La migration `20261130000300_python_beginner_placement.sql` porte le marqueur de disponibilité à 5.

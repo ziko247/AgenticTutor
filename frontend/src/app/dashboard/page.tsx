@@ -63,9 +63,12 @@ export default async function Dashboard({
             </p>
           ) : attempt?.completed ? (
             <p>
-              {attempt.placement_level === 1
+              {attempt.score === null && attempt.placement_level === 1
                 ? "Python · Niveau 1 · Dispense du test technique."
                 : `Diagnostic terminé. Votre résultat : ${attempt.score} / 20.`}
+              {attempt.score !== null &&
+                attempt.placement_level !== null &&
+                ` Niveau de départ : ${attempt.placement_level}.`}
             </p>
           ) : attempt ? (
             <p>

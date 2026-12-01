@@ -43,9 +43,13 @@ export default async function Profile() {
               : attempt
                 ? languages[attempt.language].label +
                   " · " +
-                  (attempt.placement_level === 1
+                  (attempt.score === null && attempt.placement_level === 1
                     ? "Niveau 1 · Dispense du test technique"
-                    : attempt.score + " / 20")
+                    : attempt.score +
+                      " / 20" +
+                      (attempt.placement_level
+                        ? " · Niveau " + attempt.placement_level
+                        : ""))
                 : "Aucun résultat pour le moment"}
           </dd>
         </div>
