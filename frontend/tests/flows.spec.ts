@@ -2,17 +2,63 @@ import { diagnosticBanks } from "../src/features/diagnostic/banks";
 import { profileQuestions } from "../src/features/diagnostic/questions";
 import { test, expect, type Page } from "@playwright/test";
 async function createAccount(page: Page) {
+  const email = "diagnostic-" + crypto.randomUUID() + "@example.invalid";
   await page.goto("/sign-up");
   await page.locator("#name").fill("Test");
-  await page
-    .locator("#email")
-    .fill("diagnostic-" + crypto.randomUUID() + "@example.invalid");
+  await page.locator("#email").fill(email);
   await page.locator("#password").fill("test-only-123");
   await page
     .getByRole("button", { name: "Créer mon compte", exact: true })
     .click();
   await expect(page).toHaveURL(/\/dashboard$/);
+  return email;
 }
+test("Python beginner keeps level one after signing in again", async ({
+  page,
+}) => {
+  test.setTimeout(100_000);
+  const email = await createAccount(page);
+  await page.getByRole("link", { name: "Commencer le diagnostic" }).click();
+  await page.getByRole("button", { name: "Python", exact: true }).click();
+  for (let i = 0; i < 6; i++) {
+    await expect(
+      page.getByRole("heading", { name: profileQuestions[i].title }),
+    ).toBeVisible();
+    await page.getByRole("radio").first().check();
+    await expect(page.locator(".storage-note [role=status]")).toHaveText(
+      "Diagnostic enregistré sur votre compte.",
+    );
+    await page
+      .getByRole("button", {
+        name: i === 5 ? "Commencer au niveau 1" : "Continuer",
+        exact: true,
+      })
+      .click();
+  }
+  await expect(page.locator(".summary-line strong")).toHaveText("Niveau 1");
+  await expect(page.locator("main")).not.toContainText(/0\s*\/\s*20/);
+  await page.getByRole("link", { name: "Retour à mon espace" }).click();
+  await page.locator(".account-menu summary").click();
+  await page.getByRole("button", { name: "Se déconnecter" }).click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill("test-only-123");
+  await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(
+    page.getByText("Python · Niveau 1 · Dispense du test technique."),
+  ).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(/0\s*\/\s*20/);
+  await page.getByRole("button", { name: "Marquer comme terminé" }).click();
+  await expect(
+    page.getByRole("button", { name: "Terminé aujourd’hui" }),
+  ).toBeDisabled();
+  await page.goto("/dashboard/profile");
+  await expect(
+    page.getByText("Python · Niveau 1 · Dispense du test technique"),
+  ).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(/0\s*\/\s*20/);
+});
 test("interactive lesson", async ({ page }) => {
   await page.goto("/");
   await page
@@ -490,7 +536,7 @@ test("perfect result is twenty and old drafts remain untouched", async ({
   await page.goto("/onboarding");
   await page.getByRole("button", { name: "Python", exact: true }).click();
   const answers = [
-    ...profileQuestions.map(() => 0),
+    ...profileQuestions.map((q) => (q.id === "experience" ? 2 : 0)),
     ...diagnosticBanks.python.map((q) => q.correct!),
   ];
   for (let i = 0; i < 16; i++) {

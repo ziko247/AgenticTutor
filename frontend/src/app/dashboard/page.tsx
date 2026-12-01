@@ -62,7 +62,11 @@ export default async function Dashboard({
               Le statut de votre diagnostic est temporairement indisponible.
             </p>
           ) : attempt?.completed ? (
-            <p>Diagnostic terminé. Votre résultat : {attempt.score} / 20.</p>
+            <p>
+              {attempt.placement_level === 1
+                ? "Python · Niveau 1 · Dispense du test technique."
+                : `Diagnostic terminé. Votre résultat : ${attempt.score} / 20.`}
+            </p>
           ) : attempt ? (
             <p>
               {answered} réponse{answered === 1 ? "" : "s"} sur{" "}
@@ -93,7 +97,8 @@ export default async function Dashboard({
         </h2>
         {diagnosticError ? (
           <p>Votre parcours est temporairement indisponible.</p>
-        ) : attempt?.completed && attempt.score !== null ? (
+        ) : attempt?.completed &&
+          (attempt.score !== null || attempt.placement_level === 1) ? (
           bank.length && language ? (
             <Practice
               key={language + initialIndex}
@@ -102,7 +107,11 @@ export default async function Dashboard({
               languageCode={language}
               initialIndex={initialIndex}
               completed={activity?.completed ?? []}
-              recommended={suggestedExplanation(attempt.score)}
+              recommended={
+                attempt.score === null
+                  ? "steps"
+                  : suggestedExplanation(attempt.score)
+              }
             />
           ) : (
             <p>Exercices temporairement indisponibles.</p>

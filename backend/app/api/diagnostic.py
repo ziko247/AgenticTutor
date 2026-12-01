@@ -78,6 +78,7 @@ def read_attempt(cursor, attempt_id):
         "review": row["review"],
         "completed": row["state"] == "completed",
         "score": row["score"],
+        "placement_level": row["placement_level"],
         "correct_count": row["correct_count"],
         "questionnaire_id": row["questionnaire_id"],
         "questionnaire_version": row["questionnaire_version"],
@@ -167,7 +168,10 @@ def save(attempt_id: UUID, body: SaveInput, request: Request, user_id: Identity)
     ):
         lock_profile(cursor, user_id)
         row = cursor.execute(
-            "SELECT * FROM app_private.diagnostic_attempts WHERE id=%s FOR UPDATE", (attempt_id,)
+            """SELECT a.*, q.language_code, q.version FROM app_private.diagnostic_attempts a
+               JOIN app_private.questionnaires q ON q.id=a.questionnaire_id
+               WHERE a.id=%s FOR UPDATE OF a""",
+            (attempt_id,),
         ).fetchone()
         if row is None:
             raise HTTPException(404, "Attempt not found")
@@ -207,7 +211,13 @@ def save(attempt_id: UUID, body: SaveInput, request: Request, user_id: Identity)
         options = {(q["source_key"], q["option_ordinal"]): q["option_id"] for q in questions}
         if any((key, value) not in options for key, value in body.answers.items()):
             raise HTTPException(422, "Invalid answer")
-        if (body.complete or body.review) and len(body.answers) != len(question_ids):
+        exempt = (
+            body.complete
+            and len(body.answers) == 6
+            and context_decision(row["language_code"], row["version"], body.answers)
+            == "beginner_exempt"
+        )
+        if (body.complete or body.review) and not exempt and len(body.answers) != len(question_ids):
             raise HTTPException(409, "Incomplete attempt")
         cursor_id = next((q["id"] for q in questions if q["ordinal"] == body.step + 1), None)
         kept_questions = [question_ids[key] for key in body.answers]
@@ -233,7 +243,12 @@ def save(attempt_id: UUID, body: SaveInput, request: Request, user_id: Identity)
                revision=revision+1,updated_at=now() WHERE id=%s""",
             (cursor_id, body.review, attempt_id),
         )
-        if body.complete:
+        if exempt:
+            cursor.execute(
+                "SELECT app_private.complete_python_beginner(%s,%s)",
+                (attempt_id, row["revision"] + 1),
+            )
+        elif body.complete:
             cursor.execute(
                 "SELECT app_private.complete_diagnostic(%s,%s)", (attempt_id, row["revision"] + 1)
             )

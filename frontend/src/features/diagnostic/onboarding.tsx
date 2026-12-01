@@ -103,6 +103,11 @@ export function Onboarding({
   };
   const count = questions.filter((q) => isAnswered(draft.answers[q.id])).length;
   const scored = questions.filter((q) => q.kind === "technical");
+  const finishBeginner =
+    draft.step === 5 &&
+    count === 6 &&
+    attempt?.context_decision === "beginner_exempt";
+  const exempt = attempt?.placement_level === 1;
   const correct = attempt?.correct_count ?? 0;
   return (
     <>
@@ -115,9 +120,7 @@ export function Onboarding({
       <main id="main" className="flow-layout container">
         <aside className="flow-sidebar">
           <p className="flow-title">Votre point de départ.</p>
-          <p>
-            Un diagnostic dans votre langage, une note sur 20 pour vous situer.
-          </p>
+          <p>Découvrez votre point de départ dans le langage choisi.</p>
           <ol className="chapter-list">
             <li
               className={
@@ -158,9 +161,9 @@ export function Onboarding({
                 Quel langage souhaitez-vous apprendre ?
               </h1>
               <p className="intro">
-                Choisissez votre parcours. Après quelques questions de profil,
-                10 questions évaluent vos bases. Chaque bonne réponse vaut 2
-                points sur 20.
+                Choisissez votre parcours. Après six questions de profil, les
+                débutants complets en Python commencent au niveau 1. Les autres
+                passent dix questions techniques, chacune sur deux points.
               </p>
               <div className="diagnostic-language-grid">
                 {languageOrder.map((language) => (
@@ -188,18 +191,34 @@ export function Onboarding({
                 déjà accompli.
               </h1>
               <p className="intro">
-                Vos exercices vous attendent dans votre espace. Style suggéré
-                pour les corrections :{" "}
-                {explanationLabels[suggestedExplanation(attempt?.score ?? 0)]}.
-                Vous pourrez en choisir un autre.
+                Vos exercices vous attendent dans votre espace.{" "}
+                {attempt?.score != null && (
+                  <>
+                    Style suggéré pour les corrections :{" "}
+                    {explanationLabels[suggestedExplanation(attempt.score)]}.
+                    Vous pourrez en choisir un autre.
+                  </>
+                )}
               </p>
               <div className="summary-line">
-                <strong>{attempt?.score ?? 0} / 20</strong>
-                <span>
-                  Note de votre diagnostic {languageLabel} : {correct} bonnes
-                  réponses sur {scored.length}. Ce résultat ne certifie pas
-                  votre niveau.
-                </span>
+                {exempt ? (
+                  <>
+                    <strong>Niveau 1</strong>
+                    <span>
+                      Vous débutez en Python. Vous êtes dispensé du test
+                      technique.
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <strong>{attempt?.score} / 20</strong>
+                    <span>
+                      Note de votre diagnostic {languageLabel} : {correct}{" "}
+                      bonnes réponses sur {scored.length}. Ce résultat ne
+                      certifie pas votre niveau.
+                    </span>
+                  </>
+                )}
               </div>
               <dl className="profile-summary">
                 {questions
@@ -216,7 +235,12 @@ export function Onboarding({
                   className="button"
                   type="button"
                   onClick={() =>
-                    update({ ...draft, completed: false, review: true })
+                    update({
+                      ...draft,
+                      completed: false,
+                      review: !exempt,
+                      step: exempt ? 0 : draft.step,
+                    })
                   }
                 >
                   Revoir mes réponses
@@ -372,14 +396,19 @@ export function Onboarding({
                     }
                     update({
                       ...draft,
-                      step: Math.min(questions.length - 1, draft.step + 1),
+                      completed: finishBeginner,
+                      step: finishBeginner
+                        ? draft.step
+                        : Math.min(questions.length - 1, draft.step + 1),
                       review: draft.step === questions.length - 1,
                     });
                   }}
                 >
-                  {draft.step === questions.length - 1
-                    ? "Vérifier mes réponses"
-                    : "Continuer"}
+                  {finishBeginner
+                    ? "Commencer au niveau 1"
+                    : draft.step === questions.length - 1
+                      ? "Vérifier mes réponses"
+                      : "Continuer"}
                   <ArrowRight size={17} aria-hidden="true" />
                 </button>
               </div>
