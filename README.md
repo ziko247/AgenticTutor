@@ -37,6 +37,8 @@ GOOGLE_OAUTH_CLIENT_ID=votre-client-id
 GOOGLE_OAUTH_CLIENT_SECRET=votre-secret
 ~~~
 
+Le fournisseur Google est activé dans la configuration fournie. Pour travailler uniquement avec e-mail et mot de passe, réglez `enabled = false` dans la section `[auth.external.google]` de votre configuration locale avant le premier démarrage.
+
 Depuis la racine, installez les outils du dépôt, démarrez Supabase et appliquez les migrations locales. Attendez la fin de chaque commande avant de passer à la suivante. Le premier démarrage télécharge les images Docker.
 
 ~~~powershell
@@ -57,7 +59,7 @@ uv run python -m tools.configure_auth
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ~~~
 
-`setup_local` et `configure_auth` préparent les fichiers locaux `backend/.env` et `frontend/.env.local`, dont la clé de récupération. Ces fichiers sont ignorés par Git. Si Windows bloque le Python de l’environnement virtuel, suivez les [commandes avec le Python de base](docs/guides/milestone-2-auth.md#démarrer-sur-un-nouveau-poste).
+`setup_local` et `configure_auth` préparent les fichiers locaux `backend/.env` et `frontend/.env.local`, dont la clé de récupération. Ces fichiers sont ignorés par Git. Si Windows bloque le Python de l’environnement virtuel, utilisez les commandes avec le Python de base du [guide backend](backend/README.md).
 
 Laissez ce terminal ouvert. Ouvrez [la vérification de disponibilité](http://127.0.0.1:8000/api/v1/health/ready) dans le navigateur. Elle doit afficher `{"status":"ready"}`.
 
@@ -105,7 +107,9 @@ Pour arrêter le projet, faites `Ctrl+C` dans les terminaux 2 et 3, puis exécut
 
 ## 4. Avancement du projet
 
-**Parcours prévu après l’inscription.** L’étudiant choisira un langage parmi dix et répondra à six questions de contexte. Un débutant complet commencera au niveau 1. Pour les autres, dix questions techniques combineront un tronc commun et des questions adaptées à l’expérience déclarée. Le diagnostic complet compte 16 questions. Les six questions de contexte ne rapportent aucun point. Chaque bonne réponse aux dix questions de code rapporte 2 points, pour une note sur 20. La note indique un niveau 1 de 0 à 6/20, un niveau 2 de 8 à 14/20 et un niveau 3 de 16 à 20/20. L’expérience déclarée oriente le choix des questions. Pour les étudiants qui passent le diagnostic, la note fixe le niveau de départ. AgenticTutor proposera ensuite les leçons, les exercices et les explications du niveau attribué. Un test permettra de passer au niveau suivant. Le niveau organise le parcours, les résultats par notion guident le prochain exercice et l’étudiant peut changer de style d’explication à tout moment sans changer de niveau. AgenticTutor recommande le test lorsque les réponses évaluées montrent que l’étudiant maîtrise les notions du niveau. L’étudiant peut aussi demander à passer le test plus tôt.
+**Parcours disponible.** Depuis le dashboard, l’étudiant choisit un langage et répond à six questions de contexte. En Python, le débutant complet peut commencer au niveau 1 sans note technique. Les autres profils passent cinq questions communes et cinq adaptées. Le serveur attribue le niveau selon la note. Les neuf autres langages conservent leur questionnaire fixe et leur note sur 20. Le diagnostic Python adaptatif a été vérifié sur une pile de recette séparée ; sur le poste de développement, l’historique des migrations de la base habituelle reste à réconcilier.
+
+**Parcours à construire.** Le bilan par notion doit guider le choix de la prochaine activité. Les leçons, les exercices progressifs et le test de passage restent à concevoir et à valider avec l’encadrant. L’étudiant pourra demander le test de passage ou suivre la recommandation du tuteur.
 
 Les cases cochées correspondent au parcours vérifié en local. Le détail des exigences et des critères de recette figure dans le [cahier des charges](CAHIER_DES_CHARGES_AGENTICTUTOR.md).
 
@@ -126,6 +130,12 @@ Les cases cochées correspondent au parcours vérifié en local. Le détail des 
 - [ ] Après le MVP, étudier les variantes d’exercices, la révision espacée, l’espace enseignant, l’exécution isolée de code, d’autres domaines et le vocal (F18 à F20 et extensions).
 
 Le diagnostic couvre Python, C, C++, C#, Java, HTML, CSS, JavaScript, Go et Rust. Les nouveaux diagnostics sont enregistrés sur le compte dans Supabase. Les anciens brouillons restent dans leur navigateur d’origine.
+
+## 5. Sources du curriculum
+
+Le domaine pilote est Python. Pour les dix parcours, la structure cible est **cours → chapitres → leçons → exemples → exercices → évaluations**. Interactive Tutorials fournit des candidats pour les leçons de programmation, Exercism pour les exercices et les tests, et MDN pour les objectifs, les leçons et les défis HTML, CSS et JavaScript côté navigateur. Le livre officiel complète la couverture limitée de Rust. En C, la progression devra être construite à partir des exercices de pratique. [Tutoriels sources](https://github.com/ronreiter/interactive-tutorials/tree/master/tutorials) · [Pistes Exercism](https://exercism.org/tracks) · [Parcours MDN](https://developer.mozilla.org/en-US/docs/Learn_web_development) · [Livre Rust](https://github.com/rust-lang/book)
+
+Les 100 exercices actuels forment la banque de démonstration du projet. Les sources externes ont été examinées pour le futur curriculum. Avant publication, chaque élément sélectionné doit être relié à une notion, versionné, attribué selon sa licence et relu. Le tuteur prévu s’appuiera sur ce corpus pour expliquer, donner des indices et adapter la suite. Le premier livrable proposé est une fiche de leçon Python à discuter avant tout import. [Fiche de conception locale](docs/conception/sources-du-curriculum.md) · [Règles des contenus](content/README.md)
 
 ## Adresses locales
 
