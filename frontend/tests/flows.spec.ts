@@ -291,10 +291,13 @@ test("auth registers, persists a profile, and signs out", async ({ page }) => {
     "un e-mail vous a été envoyé",
   );
   let messageId = "";
+  const mailpit =
+    process.env.PLAYWRIGHT_MAILPIT_URL || "http://127.0.0.1:58424";
+  const authUrl = process.env.SUPABASE_URL || "http://127.0.0.1:58421";
   await expect
     .poll(async () => {
       const result = await (
-        await page.request.get("http://127.0.0.1:58424/api/v1/messages")
+        await page.request.get(mailpit + "/api/v1/messages")
       ).json();
       const message = result.messages.find(
         (m: { ID: string; To: { Address: string }[] }) =>
@@ -305,13 +308,13 @@ test("auth registers, persists a profile, and signs out", async ({ page }) => {
     })
     .toBeTruthy();
   const mail = await (
-    await page.request.get("http://127.0.0.1:58424/api/v1/message/" + messageId)
+    await page.request.get(mailpit + "/api/v1/message/" + messageId)
   ).json();
   const links = Array.from(String(mail.HTML).matchAll(/href="([^"]+)"/g), (m) =>
     m[1].replaceAll("&amp;", "&"),
   );
   const recoveryLink = links.find((link) =>
-    link.startsWith("http://127.0.0.1:58421/auth/v1/verify"),
+    link.startsWith(authUrl + "/auth/v1/verify"),
   );
   expect(Boolean(recoveryLink)).toBeTruthy();
   await page.goto(recoveryLink!);
@@ -548,7 +551,10 @@ test("all ten language banks finish with a score out of twenty", async ({
     await expect(choice).toBeVisible();
     await choice.click();
     for (let i = 0; i < 16; i++) {
-      await page.getByRole("radio").last().check();
+      const options = page.getByRole("radio");
+      await (
+        language !== "Python" && i === 1 ? options.first() : options.last()
+      ).check();
       await expect(page.locator(".storage-note [role=status]")).toHaveText(
         "Diagnostic enregistré sur votre compte.",
       );
@@ -568,6 +574,11 @@ test("all ten language banks finish with a score out of twenty", async ({
       .click();
     await expect(page.locator(".summary-line strong")).toHaveText("0 / 20");
     await expect(page.locator(".summary-line")).toContainText(language);
+    if (language !== "Python") {
+      await expect(page.locator(".summary-line")).not.toContainText(
+        "Niveau de départ",
+      );
+    }
   }
 });
 test("changing language clears answers only after confirmation", async ({
@@ -668,6 +679,11 @@ test("perfect result is twenty and old drafts remain untouched", async ({
       localStorage.getItem("agentictutor.onboarding.v1"),
     ),
   ).toBe("legacy-draft");
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem("agentictutor.onboarding.v2"),
+    ),
+  ).toBe("legacy-v2");
 });
 test("each bank has ten valid independent scored questions", () => {
   for (const bank of Object.values(diagnosticBanks)) {

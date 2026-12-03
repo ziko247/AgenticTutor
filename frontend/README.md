@@ -67,11 +67,11 @@ npm run build
 npm run test:e2e
 ```
 
-Les tests E2E nécessitent le serveur sur le port 3000. Par défaut, Playwright utilise son Chromium : installer ce navigateur avec `npx playwright install chromium`. Pour utiliser un navigateur Chromium déjà installé, définir `CHROME_PATH`. Exemple PowerShell :
+Les tests E2E utilisent par défaut le serveur sur le port 3000. Sur une pile de recette séparée, définir `PLAYWRIGHT_BASE_URL` (application), `PLAYWRIGHT_MAILPIT_URL` (boîte de réception locale) et `SUPABASE_URL` (API Supabase) dans le terminal qui lance Playwright. La récupération de mot de passe utilise la boîte de réception de cette pile. Pour utiliser Edge sous Windows :
 
 ```powershell
 $env:CHROME_PATH = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
-npm run test:e2e
+npm.cmd run test:e2e
 ```
 
 Pour lancer la version optimisée : `npm run build`, puis `npm start`. Ne pas utiliser un serveur dev et un build simultanément dans le même dossier lors d'un déploiement.

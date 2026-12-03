@@ -10,6 +10,55 @@ from app.main import create_app
 pytestmark = pytest.mark.integration
 
 
+def test_legacy_python_resume_and_result(database, admin, students):
+    owner, other = students
+    # Before adaptive routing, attempts referenced the fixed v1 bank.
+    attempt_id = admin.execute(
+        """INSERT INTO app_private.diagnostic_attempts
+           (user_id, questionnaire_id, client_request_id, create_payload_hash)
+           SELECT %s, id, %s, %s FROM app_private.questionnaires
+           WHERE language_code='python' AND version=1 RETURNING id""",
+        (owner, uuid4(), "0" * 64),
+    ).fetchone()[0]
+    app = create_app()
+    app.state.database = database
+    app.dependency_overrides[identity] = lambda: owner
+    client = TestClient(app)
+    root = "/api/v1/diagnostic"
+    url = f"{root}/attempts/{attempt_id}"
+    try:
+        original = client.get(root + "/current").json()
+        questions = original["questions"]
+        answers = {q["id"]: 0 for q in questions[:12]}
+        answers["experience"] = 3
+        saved = client.put(
+            url, json={"revision": original["revision"], "step": 12, "answers": answers}
+        )
+        assert saved.status_code == 200, saved.text
+        resumed = client.get(root + "/current").json()
+        assert resumed["id"] == str(attempt_id) and resumed["step"] == 12
+        assert resumed["answers"] == answers and resumed["questions"] == questions
+        assert resumed["questionnaire_version"] == 1 and resumed["score"] is None
+        answers.update({q["id"]: len(q["options"]) - 1 for q in questions[6:]})
+        result = client.put(
+            url,
+            json={
+                "revision": resumed["revision"],
+                "step": 15,
+                "answers": answers,
+                "complete": True,
+            },
+        )
+        assert result.status_code == 200, result.text
+        assert result.json()["score"] == 0 and result.json()["placement_level"] is None
+        assert client.get(root + "/latest-result").json() == result.json()
+        app.dependency_overrides[identity] = lambda: other
+        assert client.get(root + "/latest-result").json() is None
+        assert client.get(root + "/current").json() is None
+    finally:
+        admin.execute("DELETE FROM app_private.diagnostic_attempts WHERE id=%s", (attempt_id,))
+
+
 def test_python_five_common_five_adapted(database, students):
     app = create_app()
     app.state.database = database
