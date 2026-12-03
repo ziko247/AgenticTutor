@@ -86,7 +86,7 @@ Le schéma `app_private` n'est pas exposé à la Data API. Il contient langues, 
 
 `../supabase/seed.sql` fige la version 1 des dix banques existantes : 160 questions, dont 100 techniques et 100 clés de correction. Texte, options et règles viennent du frontend au 15 novembre 2026 ; aucune validation pédagogique supplémentaire n'est revendiquée. Les versions publiées sont immuables : créer une nouvelle version pour changer le contenu. Les brouillons localStorage v2 ne sont pas importés.
 
-Pour **effacer et reconstruire uniquement la base locale**, vérifier la cible `agentictutor-local` et l'absence de données à conserver, arrêter FastAPI, puis depuis la racine :
+Pour **effacer et reconstruire uniquement la base locale**, vérifier la cible `agentictutor-main` et l'absence de données à conserver, arrêter FastAPI, puis depuis la racine :
 
 ~~~powershell
 npm.cmd run db:reset

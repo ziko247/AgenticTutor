@@ -7,7 +7,7 @@ from pathlib import Path
 from psycopg.conninfo import conninfo_to_dict
 
 ROOT = Path(__file__).resolve().parents[2]
-PROJECT_ID = "agentictutor-local"
+PROJECT_ID = "agentictutor-main"
 
 
 def local_status() -> dict:

@@ -107,7 +107,7 @@ Pour arrêter le projet, faites `Ctrl+C` dans les terminaux 2 et 3, puis exécut
 
 ## 4. Avancement du projet
 
-**Parcours disponible.** Depuis le dashboard, l’étudiant choisit un langage et répond à six questions de contexte. En Python, le débutant complet peut commencer au niveau 1 sans note technique. Les autres profils passent cinq questions communes et cinq adaptées. Le serveur attribue le niveau selon la note. Les neuf autres langages conservent leur questionnaire fixe et leur note sur 20. Le diagnostic Python adaptatif a été vérifié sur une pile de recette séparée ; sur le poste de développement, l’historique des migrations de la base habituelle reste à réconcilier.
+**Parcours disponible.** Depuis le dashboard, l’étudiant choisit un langage et répond à six questions de contexte. En Python, le débutant complet peut commencer au niveau 1 sans note technique. Les autres profils passent cinq questions communes et cinq adaptées. Le serveur attribue le niveau selon la note. Les neuf autres langages conservent leur questionnaire fixe et leur note sur 20. La pile locale principale `agentictutor-main` utilise le schéma 7 du diagnostic adaptatif.
 
 **Parcours à construire.** Le bilan par notion doit guider le choix de la prochaine activité. Les leçons, les exercices progressifs et le test de passage restent à concevoir et à valider avec l’encadrant. L’étudiant pourra demander le test de passage ou suivre la recommandation du tuteur.
 

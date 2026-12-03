@@ -1,6 +1,6 @@
 # Supabase local
 
-Configuration dédiée à AgenticTutor : projet `agentictutor-local`, PostgreSQL 17, ports 58420–58424. La CLI 3.1.0 est installée par le package racine. Aucun projet hébergé n'est lié.
+Configuration dédiée à AgenticTutor : projet `agentictutor-main`, PostgreSQL 17, ports 58420–58424. La CLI 3.1.0 est installée par le package racine. Aucun projet hébergé n'est lié.
 
 - `config.toml` : services et ports locaux ; Realtime, Storage, Edge Runtime et Analytics désactivés.
 - `migrations/` : historique SQL unique, exécuté dans l'ordre par la CLI.
