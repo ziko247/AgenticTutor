@@ -44,6 +44,12 @@ export function profileRequest(method: "GET" | "PUT" | "PATCH", body?: object) {
   return accountRequest("profile", method, body);
 }
 
+export async function firstVisitDestination() {
+  // A diagnostic requires a profile, which the app creates on the first visit.
+  const profile = await profileRequest("GET");
+  return profile.status === 404 ? "/onboarding" : "/dashboard";
+}
+
 export async function loadOrCreateProfile(user: User) {
   const profile = await profileRequest("GET");
   if (profile.status !== 404) return profile;

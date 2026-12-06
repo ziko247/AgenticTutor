@@ -1,3 +1,4 @@
+import { firstVisitDestination } from "@/features/auth/profile";
 import { markRecovery } from "@/features/auth/recovery";
 import { authClient } from "@/lib/supabase/server";
 import { NextResponse, type NextRequest } from "next/server";
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
       if (recovery) await markRecovery(data.session.access_token);
       return NextResponse.redirect(
         new URL(
-          recovery ? "/reset-password" : "/dashboard",
+          recovery ? "/reset-password" : await firstVisitDestination(),
           process.env.APP_ORIGIN || request.nextUrl.origin,
         ),
       );

@@ -127,6 +127,8 @@ Lenis est initialisé dans frontend/src/components/smooth-scroll.tsx depuis le l
 
 ## État actuel : diagnostic connecté
 
+F02/F03 : le premier accès authentifié ouvre `/onboarding`. Le profil est créé à cette première visite. Les connexions suivantes ouvrent `/dashboard`, qui permet de reprendre un diagnostic en cours.
+
 F03 : depuis le schéma 7, PostgreSQL attribue le niveau de départ à partir de la note des tentatives Python adaptatives. Un niveau 1 avec une note représente un test passé. La dispense se reconnaît à sa note NULL.
 
 F02/F03 : la migration `20261201000100_python_five_adapted.sql` (schéma 6) active la sélection 5 + 5 pour les nouvelles tentatives Python. Les tentatives antérieures conservent leur questionnaire. Les cinq questions communes sont aux positions 7 à 11, la variante aux positions 12 à 16.

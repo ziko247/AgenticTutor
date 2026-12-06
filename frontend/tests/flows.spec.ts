@@ -10,7 +10,7 @@ async function createAccount(page: Page) {
   await page
     .getByRole("button", { name: "Créer mon compte", exact: true })
     .click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/onboarding$/);
   return email;
 }
 test("Python beginner keeps level one after signing in again", async ({
@@ -18,7 +18,6 @@ test("Python beginner keeps level one after signing in again", async ({
 }) => {
   test.setTimeout(100_000);
   const email = await createAccount(page);
-  await page.getByRole("link", { name: "Commencer le diagnostic" }).click();
   await page.getByRole("button", { name: "Python", exact: true }).click();
   for (let i = 0; i < 6; i++) {
     await expect(
@@ -64,7 +63,6 @@ test("Python keeps five common answers when experience changes", async ({
 }) => {
   test.setTimeout(120_000);
   await createAccount(page);
-  await page.goto("/onboarding");
   await page.getByRole("button", { name: "Python", exact: true }).click();
   for (let i = 0; i < 16; i++) {
     await expect(
@@ -119,7 +117,6 @@ for (const [score, level] of [
   }) => {
     test.setTimeout(90_000);
     await createAccount(page);
-    await page.goto("/onboarding");
     await page.getByRole("button", { name: "Python", exact: true }).click();
     const correct = [
       ...diagnosticBanks.python.slice(0, 5).map((q) => q.correct!),
@@ -195,7 +192,11 @@ test("auth registers, persists a profile, and signs out", async ({ page }) => {
   await page
     .getByRole("button", { name: "Créer mon compte", exact: true })
     .click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await expect(
+    page.getByRole("button", { name: "Python", exact: true }),
+  ).toBeVisible();
+  await page.goto("/dashboard");
   await expect(
     page.getByRole("heading", { name: "Votre espace d’apprentissage" }),
   ).toBeVisible();
@@ -333,9 +334,6 @@ test("language diagnostic persists, reviews, scores and resets", async ({
 }) => {
   test.setTimeout(90_000);
   await createAccount(page);
-  await page
-    .getByRole("link", { name: "Commencer le diagnostic", exact: true })
-    .click();
   await expect(page.locator(".storage-note [role=status]")).toHaveText(
     "Vos réponses seront enregistrées sur votre compte.",
   );

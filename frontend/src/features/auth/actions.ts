@@ -1,4 +1,5 @@
 "use server";
+import { firstVisitDestination } from "./profile";
 import { clearRecovery, hasRecovery } from "./recovery";
 import { authClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
@@ -44,7 +45,10 @@ export async function authenticate(
         message:
           "Consultez votre boîte e-mail pour confirmer votre inscription, puis connectez-vous.",
       };
-    return { success: true };
+    return {
+      destination:
+        mode === "sign-up" ? "/onboarding" : await firstVisitDestination(),
+    };
   } catch {
     return {
       error:

@@ -73,7 +73,7 @@ npm.cmd ci
 npm.cmd run dev
 ~~~
 
-Laissez ce terminal ouvert. Allez sur [http://127.0.0.1:3000](http://127.0.0.1:3000), créez un compte, puis ouvrez le diagnostic depuis le tableau de bord. En local, la confirmation d’adresse e-mail est désactivée. Pour tester la récupération du mot de passe, ouvrez le lien reçu dans [Mailpit](http://127.0.0.1:58424) avec le même navigateur.
+Laissez ce terminal ouvert. Allez sur [http://127.0.0.1:3000](http://127.0.0.1:3000) et créez un compte. Le premier accès ouvre le diagnostic. Les connexions suivantes ouvrent le tableau de bord, où vous pouvez reprendre un diagnostic en cours. En local, la confirmation d’adresse e-mail est désactivée. Pour tester la récupération du mot de passe, ouvrez le lien reçu dans [Mailpit](http://127.0.0.1:58424) avec le même navigateur.
 
 ## 3. Lancements suivants
 
@@ -107,7 +107,7 @@ Pour arrêter le projet, faites `Ctrl+C` dans les terminaux 2 et 3, puis exécut
 
 ## 4. Avancement du projet
 
-**Parcours disponible.** Depuis le dashboard, l’étudiant choisit un langage et répond à six questions de contexte. En Python, le débutant complet peut commencer au niveau 1 sans note technique. Les autres profils passent cinq questions communes et cinq adaptées. Le serveur attribue le niveau selon la note. Les neuf autres langages conservent leur questionnaire fixe et leur note sur 20. La pile locale principale `agentictutor-main` utilise le schéma 7 du diagnostic adaptatif.
+**Parcours disponible.** À son premier accès, l’étudiant choisit un langage dans le diagnostic et répond à six questions de contexte. En Python, le débutant complet peut commencer au niveau 1 sans note technique. Les autres profils passent cinq questions communes et cinq adaptées. Le serveur attribue le niveau selon la note. Les neuf autres langages conservent leur questionnaire fixe et leur note sur 20. La pile locale principale `agentictutor-main` utilise le schéma 7 du diagnostic adaptatif.
 
 **Parcours à construire.** Le bilan par notion doit guider le choix de la prochaine activité. Les leçons, les exercices progressifs et le test de passage restent à concevoir et à valider avec l’encadrant. L’étudiant pourra demander le test de passage ou suivre la recommandation du tuteur.
 

@@ -29,13 +29,13 @@ Pour les lancements suivants, npm.cmd run dev suffit ; relancer npm.cmd ci lorsq
 |---|---|
 | `/` | Landing enrichie : cinq notions, exemple Python interactif prédéfini, boucle expliquée, profils et FAQ |
 | `/sign-in` | Connexion Supabase Auth |
-| `/sign-up` | Inscription Supabase Auth ; session valide → dashboard protégé |
+| `/sign-up` | Inscription Supabase Auth ; session valide → diagnostic |
 | `/dashboard` | Statistiques, défi du jour, calendrier et exercices |
 | `/dashboard/profile` | Informations du compte et dernier score |
 | `/dashboard/settings` | Mode sombre ou clair, mémorisé dans ce navigateur |
 | `/onboarding` | 16 questions, revue, modification et récapitulatif final |
 
-Les formulaires valident les champs et affichent les erreurs ainsi qu'un état de vérification. Un bouton permet de voir le mot de passe. Ils utilisent maintenant les Server Actions Next.js et Supabase Auth. Après inscription et obtention d’une session, /dashboard s’ouvre avec un profil persistant. Le dashboard vérifie l’identité côté serveur et charge uniquement le profil du compte connecté. La connexion établit une session. Aucun mot de passe n'est sauvegardé. La récupération passe par /forgot-password et /reset-password.
+Les formulaires valident les champs et affichent les erreurs ainsi qu'un état de vérification. Un bouton permet de voir le mot de passe. Ils utilisent les Server Actions Next.js et Supabase Auth. Au premier accès authentifié, `/onboarding` ouvre le choix du langage et initialise le profil. Un utilisateur qui possède déjà un profil arrive sur `/dashboard`, où il peut reprendre son diagnostic. Le dashboard vérifie l’identité côté serveur et charge uniquement le profil du compte connecté. Aucun mot de passe n'est sauvegardé. La récupération passe par `/forgot-password` et `/reset-password`.
 
 Le diagnostic commence par un choix parmi 10 langages et technologies, suivi de 6 questions de profil et 10 questions techniques. Chaque bonne réponse vaut 2 points : note finale sur 20. Le résultat donne un repère, sans certifier le niveau de l'étudiant. Les banques doivent être validées pédagogiquement.
 

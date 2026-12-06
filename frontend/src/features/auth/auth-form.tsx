@@ -49,8 +49,8 @@ export function AuthForm({
     setBusy(true);
     try {
       const result = await authenticate(mode, new FormData(form));
-      if (result.success) {
-        router.replace("/dashboard");
+      if (result.destination) {
+        router.replace(result.destination);
         router.refresh();
       } else setError(result.error || result.message || "");
     } catch {
