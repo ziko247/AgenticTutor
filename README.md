@@ -111,7 +111,7 @@ Pour arrêter le projet, faites `Ctrl+C` dans les terminaux 2 et 3, puis exécut
 
 **Parcours à construire.** Le bilan par notion doit guider le choix de la prochaine activité. Les leçons, les exercices progressifs et le test de passage restent à concevoir et à valider avec l’encadrant. L’étudiant pourra demander le test de passage ou suivre la recommandation du tuteur.
 
-**Pilote Leçons Python.** Sous le calendrier, les étudiants Python de niveau 1 peuvent ouvrir « Afficher un message », avec exemple, exercice et vérification dans le navigateur. La navigation entre leçons, le suivi et le chat restent à développer.
+**Pilote Leçons Python.** Les étudiants Python de niveau 1 peuvent ouvrir les trois leçons de « Premiers programmes » depuis la barre supérieure ou sous le calendrier. Chaque leçon propose un exemple, un exercice et une vérification dans le navigateur. Le suivi et le chat restent à développer.
 
 Les cases cochées correspondent au parcours vérifié en local. Le détail des exigences et des critères de recette figure dans le [cahier des charges](CAHIER_DES_CHARGES_AGENTICTUTOR.md).
 

@@ -40,6 +40,13 @@
 .dashboard-header nav a:active {
   color: var(--color-ink);
 }
+.dashboard-header nav:has(.dashboard-lessons-link) {
+  gap: var(--space-sm);
+}
+.dashboard-header .dashboard-lessons-link {
+  min-height: 44px;
+  padding-inline: var(--space-sm);
+}
 .dashboard-start .button:active {
   background: var(--color-ink-2);
 }

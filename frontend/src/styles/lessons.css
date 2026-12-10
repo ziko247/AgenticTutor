@@ -2,7 +2,7 @@
 /* Hallmark · pre-emit critique: the code example leads into practice, with the outline and help alongside the lesson. */
 .lessons-page,
 body:has(.lessons-page) .dashboard-header-inner {
-  max-width: 90rem;
+  max-width: 112rem;
 }
 
 .lessons-page {
@@ -29,8 +29,8 @@ body:has(.lessons-page) .dashboard-header-inner {
 
 .lessons-grid {
   display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 15rem);
-  gap: var(--space-lg);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr) minmax(0, 1fr);
+  gap: clamp(var(--space-lg), 2vw, var(--space-xl));
   align-items: start;
 }
 
@@ -60,7 +60,7 @@ body:has(.lessons-page) .dashboard-header-inner {
 }
 
 .lessons-module h3,
-.lessons-module li,
+.lessons-module a,
 .lessons-upcoming li {
   padding: var(--space-xs) var(--space-sm);
 }
@@ -69,9 +69,21 @@ body:has(.lessons-page) .dashboard-header-inner {
   font-size: 1rem;
 }
 
-.lessons-module li,
+.lessons-module a,
 .lessons-upcoming {
   color: var(--color-muted);
+}
+
+.lessons-module a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: var(--radius-input);
+}
+
+.lessons-module a:hover {
+  background: var(--color-paper-3);
+  color: var(--color-ink);
 }
 
 .lessons-module [aria-current] {
@@ -221,6 +233,10 @@ body:has(.lessons-page) .dashboard-header-inner {
   padding: 0;
   margin: var(--space-xs) 0 var(--space-md);
   border: 0;
+}
+
+.lesson-question-code {
+  padding-block: var(--space-xs);
 }
 
 .lesson-choices {

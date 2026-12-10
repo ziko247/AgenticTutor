@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import type { KnowledgeQuestion } from "./python-level-one";
 
-export function PrintKnowledgeCheck() {
+export function LessonKnowledgeCheck({
+  question,
+}: {
+  question: KnowledgeQuestion;
+}) {
   const [correct, setCorrect] = useState<boolean | null>(null);
 
   return (
@@ -10,15 +15,18 @@ export function PrintKnowledgeCheck() {
       className="lesson-check"
       onSubmit={(event) => {
         event.preventDefault();
-        setCorrect(new FormData(event.currentTarget).get("output") === "7");
+        setCorrect(
+          new FormData(event.currentTarget).get("output") === question.answer,
+        );
       }}
     >
       <fieldset>
-        <legend>
-          Que produit l’instruction <code>print(7)</code> ?
-        </legend>
+        <legend>Que produit ce code ?</legend>
+        <pre className="lesson-question-code">
+          <code>{question.code}</code>
+        </pre>
         <div className="lesson-choices">
-          {["7", "print(7)", "Rien ne s’affiche"].map((output) => (
+          {question.options.map((output) => (
             <label key={output} className="lesson-choice">
               <input
                 type="radio"
@@ -41,9 +49,9 @@ export function PrintKnowledgeCheck() {
         data-correct={correct ?? undefined}
       >
         {correct === true
-          ? "Réponse correcte. Le nombre 7 s’affiche."
+          ? question.success
           : correct === false
-            ? "Réessayez. Quelle valeur se trouve dans les parenthèses ?"
+            ? "Réessayez. " + question.hint
             : ""}
       </p>
     </form>

@@ -66,6 +66,10 @@ test("Python beginner keeps level one after signing in again", async ({
   await expect(page.locator("main")).not.toContainText(/0\s*\/\s*20/);
   await page.getByRole("link", { name: "Retour au tableau de bord" }).click();
   const lessons = page.getByRole("region", { name: "Leçons" });
+  const lessonsNav = page
+    .getByRole("banner")
+    .getByRole("link", { name: "Leçons", exact: true });
+  await expect(lessonsNav).toHaveAttribute("href", "/dashboard/lessons");
   await expect(lessons.getByText("Aucune leçon terminée.")).toBeVisible();
   await expect(page.locator("main").getByRole("link").last()).toHaveText(
     "Commencer les leçons",
@@ -137,6 +141,41 @@ test("Python beginner keeps level one after signing in again", async ({
   await expect(
     page.getByRole("heading", { name: "Afficher un message" }),
   ).toBeVisible();
+  const outline = page.getByRole("navigation", { name: "Sommaire du niveau" });
+  await page
+    .getByRole("region", { name: "Suite" })
+    .getByRole("link", {
+      name: "Donner un nom à une valeur",
+    })
+    .click();
+  await expect(page).toHaveURL(/lesson=variables$/);
+  await expect(
+    outline.getByRole("link", { name: "Donner un nom à une valeur" }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(
+    page.getByRole("heading", { name: "Donner un nom à une valeur" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Vérification" }).getByRole("status"),
+  ).toBeEmpty();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Donner un nom à une valeur" }),
+  ).toBeVisible();
+  await outline
+    .getByRole("link", { name: "Calculer avec des variables" })
+    .click();
+  await expect(page).toHaveURL(/lesson=calculs$/);
+  await expect(
+    page.getByRole("heading", { name: "Calculer avec des variables" }),
+  ).toBeVisible();
+  await lessonsNav.click();
+  await expect(page).toHaveURL(/\/dashboard\/lessons$/);
+  expect(
+    await page
+      .locator(".lessons-page")
+      .evaluate((main) => main.getBoundingClientRect().left),
+  ).toBeLessThanOrEqual(80);
 });
 test("Python keeps five common answers when experience changes", async ({
   page,
