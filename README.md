@@ -111,6 +111,8 @@ Pour arrêter le projet, faites `Ctrl+C` dans les terminaux 2 et 3, puis exécut
 
 **Parcours à construire.** Le bilan par notion doit guider le choix de la prochaine activité. Les leçons, les exercices progressifs et le test de passage restent à concevoir et à valider avec l’encadrant. L’étudiant pourra demander le test de passage ou suivre la recommandation du tuteur.
 
+**Pilote Leçons Python.** La première tranche ajoute un accès sous le calendrier pour les étudiants Python de niveau 1 et une page de cours avec un sommaire, un exemple et une zone de conseils. Les leçons complètes, leur suivi et le chat viendront par étapes.
+
 Les cases cochées correspondent au parcours vérifié en local. Le détail des exigences et des critères de recette figure dans le [cahier des charges](CAHIER_DES_CHARGES_AGENTICTUTOR.md).
 
 - [x] Poser le socle Next.js, FastAPI et Supabase PostgreSQL, avec migrations et tests d’isolation entre comptes.

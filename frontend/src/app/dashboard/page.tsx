@@ -6,6 +6,7 @@ import { loadExercises } from "@/features/exercises/exercise-section";
 import { loadActivity } from "@/features/exercises/activity";
 import { ActivityOverview } from "@/features/exercises/activity-overview";
 import { suggestedExplanation } from "@/features/exercises/styles";
+import { hasPythonLessons } from "@/features/lessons/access";
 import Link from "next/link";
 export const metadata = { title: "Tableau de bord" };
 export default async function Dashboard({
@@ -49,6 +50,17 @@ export default async function Dashboard({
         />
       ) : (
         <p role="status">Statistiques temporairement indisponibles.</p>
+      )}
+      {hasPythonLessons(attempt, profile.preferred_language) && (
+        <section className="dashboard-start" aria-labelledby="lessons-title">
+          <div>
+            <h2 id="lessons-title">Leçons</h2>
+            <p>Aucune leçon terminée.</p>
+          </div>
+          <Link href="/dashboard/lessons" className="button">
+            Commencer les leçons
+          </Link>
+        </section>
       )}
       <section className="dashboard-start" aria-labelledby="diagnostic-title">
         <div>

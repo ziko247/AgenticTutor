@@ -31,6 +31,7 @@ Pour les lancements suivants, npm.cmd run dev suffit ; relancer npm.cmd ci lorsq
 | `/sign-in` | Connexion Supabase Auth |
 | `/sign-up` | Inscription Supabase Auth ; session valide → diagnostic |
 | `/dashboard` | Statistiques, défi du jour, calendrier et exercices |
+| `/dashboard/lessons` | Première interface du cours Python niveau 1, sous le même accès protégé que le tableau de bord |
 | `/dashboard/profile` | Informations du compte et dernier score |
 | `/dashboard/settings` | Mode sombre ou clair, mémorisé dans ce navigateur |
 | `/onboarding` | Choix du langage, questions, revue avant envoi et correction en lecture seule |
@@ -44,6 +45,10 @@ Le diagnostic commence par un choix parmi 10 langages et technologies, suivi de 
 Le diagnostic nécessite une connexion. FastAPI enregistre les réponses, la progression et le résultat dans Supabase, associés au compte ; le score est calculé côté serveur. Les anciens brouillons locaux restent intacts mais ne sont pas importés automatiquement. Si l'enregistrement échoue, un message invite à réessayer.
 
 Après l’envoi, chaque question technique passée indique si la réponse est correcte et affiche la réponse attendue en cas d’erreur. Toute modification de la tentative soumise est refusée par l’API. Recommencer ouvre une tentative vierge et conserve le résultat précédent.
+
+## Leçons Python
+
+Après un diagnostic Python terminé au niveau 1, la section Leçons apparaît sous le calendrier. Elle ouvre une première interface avec le sommaire du niveau, un exemple Python et une zone de conseils. Le contenu complet, la navigation entre leçons et la reprise de la dernière leçon terminée restent à implémenter. Le chat est un emplacement réservé.
 
 ## Organisation
 

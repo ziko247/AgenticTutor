@@ -1,0 +1,182 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom inherited · job: read a Python lesson · signature: code and output · v2.0.0 */
+/* Hallmark · pre-emit critique: the code example anchors the page; the rails contain only the outline and help. */
+.lessons-page {
+  padding-block: var(--space-lg) var(--space-2xl);
+}
+
+.lessons-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+  border-bottom: 1px solid var(--color-rule);
+  color: var(--color-muted);
+}
+
+.lessons-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+}
+
+.lessons-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) minmax(0, 13rem);
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+.lessons-outline,
+.lessons-support {
+  font-size: 0.95rem;
+}
+
+.lessons-outline h2,
+.lessons-support h2 {
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.lessons-outline ol,
+.lessons-upcoming {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.lessons-module {
+  background: var(--color-paper-2);
+  border-radius: var(--radius-input);
+  margin-block: var(--space-md);
+  padding: var(--space-xs);
+}
+
+.lessons-module h3,
+.lessons-module li,
+.lessons-upcoming li {
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.lessons-module h3 {
+  font-size: 1rem;
+}
+
+.lessons-module li,
+.lessons-upcoming {
+  color: var(--color-muted);
+}
+
+.lessons-module [aria-current] {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-radius: var(--radius-input);
+  font-weight: 650;
+}
+
+.lessons-upcoming li {
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.lesson-reading {
+  min-width: 0;
+}
+
+.lesson-reading header h2 {
+  font-size: 2.5rem;
+  line-height: 1.12;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.lesson-reading h3 {
+  font-size: 1.375rem;
+}
+
+.lesson-reading header p:last-child,
+.lesson-reading section > p,
+.lessons-support p {
+  margin-top: var(--space-xs);
+  color: var(--color-ink-2);
+}
+
+.lesson-module-name {
+  color: var(--color-muted);
+  margin-bottom: var(--space-xs);
+}
+
+.lesson-reading section {
+  margin-block: var(--space-xl);
+}
+
+.lesson-code {
+  background: var(--color-panel);
+  color: var(--color-panel-ink);
+  border-radius: var(--radius-card);
+  margin-top: var(--space-md);
+  padding: var(--space-lg);
+}
+
+.lesson-code > p,
+.lesson-output span {
+  color: var(--color-panel-muted);
+  font-size: 0.875rem;
+}
+
+.lesson-code pre {
+  margin-block: var(--space-md);
+}
+
+.lesson-output {
+  display: grid;
+  gap: var(--space-2xs);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-panel-rule);
+}
+
+.lessons-support {
+  padding-inline-start: var(--space-md);
+  border-inline-start: 1px solid var(--color-rule);
+}
+
+.lesson-chat {
+  background: var(--color-paper-2);
+  border-radius: var(--radius-input);
+  padding: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.lesson-chat h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+@media (max-width: 1024px) {
+  .lessons-grid {
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+    gap: var(--space-lg);
+  }
+
+  .lessons-support {
+    grid-column: 2;
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .lessons-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lessons-support {
+    grid-column: 1;
+  }
+
+  .lesson-reading header h2 {
+    font-size: 1.875rem;
+  }
+}

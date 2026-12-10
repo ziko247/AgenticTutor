@@ -60,6 +60,32 @@ test("Python beginner keeps level one after signing in again", async ({
     page.getByText("Python · Niveau 1 · Dispense du test technique"),
   ).toBeVisible();
   await expect(page.locator("main")).not.toContainText(/0\s*\/\s*20/);
+  await page.getByRole("link", { name: "Retour au tableau de bord" }).click();
+  const lessons = page.getByRole("region", { name: "Leçons" });
+  await expect(lessons.getByText("Aucune leçon terminée.")).toBeVisible();
+  await expect(page.locator(".activity-panel + section")).toHaveAccessibleName(
+    "Leçons",
+  );
+  await lessons.getByRole("link", { name: "Commencer les leçons" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/lessons$/);
+  await expect(
+    page.getByRole("heading", { name: "Afficher un message" }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Conseils" })).toBeVisible();
+  await expect(page.getByText("Chat à venir")).toBeVisible();
+  for (const width of [1440, 1024, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(
+      page.getByRole("navigation", { name: "Sommaire du niveau" }),
+    ).toBeVisible();
+    expect(
+      await page.locator("body").evaluate((body) => body.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  await page
+    .getByRole("link", { name: "Tableau de bord", exact: true })
+    .click();
+  await expect(lessons).toBeVisible();
 });
 test("Python keeps five common answers when experience changes", async ({
   page,
@@ -259,6 +285,7 @@ test("auth registers, persists a profile, and signs out", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/sign-in$/);
   for (const route of [
+    "/dashboard/lessons",
     "/dashboard/profile",
     "/dashboard/settings",
     "/onboarding",

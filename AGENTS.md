@@ -127,6 +127,8 @@ Lenis est initialisé dans frontend/src/components/smooth-scroll.tsx depuis le l
 
 ## État actuel : diagnostic connecté
 
+F02, pilote Leçons : un diagnostic Python terminé au niveau 1 ouvre l’accès à `/dashboard/lessons` depuis le tableau de bord. Cette première tranche affiche le sommaire, un exemple introductif et la zone de conseils. La navigation entre leçons, la reprise et le chat restent à réaliser.
+
 F02/F03 : le premier accès authentifié ouvre `/onboarding`. Le profil est créé à cette première visite. Les connexions suivantes ouvrent `/dashboard`, qui permet de reprendre un diagnostic en cours.
 
 F03 : depuis le schéma 7, PostgreSQL attribue le niveau de départ à partir de la note des tentatives Python adaptatives. Un niveau 1 avec une note représente un test passé. La dispense se reconnaît à sa note NULL.
