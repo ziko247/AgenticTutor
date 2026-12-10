@@ -17,6 +17,9 @@ export async function completeExercise(language: Language, id: string) {
     "activity/" + language + "/" + id,
     "PUT",
   );
-  if (response.ok) revalidatePath("/dashboard");
+  if (response.ok) {
+    revalidatePath("/dashboard");
+    revalidatePath("/dashboard/exercises");
+  }
   return response.ok;
 }

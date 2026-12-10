@@ -48,9 +48,13 @@ test("Python beginner keeps level one after signing in again", async ({
   await page.getByRole("button", { name: "Se connecter", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(
-    page.getByText("Python · Niveau 1 · Dispense du test technique."),
-  ).toBeVisible();
+    page.getByRole("heading", { name: "Votre diagnostic Python" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Exercices", exact: true }),
+  ).toHaveCount(0);
   await expect(page.locator("main")).not.toContainText(/0\s*\/\s*20/);
+  await page.getByRole("link", { name: "Ouvrir le défi" }).click();
   await page.getByRole("button", { name: "Marquer comme terminé" }).click();
   await expect(
     page.getByRole("button", { name: "Terminé aujourd’hui" }),
@@ -63,6 +67,9 @@ test("Python beginner keeps level one after signing in again", async ({
   await page.getByRole("link", { name: "Retour au tableau de bord" }).click();
   const lessons = page.getByRole("region", { name: "Leçons" });
   await expect(lessons.getByText("Aucune leçon terminée.")).toBeVisible();
+  await expect(page.locator("main").getByRole("link").last()).toHaveText(
+    "Commencer les leçons",
+  );
   await expect(page.locator(".activity-panel + section")).toHaveAccessibleName(
     "Leçons",
   );
@@ -180,11 +187,9 @@ for (const [score, level] of [
     );
     await page.getByRole("link", { name: "Retour à mon espace" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
-    await page.reload();
+    await page.goto("/dashboard/profile");
     await expect(
-      page.getByText(
-        `Diagnostic terminé. Votre résultat : ${score} / 20. Niveau de départ : ${level}.`,
-      ),
+      page.getByText(`Python · ${score} / 20 · Niveau ${level}`),
     ).toBeVisible();
   });
 }
@@ -381,7 +386,8 @@ test("language diagnostic persists, reviews, scores and resets", async ({
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
   await page.getByText("Question 2 sur 16", { exact: true }).waitFor();
   await page.goto("/dashboard");
-  await page.getByRole("link", { name: "Reprendre le diagnostic" }).click();
+  await page.locator(".account-menu summary").click();
+  await page.getByRole("link", { name: "Mon diagnostic" }).click();
   await expect(
     page.getByText("Question 2 sur 16", { exact: true }),
   ).toBeVisible();
@@ -431,14 +437,10 @@ test("language diagnostic persists, reviews, scores and resets", async ({
   ).toHaveCount(0);
   await page.reload();
   await expect(correction.getByRole("listitem")).toHaveCount(10);
-  await page.goto("/dashboard");
-  await expect(
-    page.getByText("Diagnostic terminé. Votre résultat : 2 / 20."),
-  ).toBeVisible();
   await page.goto("/dashboard/profile");
   await expect(page.locator("#profile-language")).toHaveValue("javascript");
   await expect(page.getByText("JavaScript · 2 / 20")).toBeVisible();
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/exercises");
   await expect(page.getByLabel("Style d’explication")).toHaveValue("image");
   await page
     .locator(".practice-sheet summary")
@@ -456,20 +458,23 @@ test("language diagnostic persists, reviews, scores and resets", async ({
   await expect(
     page.getByText("Lire une transformation", { exact: true }).last(),
   ).toBeVisible();
+  await page.getByRole("link", { name: "Retour au tableau de bord" }).click();
   const title = await page.locator(".daily-challenge p").innerText();
   await page.getByRole("link", { name: "Ouvrir le défi" }).click();
   await expect(page.locator(".practice-sheet h3")).toHaveText(title);
   const exercisePicker = page.getByLabel("Exercice en JavaScript");
   const otherIndex = (Number(await exercisePicker.inputValue()) + 1) % 10;
   await exercisePicker.selectOption(String(otherIndex));
+  await page.getByRole("link", { name: "Retour au tableau de bord" }).click();
   await page.getByRole("link", { name: "Ouvrir le défi" }).click();
   await expect(page.locator(".practice-sheet h3")).toHaveText(title);
   await page.getByRole("button", { name: "Marquer comme terminé" }).click();
-  await expect(page.locator(".stat-strip dd").last()).toHaveText("1");
   await page.reload();
   await expect(
     page.getByRole("button", { name: "Terminé aujourd’hui" }),
   ).toBeDisabled();
+  await page.getByRole("link", { name: "Retour au tableau de bord" }).click();
+  await expect(page.locator(".stat-strip dd").last()).toHaveText("1");
   await expect(
     page.getByRole("link", { name: "Revoir le défi terminé" }),
   ).toBeVisible();
@@ -479,7 +484,8 @@ test("language diagnostic persists, reviews, scores and resets", async ({
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBeTruthy();
-  await page.getByRole("link", { name: "Voir mon résultat" }).click();
+  await page.locator(".account-menu summary").click();
+  await page.getByRole("link", { name: "Mon diagnostic" }).click();
   await expect(page.locator(".summary-line strong")).toHaveText("2 / 20");
   await page
     .getByRole("button", { name: "Recommencer le diagnostic", exact: true })

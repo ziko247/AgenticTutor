@@ -60,7 +60,7 @@ export function ActivityOverview({
         {challenge && (
           <a
             className="button"
-            href={"/dashboard?challenge=" + activity.today + "#exercise-title"}
+            href={"/dashboard/exercises?challenge=" + activity.today}
           >
             {activity.completed.includes(challenge.id)
               ? "Revoir le défi terminé"

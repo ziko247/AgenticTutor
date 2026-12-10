@@ -48,11 +48,7 @@ export function Practice({
               if (
                 new URLSearchParams(window.location.search).has("challenge")
               ) {
-                window.history.replaceState(
-                  null,
-                  "",
-                  "/dashboard#exercise-title",
-                );
+                window.history.replaceState(null, "", "/dashboard/exercises");
               }
             }}
           >

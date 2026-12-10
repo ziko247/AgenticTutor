@@ -30,7 +30,8 @@ Pour les lancements suivants, npm.cmd run dev suffit ; relancer npm.cmd ci lorsq
 | `/` | Landing enrichie : cinq notions, exemple Python interactif prédéfini, boucle expliquée, profils et FAQ |
 | `/sign-in` | Connexion Supabase Auth |
 | `/sign-up` | Inscription Supabase Auth ; session valide → diagnostic |
-| `/dashboard` | Statistiques, défi du jour, calendrier et exercices |
+| `/dashboard` | Statistiques, défi du jour, calendrier et accès aux leçons Python |
+| `/dashboard/exercises` | Exercices accessibles depuis le défi du jour |
 | `/dashboard/lessons` | Première interface du cours Python niveau 1, sous le même accès protégé que le tableau de bord |
 | `/dashboard/profile` | Informations du compte et dernier score |
 | `/dashboard/settings` | Mode sombre ou clair, mémorisé dans ce navigateur |

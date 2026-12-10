@@ -1,7 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useRef, useEffect } from "react";
-import { ChevronDown, CircleUserRound, Settings, LogOut } from "lucide-react";
+import {
+  ChevronDown,
+  CircleUserRound,
+  ClipboardList,
+  Settings,
+  LogOut,
+} from "lucide-react";
 import { signOut } from "@/features/auth/actions";
 
 export function AccountMenu({ name }: { name: string }) {
@@ -42,6 +48,9 @@ export function AccountMenu({ name }: { name: string }) {
         </Link>
         <Link href="/dashboard/settings" onClick={close}>
           <Settings size={17} aria-hidden="true" /> Paramètres
+        </Link>
+        <Link href="/onboarding" onClick={close}>
+          <ClipboardList size={17} aria-hidden="true" /> Mon diagnostic
         </Link>
         <form action={signOut}>
           <button type="submit">

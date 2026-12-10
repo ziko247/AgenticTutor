@@ -124,7 +124,7 @@ Les cases cochées correspondent au parcours vérifié en local. Le détail des 
 - [x] F03, Python : pour une tentative adaptative notée, la base enregistre le niveau 1 de 0 à 6/20, le niveau 2 de 8 à 14/20 et le niveau 3 de 16 à 20/20. Le dashboard affiche la note et le niveau de départ.
 - [x] F02/F03, compatibilité vérifiée sur la pile de recette locale : reprise d’une tentative Python à questionnaire fixe, lecture de son résultat, isolation entre deux comptes et parcours noté des neuf autres langages.
 - [ ] Faire valider les questions par l’encadrant. Cartographier les cinq notions Python et leurs prérequis, puis calculer une première estimation de maîtrise par notion (F03, F04).
-- [x] Proposer 100 exercices d’entraînement dans le tableau de bord, avec indice, réponse et trois styles de correction.
+- [x] Proposer 100 exercices d’entraînement sur une page dédiée accessible depuis le défi du jour, avec indice, réponse et trois styles de correction.
 - [x] Suivre les exercices terminés, relever le défi du jour et consulter le calendrier des 365 derniers jours. Un exercice compte une fois par jour et par compte, à l’heure de Casablanca, dès que l’étudiant le marque comme terminé.
 - [ ] Valider le corpus et créer une banque d’au moins 50 exercices avec difficulté, indices et correction. Prévoir la publication et la provenance des contenus (F08 à F10, F14).
 - [ ] Construire le tuteur Python. Rechercher dans le corpus, citer les ressources, reformuler et adapter les activités au niveau de l’étudiant (F05 à F07).
