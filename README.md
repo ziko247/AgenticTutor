@@ -2,6 +2,22 @@
 
 AgenticTutor est un projet de fin d’année. Le tuteur prévu adaptera ses explications et ses exercices aux acquis de l’étudiant, avec Python comme premier domaine. Aujourd’hui, on peut créer un compte, gérer son profil, passer un diagnostic et pratiquer avec dix exercices dans le langage choisi. Les exemples de la page d’accueil sont prédéfinis.
 
+## Aperçu de l’application
+
+### Accueil
+
+[![Page d’accueil avec un exemple interactif de boucle Python](assets/screenshots/accueil.png)](assets/screenshots/accueil.png)
+
+Le tableau de bord et les leçons montrent le parcours Python de niveau 1 d’un compte de démonstration.
+
+| Connexion | Tableau de bord |
+| --- | --- |
+| [![Formulaire de connexion AgenticTutor](assets/screenshots/connexion.png)](assets/screenshots/connexion.png) | [![Tableau de bord avec le défi du jour, le calendrier et l’accès aux leçons](assets/screenshots/tableau-de-bord.png)](assets/screenshots/tableau-de-bord.png) |
+
+| Diagnostic | Leçons Python |
+| --- | --- |
+| [![Première question de contexte du diagnostic Python](assets/screenshots/diagnostic.png)](assets/screenshots/diagnostic.png) | [![Leçon Afficher un message avec le sommaire et les conseils](assets/screenshots/lecons.png)](assets/screenshots/lecons.png) |
+
 ## 1. Installer les prérequis sur Windows
 
 1. Installez [Git](https://git-scm.com/download/win), [Node.js](https://nodejs.org/en/download) (20.9 ou plus récent, avec npm), [uv](https://docs.astral.sh/uv/getting-started/installation/) et [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).
