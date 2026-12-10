@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="frontend/src/app/icon.svg" alt="Logo AgenticTutor" width="96" height="96">
+  <img src="assets/agentictutor-mark.svg" alt="" width="56" height="56">
 </p>
 
-# AgenticTutor
+<h1 align="center">AgenticTutor</h1>
 
 AgenticTutor est un projet de fin d’année. Le tuteur prévu adaptera ses explications et ses exercices aux acquis de l’étudiant, avec Python comme premier domaine. Aujourd’hui, on peut créer un compte, gérer son profil, passer un diagnostic et pratiquer avec dix exercices dans le langage choisi. Les exemples de la page d’accueil sont prédéfinis.
 
