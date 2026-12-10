@@ -117,6 +117,7 @@ Les cases cochées correspondent au parcours vérifié en local. Le détail des 
 - [x] Présenter le projet sur la page d’accueil et proposer des exemples de code interactifs prédéfinis (F02, partie livrée).
 - [x] Créer un compte, se connecter, se déconnecter et récupérer son mot de passe en local. Protéger le tableau de bord et enregistrer le profil (F01, partie livrée).
 - [x] Choisir un langage, répondre à 6 questions de profil et 10 questions techniques, reprendre le diagnostic et obtenir une note sur 20 calculée côté serveur (F02/F03, partie livrée).
+- [x] Consulter la correction des questions techniques et verrouiller les réponses après l’envoi (F03/F10, diagnostic).
 - [x] F02/F03, Python : après six réponses de contexte, « Jamais, je découvre » ouvre le niveau 1 sans note technique. Pour les nouvelles tentatives, les deux profils expérimentés ont cinq questions communes puis cinq adaptées. Modifier l’expérience conserve les réponses communes et retire les réponses devenues incompatibles.
 - [x] F03, Python : pour une tentative adaptative notée, la base enregistre le niveau 1 de 0 à 6/20, le niveau 2 de 8 à 14/20 et le niveau 3 de 16 à 20/20. Le dashboard affiche la note et le niveau de départ.
 - [x] F02/F03, compatibilité vérifiée sur la pile de recette locale : reprise d’une tentative Python à questionnaire fixe, lecture de son résultat, isolation entre deux comptes et parcours noté des neuf autres langages.

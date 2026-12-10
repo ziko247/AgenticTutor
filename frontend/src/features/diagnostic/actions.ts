@@ -16,6 +16,7 @@ export type DiagnosticAttempt = {
     "beginner_exempt" | "provisional_level_2" | "provisional_level_3" | null;
   correct_count: number | null;
   answers: Record<string, number>;
+  corrections: Record<string, number>;
   questions: {
     id: string;
     title: string;

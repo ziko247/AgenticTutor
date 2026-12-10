@@ -1,6 +1,6 @@
 # Backend — FastAPI et Supabase local
 
-**Jalon 1 implémenté et vérifié le 15 novembre 2026.** FastAPI fournit les probes de santé ; PostgreSQL local contient le schéma privé, les rôles limités et un instantané versionné des diagnostics. Le jalon 2 ajoute Auth et les routes de profil ; le diagnostic serveur et le tuteur IA restent à développer. Le frontend fonctionne toujours sans ce backend.
+FastAPI fournit les sondes de santé, les routes de profil et le diagnostic persistant. PostgreSQL local contient le schéma privé, les rôles limités et les questionnaires versionnés. Après envoi d’un diagnostic noté, FastAPI renvoie les bonnes réponses de la version passée et refuse toute modification des réponses soumises. Le tuteur IA reste à développer.
 
 ## Prérequis
 

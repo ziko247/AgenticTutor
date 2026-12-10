@@ -1,6 +1,6 @@
 import hashlib
 from typing import Annotated
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from psycopg.rows import dict_row
@@ -70,13 +70,25 @@ def read_attempt(cursor, attempt_id):
         (attempt_id,),
     ).fetchall()
     answers = {a["source_key"]: a["ordinal"] for a in answer_rows}
+    completed = row["state"] == "completed"
+    corrections = {}
+    if completed and row["score"] is not None:
+        correction_rows = cursor.execute(
+            """SELECT q.source_key, o.ordinal
+               FROM app_private.questions q
+               JOIN app_private.answer_keys k ON k.question_id=q.id
+               JOIN app_private.answer_options o ON o.id=k.correct_option_id
+               WHERE q.questionnaire_id=%s""",
+            (row["questionnaire_id"],),
+        ).fetchall()
+        corrections = {key["source_key"]: key["ordinal"] for key in correction_rows}
     return {
         "id": row["id"],
         "language": row["language_code"],
         "revision": row["revision"],
         "step": (row["cursor_ordinal"] or 1) - 1,
         "review": row["review"],
-        "completed": row["state"] == "completed",
+        "completed": completed,
         "score": row["score"],
         "placement_level": row["placement_level"],
         "correct_count": row["correct_count"],
@@ -84,6 +96,7 @@ def read_attempt(cursor, attempt_id):
         "questionnaire_version": row["questionnaire_version"],
         "content_hash": row["content_hash"],
         "answers": answers,
+        "corrections": corrections,
         "context_decision": context_decision(
             row["language_code"], row["questionnaire_version"], answers
         ),
@@ -182,28 +195,10 @@ def save(attempt_id: UUID, body: SaveInput, request: Request, user_id: Identity)
             raise HTTPException(409, "Attempt changed")
         if row["state"] == "completed":
             if body.complete:
-                return read_attempt(cursor, attempt_id)
-            # Editing a result creates a new linked attempt; the old score remains unchanged.
-            cursor.execute(
-                "UPDATE app_private.diagnostic_attempts SET is_current=false WHERE id=%s",
-                (attempt_id,),
-            )
-            created = cursor.execute(
-                """INSERT INTO app_private.diagnostic_attempts
-                   (user_id,questionnaire_id,client_request_id,create_payload_hash,
-                    supersedes_attempt_id,adaptive_python)
-                   VALUES (%s,%s,%s,%s,%s,%s) RETURNING id""",
-                (
-                    user_id,
-                    row["questionnaire_id"],
-                    uuid4(),
-                    hashlib.sha256(str(attempt_id).encode()).hexdigest(),
-                    attempt_id,
-                    row["adaptive_python"],
-                ),
-            ).fetchone()
-            attempt_id = created["id"]
-            row["revision"] = 1
+                result = read_attempt(cursor, attempt_id)
+                if body.answers == result["answers"]:
+                    return result
+            raise HTTPException(409, "Submitted answers are final")
         decision = context_decision(row["language_code"], row["version"], body.answers)
         if row["adaptive_python"]:
             version = 3 if decision == "provisional_level_3" else 1

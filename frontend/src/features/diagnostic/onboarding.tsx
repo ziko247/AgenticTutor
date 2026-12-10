@@ -109,6 +109,7 @@ export function Onboarding({
     attempt?.context_decision === "beginner_exempt";
   const exempt = attempt?.placement_level === 1 && attempt.score === null;
   const correct = attempt?.correct_count ?? 0;
+  const corrections = attempt?.corrections ?? {};
   return (
     <>
       <header className="flow-header container">
@@ -222,6 +223,61 @@ export function Onboarding({
                   </>
                 )}
               </div>
+              <div className="flow-buttons">
+                <Link href="/dashboard" className="button">
+                  Retour à mon espace
+                </Link>
+                {Object.keys(corrections).length > 0 && (
+                  <a href="#diagnostic-correction" className="text-link">
+                    Voir la correction
+                  </a>
+                )}
+              </div>
+              {Object.keys(corrections).length > 0 && (
+                <section
+                  className="profile-summary"
+                  aria-labelledby="diagnostic-correction"
+                >
+                  <h2 id="diagnostic-correction" tabIndex={-1}>
+                    Correction du diagnostic
+                  </h2>
+                  <ol className="review-list" role="list">
+                    {scored.map((question, i) => {
+                      const expected = corrections[question.id];
+                      if (expected === undefined) return null;
+                      const selected = draft.answers[question.id];
+                      const matches = selected === expected;
+                      return (
+                        <li key={question.id}>
+                          <div className="min-w-0">
+                            <strong>
+                              {i + 7}. {question.title}
+                            </strong>
+                            {question.code && (
+                              <pre className="question-code">
+                                <code>{question.code}</code>
+                              </pre>
+                            )}
+                            <p>
+                              {matches ? "Bonne réponse" : "Réponse incorrecte"}
+                            </p>
+                            <p>
+                              <span>Votre réponse</span>{" "}
+                              {answerLabel(question.options, selected)}
+                            </p>
+                            {!matches && (
+                              <p>
+                                <span>Réponse attendue</span>{" "}
+                                {answerLabel(question.options, expected)}
+                              </p>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </section>
+              )}
               <dl className="profile-summary">
                 {questions
                   .filter((q) => q.kind === "profile")
@@ -232,25 +288,6 @@ export function Onboarding({
                     </div>
                   ))}
               </dl>
-              <div className="flow-buttons">
-                <button
-                  className="button"
-                  type="button"
-                  onClick={() =>
-                    update({
-                      ...draft,
-                      completed: false,
-                      review: !exempt,
-                      step: exempt ? 0 : draft.step,
-                    })
-                  }
-                >
-                  Revoir mes réponses
-                </button>
-                <Link href="/dashboard" className="text-link">
-                  Retour à mon espace
-                </Link>
-              </div>
               <button
                 className="text-button reset"
                 type="button"
@@ -266,8 +303,8 @@ export function Onboarding({
                 Tout vous ressemble ?
               </h1>
               <p className="intro">
-                Relisez vos réponses avant de terminer. Vous pouvez encore tout
-                modifier.
+                Relisez vos réponses avant de terminer. Après l’envoi, elles
+                seront définitives.
               </p>
               <p className="caption">
                 Diagnostic {languageLabel}. Les questions de profil ne sont pas

@@ -36,6 +36,9 @@ test("Python beginner keeps level one after signing in again", async ({
   }
   await expect(page.locator(".summary-line strong")).toHaveText("Niveau 1");
   await expect(page.locator("main")).not.toContainText(/0\s*\/\s*20/);
+  await expect(
+    page.getByRole("heading", { name: "Correction du diagnostic" }),
+  ).toHaveCount(0);
   await page.getByRole("link", { name: "Retour à mon espace" }).click();
   await page.locator(".account-menu summary").click();
   await page.getByRole("button", { name: "Se déconnecter" }).click();
@@ -385,6 +388,22 @@ test("language diagnostic persists, reviews, scores and resets", async ({
     .getByRole("button", { name: "Terminer le diagnostic", exact: true })
     .click();
   await expect(page.locator(".summary-line strong")).toHaveText("2 / 20");
+  const correction = page.getByRole("region", {
+    name: "Correction du diagnostic",
+  });
+  await expect(correction.getByRole("listitem")).toHaveCount(10);
+  await expect(
+    correction.getByText("Bonne réponse", { exact: true }),
+  ).toHaveCount(1);
+  await expect(
+    correction.getByText("Réponse incorrecte", { exact: true }),
+  ).toHaveCount(9);
+  await expect(correction.getByText(/Réponse attendue/)).toHaveCount(9);
+  await expect(
+    page.getByRole("button", { name: /Modifier|Revoir mes réponses/ }),
+  ).toHaveCount(0);
+  await page.reload();
+  await expect(correction.getByRole("listitem")).toHaveCount(10);
   await page.goto("/dashboard");
   await expect(
     page.getByText("Diagnostic terminé. Votre résultat : 2 / 20."),
@@ -572,6 +591,11 @@ test("all ten language banks finish with a score out of twenty", async ({
       .click();
     await expect(page.locator(".summary-line strong")).toHaveText("0 / 20");
     await expect(page.locator(".summary-line")).toContainText(language);
+    await expect(
+      page
+        .getByRole("region", { name: "Correction du diagnostic" })
+        .getByText("Réponse incorrecte", { exact: true }),
+    ).toHaveCount(10);
     if (language !== "Python") {
       await expect(page.locator(".summary-line")).not.toContainText(
         "Niveau de départ",

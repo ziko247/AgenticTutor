@@ -33,7 +33,7 @@ Pour les lancements suivants, npm.cmd run dev suffit ; relancer npm.cmd ci lorsq
 | `/dashboard` | Statistiques, défi du jour, calendrier et exercices |
 | `/dashboard/profile` | Informations du compte et dernier score |
 | `/dashboard/settings` | Mode sombre ou clair, mémorisé dans ce navigateur |
-| `/onboarding` | 16 questions, revue, modification et récapitulatif final |
+| `/onboarding` | Choix du langage, questions, revue avant envoi et correction en lecture seule |
 
 Les formulaires valident les champs et affichent les erreurs ainsi qu'un état de vérification. Un bouton permet de voir le mot de passe. Ils utilisent les Server Actions Next.js et Supabase Auth. Au premier accès authentifié, `/onboarding` ouvre le choix du langage et initialise le profil. Un utilisateur qui possède déjà un profil arrive sur `/dashboard`, où il peut reprendre son diagnostic. Le dashboard vérifie l’identité côté serveur et charge uniquement le profil du compte connecté. Aucun mot de passe n'est sauvegardé. La récupération passe par `/forgot-password` et `/reset-password`.
 
@@ -42,6 +42,8 @@ Le diagnostic commence par un choix parmi 10 langages et technologies, suivi de 
 ## Persistance du diagnostic
 
 Le diagnostic nécessite une connexion. FastAPI enregistre les réponses, la progression et le résultat dans Supabase, associés au compte ; le score est calculé côté serveur. Les anciens brouillons locaux restent intacts mais ne sont pas importés automatiquement. Si l'enregistrement échoue, un message invite à réessayer.
+
+Après l’envoi, chaque question technique passée indique si la réponse est correcte et affiche la réponse attendue en cas d’erreur. Toute modification de la tentative soumise est refusée par l’API. Recommencer ouvre une tentative vierge et conserve le résultat précédent.
 
 ## Organisation
 

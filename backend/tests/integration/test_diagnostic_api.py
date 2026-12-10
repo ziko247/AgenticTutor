@@ -136,6 +136,7 @@ def test_attempt_lifecycle_and_isolation(database, students, admin):
     assert saved.status_code == 200, saved.text
     attempt = saved.json()
     assert attempt["answers"] == answers
+    assert attempt.get("corrections", {}) == {}
     assert attempt["context_decision"] == "provisional_level_2"
     assert (
         client.put("/api/v1/diagnostic/attempts/" + attempt["id"], json=payload).status_code == 409
@@ -168,6 +169,13 @@ def test_attempt_lifecycle_and_isolation(database, students, admin):
     assert done.status_code == 200, done.text
     result = done.json()
     assert result["completed"] and result["score"] == 2 * result["correct_count"]
+    corrections = result["corrections"]
+    assert set(corrections) == {q["id"] for q in result["questions"] if q["kind"] == "technical"}
+    assert (
+        sum(answers[key] == option for key, option in corrections.items())
+        == result["correct_count"]
+    )
+    assert client.get(latest).json()["corrections"] == corrections
     assert client.put(activity + "/python/missing").status_code == 404
     assert client.put(activity + "/rust/rust-1").status_code == 409
     for _ in range(2):
@@ -194,12 +202,28 @@ def test_attempt_lifecycle_and_isolation(database, students, admin):
     app.dependency_overrides[identity] = lambda: students[0]
     payload.update(revision=result["revision"], complete=False, review=True)
     edited = client.put("/api/v1/diagnostic/attempts/" + result["id"], json=payload)
-    assert edited.status_code == 200, edited.text
-    assert edited.json()["id"] != result["id"]
+    assert edited.status_code == 409, edited.text
+    assert client.get("/api/v1/diagnostic/current").json() == result
+    first_key = next(iter(corrections))
+    changed = {**answers, first_key: (answers[first_key] + 1) % 4}
+    assert (
+        client.put(
+            "/api/v1/diagnostic/attempts/" + result["id"],
+            json={**payload, "complete": True, "answers": changed},
+        ).status_code
+        == 409
+    )
+    assert (
+        client.put(
+            "/api/v1/diagnostic/attempts/" + result["id"],
+            json={**payload, "complete": True},
+        ).json()
+        == result
+    )
     assert (
         client.post(
             "/api/v1/diagnostic/reset",
-            json={"attempt_id": edited.json()["id"], "revision": edited.json()["revision"]},
+            json={"attempt_id": result["id"], "revision": result["revision"]},
         ).status_code
         == 200
     )
