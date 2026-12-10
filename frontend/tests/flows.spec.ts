@@ -80,6 +80,41 @@ test("Python beginner keeps level one after signing in again", async ({
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Conseils" })).toBeVisible();
   await expect(page.getByText("Chat à venir")).toBeVisible();
+  await expect(
+    page
+      .getByRole("article", { name: "Afficher un message" })
+      .getByRole("heading", {
+        level: 3,
+      }),
+  ).toHaveText([
+    "Objectif et prérequis",
+    "Explication",
+    "Exemple guidé",
+    "Exercice",
+    "Vérification",
+    "Suite",
+  ]);
+  const exercise = page.getByRole("region", { name: "Exercice" });
+  await exercise
+    .getByLabel("Votre instruction Python")
+    .fill('print("Je débute en Python.")');
+  await exercise.getByText("Voir un indice", { exact: true }).click();
+  await expect(exercise.getByText("Commencez par print(")).toBeVisible();
+  await exercise.getByText("Afficher la correction", { exact: true }).click();
+  await expect(exercise.locator("pre")).toHaveText(
+    'print("Je débute en Python.")',
+  );
+
+  const check = page.getByRole("region", { name: "Vérification" });
+  await check.getByRole("radio", { name: "print(7)", exact: true }).check();
+  await check.getByRole("button", { name: "Vérifier ma réponse" }).click();
+  await expect(check.getByRole("status")).toContainText("Réessayez");
+  await check.getByRole("radio", { name: "7", exact: true }).check();
+  await expect(check.getByRole("status")).toBeEmpty();
+  await check.getByRole("button", { name: "Vérifier ma réponse" }).click();
+  await expect(check.getByRole("status")).toContainText(
+    "Le nombre 7 s’affiche.",
+  );
   for (const width of [1440, 1024, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(
@@ -93,6 +128,15 @@ test("Python beginner keeps level one after signing in again", async ({
     .getByRole("link", { name: "Tableau de bord", exact: true })
     .click();
   await expect(lessons).toBeVisible();
+  await page.goto("/dashboard/settings");
+  await page.getByRole("switch", { name: "Mode sombre" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.goto("/dashboard/lessons");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(
+    page.getByRole("heading", { name: "Afficher un message" }),
+  ).toBeVisible();
 });
 test("Python keeps five common answers when experience changes", async ({
   page,

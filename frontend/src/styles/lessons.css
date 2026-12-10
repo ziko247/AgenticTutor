@@ -1,5 +1,10 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: custom inherited · job: read a Python lesson · signature: code and output · v2.0.0 */
-/* Hallmark · pre-emit critique: the code example anchors the page; the rails contain only the outline and help. */
+/* Hallmark · pre-emit critique: the code example leads into practice, with the outline and help alongside the lesson. */
+.lessons-page,
+body:has(.lessons-page) .dashboard-header-inner {
+  max-width: 90rem;
+}
+
 .lessons-page {
   padding-block: var(--space-lg) var(--space-2xl);
 }
@@ -24,8 +29,8 @@
 
 .lessons-grid {
   display: grid;
-  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) minmax(0, 13rem);
-  gap: var(--space-xl);
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 15rem);
+  gap: var(--space-lg);
   align-items: start;
 }
 
@@ -95,7 +100,6 @@
   font-size: 1.375rem;
 }
 
-.lesson-reading header p:last-child,
 .lesson-reading section > p,
 .lessons-support p {
   margin-top: var(--space-xs);
@@ -108,7 +112,18 @@
 }
 
 .lesson-reading section {
-  margin-block: var(--space-xl);
+  margin-block-start: var(--space-lg);
+}
+
+.lesson-reading section + section {
+  border-top: 1px solid var(--color-rule);
+  padding-top: var(--space-lg);
+}
+
+.lesson-reading .lesson-objective {
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-input);
+  background: var(--color-paper-2);
 }
 
 .lesson-code {
@@ -126,7 +141,7 @@
 }
 
 .lesson-code pre {
-  margin-block: var(--space-md);
+  padding-block: var(--space-xs) var(--space-md);
 }
 
 .lesson-output {
@@ -152,6 +167,110 @@
   display: flex;
   align-items: center;
   gap: var(--space-xs);
+}
+
+.lesson-draft {
+  display: grid;
+  gap: var(--space-xs);
+  margin-block: var(--space-md);
+  font-weight: 600;
+}
+
+.lesson-draft textarea {
+  width: 100%;
+  min-height: 4.5rem;
+  resize: vertical;
+  padding: var(--space-sm);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-input);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  font: 400 1rem / 1.5 var(--font-code);
+}
+
+.lesson-draft textarea:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+.lesson-disclosure {
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.lesson-disclosure summary {
+  align-content: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.lesson-disclosure summary:hover {
+  color: var(--color-muted);
+}
+
+.lesson-disclosure p {
+  padding-bottom: var(--space-sm);
+}
+
+.lesson-disclosure pre {
+  padding: var(--space-xs) 0 var(--space-sm);
+}
+
+.lesson-check fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: var(--space-xs) 0 var(--space-md);
+  border: 0;
+}
+
+.lesson-choices {
+  display: grid;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+}
+
+.lesson-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-input);
+  cursor: pointer;
+}
+
+.lesson-choice:hover,
+.lesson-choice:has(input:checked) {
+  background: var(--color-paper-2);
+}
+
+.lesson-choice:has(input:checked) {
+  border-color: var(--color-focus);
+}
+
+.lesson-choice input {
+  accent-color: var(--color-focus);
+}
+
+.lesson-feedback:not(:empty) {
+  margin-top: var(--space-sm);
+}
+
+.lesson-feedback[data-correct="true"] {
+  color: var(--color-success);
+}
+
+.lesson-feedback[data-correct="false"] {
+  color: var(--color-error);
+}
+
+@media (min-width: 1025px) {
+  .lessons-outline,
+  .lessons-support {
+    position: sticky;
+    top: var(--space-lg);
+  }
 }
 
 @media (max-width: 1024px) {

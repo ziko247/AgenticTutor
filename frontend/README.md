@@ -49,7 +49,9 @@ Après l’envoi, chaque question technique passée indique si la réponse est c
 
 ## Leçons Python
 
-Après un diagnostic Python terminé au niveau 1, la section Leçons apparaît sous le calendrier. Elle ouvre une première interface avec le sommaire du niveau, un exemple Python et une zone de conseils. Le contenu complet, la navigation entre leçons et la reprise de la dernière leçon terminée restent à implémenter. Le chat est un emplacement réservé.
+Après un diagnostic Python terminé au niveau 1, la section Leçons apparaît sous le calendrier. La leçon « Afficher un message » couvre les six sections du format retenu, dont un brouillon d’exercice avec indice et correction et une question à retour immédiat dans le navigateur. La navigation entre leçons, la sauvegarde de la progression et le chat restent à implémenter.
+
+Contenu et exercice originaux à relire, avec le chapitre [Hello, World! d’Interactive Tutorials](https://www.learnpython.org/en/Hello,_World!) et la [référence Python de `print()`](https://docs.python.org/3/library/functions.html#print) comme appuis.
 
 ## Organisation
 
