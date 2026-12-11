@@ -12,7 +12,7 @@ AgenticTutor est un projet de fin d’année. Le tuteur prévu adaptera ses expl
 
 [![Page d’accueil avec un exemple interactif de boucle Python](assets/screenshots/accueil.png)](assets/screenshots/accueil.png)
 
-Le tableau de bord et les leçons montrent le parcours Python de niveau 1 d’un compte de démonstration.
+Le tableau de bord présente un compte de démonstration en Python niveau 1. La capture des leçons montre le prototype de mise en page.
 
 | Connexion | Tableau de bord |
 | --- | --- |
@@ -131,7 +131,7 @@ Pour arrêter le projet, faites `Ctrl+C` dans les terminaux 2 et 3, puis exécut
 
 **Parcours à construire.** Le bilan par notion doit guider le choix de la prochaine activité. Les leçons, les exercices progressifs et le test de passage restent à concevoir et à valider avec l’encadrant. L’étudiant pourra demander le test de passage ou suivre la recommandation du tuteur.
 
-**Pilote Leçons Python.** Les étudiants Python de niveau 1 peuvent ouvrir les trois leçons de « Premiers programmes » depuis la barre supérieure ou sous le calendrier. Chaque leçon propose un exemple, un exercice et une vérification dans le navigateur. Le suivi et le chat restent à développer.
+**Pilote Leçons Python.** Les étudiants Python de niveau 1 peuvent ouvrir l’introduction depuis la barre supérieure ou sous le calendrier. Le support InseeFrLab est disponible pour l’adaptation du chapitre « Premiers programmes ». [Source et licence](content/sources/inseefrlab/README.md)
 
 Les cases cochées correspondent au parcours vérifié en local. Le détail des exigences et des critères de recette figure dans le [cahier des charges](CAHIER_DES_CHARGES_AGENTICTUTOR.md).
 

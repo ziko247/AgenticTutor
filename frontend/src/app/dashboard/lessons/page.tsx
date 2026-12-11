@@ -1,12 +1,7 @@
 import { account } from "@/features/auth/account";
 import { loadDiagnostic } from "@/features/diagnostic/actions";
 import { hasPythonLessons } from "@/features/lessons/access";
-import { LessonKnowledgeCheck } from "@/features/lessons/lesson-knowledge-check";
-import {
-  firstChapter,
-  lessonHref,
-  lessonsPath,
-} from "@/features/lessons/python-level-one";
+import introduction from "../../../../../content/curricula/python/level-1/introduction.json";
 import { ArrowLeft, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -14,29 +9,16 @@ import "@/styles/lessons.css";
 
 export const metadata = { title: "Leçons Python" };
 
-export default async function LessonsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ lesson?: string | string[] }>;
-}) {
-  const [session, { attempt }, { lesson: requested }] = await Promise.all([
+export default async function LessonsPage() {
+  const [session, { attempt }] = await Promise.all([
     account(),
     loadDiagnostic(),
-    searchParams,
   ]);
   if (
     !session ||
     !hasPythonLessons(attempt, session.profile.preferred_language)
   )
     redirect("/dashboard");
-
-  const index =
-    requested === undefined
-      ? 0
-      : firstChapter.findIndex(({ id }) => id === requested);
-  if (index < 0) redirect(lessonsPath);
-  const lesson = firstChapter[index];
-  const next = firstChapter[index + 1];
 
   return (
     <main id="main" className="container lessons-page">
@@ -53,21 +35,12 @@ export default async function LessonsPage({
         <nav className="lessons-outline" aria-label="Sommaire du niveau">
           <h2>Sommaire du niveau</h2>
           <div className="lessons-module">
-            <h3>Premiers programmes</h3>
-            <ol>
-              {firstChapter.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={lessonHref(item)}
-                    aria-current={item.id === lesson.id ? "page" : undefined}
-                  >
-                    {item.title}
-                  </Link>
-                </li>
-              ))}
-            </ol>
+            <Link href="/dashboard/lessons" aria-current="page">
+              Introduction
+            </Link>
           </div>
           <ul className="lessons-upcoming">
+            <li>Premiers programmes</li>
             <li>Texte et interaction</li>
             <li>Décisions et répétitions</li>
             <li>Réutiliser son code</li>
@@ -75,93 +48,29 @@ export default async function LessonsPage({
           </ul>
         </nav>
 
-        <article
-          key={lesson.id}
-          className="lesson-reading"
-          aria-labelledby="lesson-title"
-        >
+        <article className="lesson-reading" aria-labelledby="lesson-title">
           <header>
-            <p className="lesson-module-name">Premiers programmes</p>
-            <h2 id="lesson-title">{lesson.title}</h2>
+            <h2 id="lesson-title">{introduction.title}</h2>
           </header>
-
-          <section
-            className="lesson-objective"
-            aria-labelledby="lesson-objective"
-          >
-            <h3 id="lesson-objective">Objectif et prérequis</h3>
-            <p>{lesson.objective}</p>
-          </section>
-
-          <section aria-labelledby="lesson-explanation">
-            <h3 id="lesson-explanation">Explication</h3>
-            <p>{lesson.explanation}</p>
-          </section>
-
-          <section aria-labelledby="lesson-example">
-            <h3 id="lesson-example">Exemple guidé</h3>
-            <div className="lesson-code">
-              <p>Python</p>
-              <pre>
-                <code>{lesson.example}</code>
-              </pre>
-              <div className="lesson-output">
-                <span>Sortie</span>
-                <samp>{lesson.output}</samp>
-              </div>
-            </div>
-            <p>{lesson.takeaway}</p>
-          </section>
-
-          <section aria-labelledby="lesson-exercise">
-            <h3 id="lesson-exercise">Exercice</h3>
-            <p>{lesson.exercise}</p>
-            <label className="lesson-draft">
-              Votre instruction Python
-              <textarea
-                rows={lesson.solution.split("\n").length + 1}
-                autoCapitalize="off"
-                spellCheck={false}
-              />
-            </label>
-            <details className="lesson-disclosure">
-              <summary>Voir un indice</summary>
-              <p>{lesson.hint}</p>
-            </details>
-            <details className="lesson-disclosure">
-              <summary>Afficher la correction</summary>
-              <pre>
-                <code>{lesson.solution}</code>
-              </pre>
-            </details>
-          </section>
-
-          <section aria-labelledby="lesson-verification">
-            <h3 id="lesson-verification">Vérification</h3>
-            <LessonKnowledgeCheck question={lesson.question} />
-          </section>
-
-          <section aria-labelledby="lesson-next">
-            <h3 id="lesson-next">Suite</h3>
-            {next ? (
-              <Link className="text-link" href={lessonHref(next)}>
-                {next.title}
-              </Link>
-            ) : (
-              <p>
-                Le prochain chapitre, Texte et interaction, sera disponible plus
-                tard.
-              </p>
-            )}
+          {introduction.sections.map(({ title, text }) => (
+            <section key={title}>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </section>
+          ))}
+          <section>
+            <h3>Suite</h3>
+            <p>Le chapitre « Premiers programmes » est en préparation.</p>
           </section>
         </article>
 
         <aside className="lessons-support" aria-label="Aide à la leçon">
           <section aria-labelledby="lesson-tips">
             <h2 id="lesson-tips">Conseils</h2>
-            {lesson.tips.map((tip) => (
-              <p key={tip}>{tip}</p>
-            ))}
+            <p>
+              Repérez les données de départ et le résultat attendu avant de
+              rédiger vos instructions.
+            </p>
           </section>
           <section className="lesson-chat" aria-labelledby="lesson-chat">
             <h2 id="lesson-chat">

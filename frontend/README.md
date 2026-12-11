@@ -49,9 +49,9 @@ Après l’envoi, chaque question technique passée indique si la réponse est c
 
 ## Leçons Python
 
-Après un diagnostic Python terminé au niveau 1, les leçons sont accessibles depuis la barre supérieure et sous le calendrier. Les trois leçons du premier chapitre suivent les six sections convenues. Le sommaire et les liens « Suite » permettent de naviguer. L’adresse conserve la leçon ouverte après actualisation. La sauvegarde de la progression et le chat restent à implémenter.
+Après un diagnostic Python terminé au niveau 1, la barre supérieure et le bouton sous le calendrier ouvrent l’introduction à la programmation, à Python et à la programmation orientée objet. Le sommaire affiche les chapitres prévus. Le premier chapitre sera adapté à partir du support InseeFrLab. La sauvegarde de la progression et le chat restent à implémenter.
 
-Contenus et exercices originaux à relire. Les appuis sont [Hello, World!](https://www.learnpython.org/en/Hello,_World!), [Variables and Types](https://github.com/ronreiter/interactive-tutorials/blob/master/tutorials/learnpython.org/en/Variables%20and%20Types.md), [Basic Operators](https://www.learnpython.org/en/Basic_Operators) et la [référence Python de `print()`](https://docs.python.org/3/library/functions.html#print).
+Le texte de l’introduction est dans [le JSON du niveau 1](../content/curricula/python/level-1/introduction.json). La [fiche InseeFrLab](../content/sources/inseefrlab/README.md) indique le fichier d’origine, la révision et la licence du support.
 
 ## Organisation
 

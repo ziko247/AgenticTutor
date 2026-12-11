@@ -80,45 +80,20 @@ test("Python beginner keeps level one after signing in again", async ({
   await lessons.getByRole("link", { name: "Commencer les leçons" }).click();
   await expect(page).toHaveURL(/\/dashboard\/lessons$/);
   await expect(
-    page.getByRole("heading", { name: "Afficher un message" }),
+    page.getByRole("heading", {
+      name: "Introduction à la programmation avec Python",
+    }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Conseils" })).toBeVisible();
   await expect(page.getByText("Chat à venir")).toBeVisible();
   await expect(
-    page
-      .getByRole("article", { name: "Afficher un message" })
-      .getByRole("heading", {
-        level: 3,
-      }),
-  ).toHaveText([
-    "Objectif et prérequis",
-    "Explication",
-    "Exemple guidé",
-    "Exercice",
-    "Vérification",
-    "Suite",
-  ]);
-  const exercise = page.getByRole("region", { name: "Exercice" });
-  await exercise
-    .getByLabel("Votre instruction Python")
-    .fill('print("Je débute en Python.")');
-  await exercise.getByText("Voir un indice", { exact: true }).click();
-  await expect(exercise.getByText("Commencez par print(")).toBeVisible();
-  await exercise.getByText("Afficher la correction", { exact: true }).click();
-  await expect(exercise.locator("pre")).toHaveText(
-    'print("Je débute en Python.")',
-  );
-
-  const check = page.getByRole("region", { name: "Vérification" });
-  await check.getByRole("radio", { name: "print(7)", exact: true }).check();
-  await check.getByRole("button", { name: "Vérifier ma réponse" }).click();
-  await expect(check.getByRole("status")).toContainText("Réessayez");
-  await check.getByRole("radio", { name: "7", exact: true }).check();
-  await expect(check.getByRole("status")).toBeEmpty();
-  await check.getByRole("button", { name: "Vérifier ma réponse" }).click();
-  await expect(check.getByRole("status")).toContainText(
-    "Le nombre 7 s’affiche.",
-  );
+    page.getByRole("heading", { name: "Pourquoi commencer avec Python ?" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: "Qu’est-ce que la programmation orientée objet ?",
+    }),
+  ).toBeVisible();
   for (const width of [1440, 1024, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(
@@ -139,35 +114,18 @@ test("Python beginner keeps level one after signing in again", async ({
   await page.goto("/dashboard/lessons");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(
-    page.getByRole("heading", { name: "Afficher un message" }),
+    page.getByRole("heading", {
+      name: "Introduction à la programmation avec Python",
+    }),
   ).toBeVisible();
-  const outline = page.getByRole("navigation", { name: "Sommaire du niveau" });
-  await page
-    .getByRole("region", { name: "Suite" })
-    .getByRole("link", {
-      name: "Donner un nom à une valeur",
-    })
-    .click();
-  await expect(page).toHaveURL(/lesson=variables$/);
   await expect(
-    outline.getByRole("link", { name: "Donner un nom à une valeur" }),
+    page.getByRole("link", { name: "Introduction", exact: true }),
   ).toHaveAttribute("aria-current", "page");
-  await expect(
-    page.getByRole("heading", { name: "Donner un nom à une valeur" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("region", { name: "Vérification" }).getByRole("status"),
-  ).toBeEmpty();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Donner un nom à une valeur" }),
-  ).toBeVisible();
-  await outline
-    .getByRole("link", { name: "Calculer avec des variables" })
-    .click();
-  await expect(page).toHaveURL(/lesson=calculs$/);
-  await expect(
-    page.getByRole("heading", { name: "Calculer avec des variables" }),
+    page.getByRole("heading", {
+      name: "Introduction à la programmation avec Python",
+    }),
   ).toBeVisible();
   await lessonsNav.click();
   await expect(page).toHaveURL(/\/dashboard\/lessons$/);

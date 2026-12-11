@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
+import { resolve } from "node:path";
 
 const config: NextConfig = {
   devIndicators: false,
   turbopack: {
-    root: __dirname,
+    root: resolve(__dirname, ".."),
   },
 };
 
