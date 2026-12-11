@@ -4,7 +4,6 @@ import { AccountMenu } from "@/components/account-menu";
 import { account } from "@/features/auth/account";
 import { loadDiagnostic } from "@/features/diagnostic/actions";
 import { hasPythonLessons } from "@/features/lessons/access";
-import { lessonsPath } from "@/features/lessons/python-level-one";
 import { BookOpen } from "lucide-react";
 import Link from "next/link";
 import "@/styles/dashboard.css";
@@ -35,7 +34,7 @@ export default async function Layout({
           <nav aria-label="Espace étudiant">
             {hasPythonLessons(attempt, session.profile.preferred_language) && (
               <Link
-                href={lessonsPath}
+                href="/dashboard/lessons"
                 className="button quiet dashboard-lessons-link"
               >
                 <BookOpen size={17} aria-hidden="true" />

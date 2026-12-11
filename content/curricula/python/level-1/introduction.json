@@ -1,0 +1,17 @@
+{
+  "title": "Introduction à la programmation avec Python",
+  "sections": [
+    {
+      "title": "Qu’est-ce qu’un programme ?",
+      "text": "Un programme décrit des opérations qu’un ordinateur peut exécuter. Par exemple, pour calculer le prix d’une commande, il peut lire les prix, les additionner, puis afficher le total. Programmer consiste à décrire ces étapes, à les essayer avec plusieurs entrées et à corriger les écarts entre le résultat obtenu et le résultat attendu."
+    },
+    {
+      "title": "Pourquoi commencer avec Python ?",
+      "text": "Python est un langage généraliste utilisé notamment pour automatiser des tâches, analyser des données et développer des applications web. Dans ce cours, vous apprendrez à lire une instruction, à prévoir son résultat et à vérifier ce qui s’affiche. Vous commencerez avec des nombres, du texte et des variables avant de passer aux conditions, aux boucles et aux fonctions."
+    },
+    {
+      "title": "Qu’est-ce que la programmation orientée objet ?",
+      "text": "La programmation orientée objet (POO) organise le code autour d’objets. Une classe décrit les données et les actions communes à un type d’objet. Par exemple, une classe Panier peut décrire une liste d’articles et une action pour calculer le total. Deux paniers créés à partir de cette classe peuvent contenir des articles différents. Vous reviendrez sur les classes après avoir étudié les fonctions."
+    }
+  ]
+}
