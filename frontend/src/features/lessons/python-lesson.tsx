@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useLessonProgress } from "./use-lesson-progress";
 import type chapter from "../../../../content/curricula/python/level-1/premiers-programmes.json";
 import type { LessonStyle } from "./styles";
-import { checkAnswer, type Feedback } from "./actions";
+import type { Progress } from "./progress";
 import { inlineCode } from "./inline-code";
 
 const feedbackLabels = {
@@ -11,19 +11,33 @@ const feedbackLabels = {
   partial: "À compléter",
   incorrect: "À corriger",
   unsupported: "Réponse non évaluée",
-  error: "Vérification impossible",
 };
 
 export function PythonLesson({
   lesson,
   style,
+  owner,
+  initial,
+  onComplete,
 }: {
   lesson: (typeof chapter.lessons)[number];
   style: LessonStyle;
+  owner: string;
+  initial?: Progress;
+  onComplete: () => void;
 }) {
-  const [answer, setAnswer] = useState<number>();
-  const [feedback, setFeedback] = useState<Feedback>();
-  const [pending, setPending] = useState(false);
+  const {
+    editor,
+    answer,
+    feedback,
+    completed,
+    state,
+    save,
+    edit,
+    move,
+    choose,
+    check: verify,
+  } = useLessonProgress(owner, lesson.id, initial, onComplete);
   const { example, exercise, check } = lesson;
 
   return (
@@ -33,11 +47,11 @@ export function PythonLesson({
         <p>{lesson.objective}</p>
         <p>{inlineCode(lesson.prerequisite)}</p>
       </section>
-      <section>
+      <section id="explanation">
         <h3>Explication</h3>
         <p>{inlineCode(lesson.explanations[style])}</p>
       </section>
-      <section>
+      <section id="example">
         <h3>Exemple guidé</h3>
         <div className="lesson-code">
           <p>Python</p>
@@ -51,28 +65,13 @@ export function PythonLesson({
         </div>
         <p>{inlineCode(example.explanation)}</p>
       </section>
-      <section>
+      <section id="exercise">
         <h3>Exercice</h3>
         <p>{inlineCode(exercise.prompt)}</p>
         <form
-          onSubmit={async (event) => {
+          onSubmit={(event) => {
             event.preventDefault();
-            const code = String(
-              new FormData(event.currentTarget).get("code") ?? "",
-            );
-            setPending(true);
-            setFeedback(undefined);
-            try {
-              setFeedback(await checkAnswer(lesson.id, code));
-            } catch {
-              setFeedback({
-                status: "error",
-                message:
-                  "Votre réponse est toujours ici. Vérifiez votre connexion et réessayez.",
-              });
-            } finally {
-              setPending(false);
-            }
+            verify();
           }}
         >
           <label className="lesson-draft">
@@ -80,9 +79,11 @@ export function PythonLesson({
             <textarea
               name="code"
               maxLength={500}
-              readOnly={pending}
+              ref={editor}
+              defaultValue={initial?.code}
+              onSelect={(event) => move(event.currentTarget)}
               aria-describedby="code-note"
-              onChange={() => setFeedback(undefined)}
+              onChange={(event) => edit(event.currentTarget)}
               rows={3}
               spellCheck={false}
               autoCapitalize="off"
@@ -90,10 +91,11 @@ export function PythonLesson({
             />
           </label>
           <p id="code-note">
-            La vérification lit votre code sans l’exécuter ni l’enregistrer.
+            Le correcteur lit le code sans l’exécuter. Votre brouillon se
+            sauvegarde automatiquement.
           </p>
-          <button type="submit" className="button" disabled={pending}>
-            {pending ? "Vérification…" : "Vérifier mon code"}
+          <button type="submit" className="button">
+            Vérifier mon code
           </button>
           <div
             role="status"
@@ -117,7 +119,7 @@ export function PythonLesson({
           <p>{inlineCode(exercise.explanation)}</p>
         </details>
       </section>
-      <section className="lesson-check">
+      <section id="quiz" className="lesson-check">
         <h3>Vérification</h3>
         <fieldset>
           <legend>{check.question}</legend>
@@ -131,7 +133,7 @@ export function PythonLesson({
                   type="radio"
                   name="answer"
                   checked={index === answer}
-                  onChange={() => setAnswer(index)}
+                  onChange={() => choose(index)}
                 />
                 <code>{text}</code>
               </label>
@@ -144,8 +146,28 @@ export function PythonLesson({
           aria-label="Réponse à la question"
           data-correct={answer === check.correct}
         >
-          {answer !== undefined && inlineCode(check.choices[answer].feedback)}
+          {answer !== null && inlineCode(check.choices[answer].feedback)}
         </p>
+        <div className="lesson-save" role="status">
+          {completed && <strong>Leçon terminée</strong>}
+          {state === "conflict" ? (
+            <p>
+              Une autre version existe. Copiez votre code avant de recharger la
+              page.
+            </p>
+          ) : state === "error" ? (
+            <p>
+              Échec de l’enregistrement.{" "}
+              <button className="text-button" onClick={() => void save()}>
+                Réessayer
+              </button>
+            </p>
+          ) : state === "saving" ? (
+            "Enregistrement…"
+          ) : (
+            "Enregistré sur votre compte."
+          )}
+        </div>
       </section>
     </>
   );

@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.api.profile import identity
 from app.main import create_app
-from app.pedagogy.first_programs import check_answer
+from app.pedagogy.first_programs import QUIZ_ANSWERS, check_answer
 
 
 def test_published_solutions():
@@ -17,6 +17,7 @@ def test_published_solutions():
     lessons = json.loads(path.read_text(encoding="utf-8"))["lessons"]
     assert [lesson["id"] for lesson in lessons] == ["print", "assignment", "arithmetic"]
     for lesson in lessons:
+        assert QUIZ_ANSWERS[lesson["id"]] == lesson["check"]["correct"]
         assert set(lesson["explanations"]) == {"guided", "standard", "concise"}
         assert check_answer(lesson["id"], lesson["exercise"]["solution"]).status == "correct"
 
@@ -64,8 +65,48 @@ def test_check_access_and_input(monkeypatch):
     body = {"lesson": "print", "code": "print('Bonjour')"}
     assert client.post(path, json=body).status_code == 401
     app.dependency_overrides[identity] = lambda: "test"
+    monkeypatch.setattr("app.api.lessons.db", lambda request: None)
+    monkeypatch.setattr("app.api.lessons.has_python_lessons", lambda database, user: True)
     for invalid in ({"lesson": "other"}, {"code": "x" * 501}, {"user_id": "other"}):
         assert client.post(path, json={**body, **invalid}).status_code == 422
-    monkeypatch.setattr("app.api.lessons.db", lambda request: None)
     monkeypatch.setattr("app.api.lessons.has_python_lessons", lambda database, user: False)
     assert client.post(path, json=body).status_code == 403
+
+
+def test_progress_requires_both_answers_and_a_verified_account(monkeypatch):
+    app = create_app()
+    client = TestClient(app)
+    path = "/api/v1/me/lessons/progress"
+    draft = {
+        "lesson": "print",
+        "code": "print('Bonjour')",
+        "checked": True,
+        "answer": 0,
+        "revision": 1,
+        "section": "quiz",
+        "caret": 0,
+    }
+    assert client.get(path).status_code == 401
+    assert client.put(path, json=draft).status_code == 401
+    app.dependency_overrides[identity] = lambda: "test"
+    monkeypatch.setattr("app.api.lessons.db", lambda request: None)
+    monkeypatch.setattr("app.api.lessons.has_python_lessons", lambda database, user: False)
+    assert client.get(path).status_code == 403
+    assert client.put(path, json=draft).status_code == 403
+    monkeypatch.setattr("app.api.lessons.has_python_lessons", lambda database, user: True)
+    monkeypatch.setattr("app.api.lessons.save_progress", lambda db, user, body, passed: passed)
+    for invalid in (
+        {"user_id": "other"},
+        {"completed": True},
+        {"answer": 3},
+        {"revision": 0},
+        {"answer": False},
+        {"code": "\x00"},
+        {"section": "unknown"},
+    ):
+        assert client.put(path, json={**draft, **invalid}).status_code == 422
+    for change in ({"checked": False}, {"answer": 1}, {"answer": None}, {"code": "print(Bonjour)"}):
+        assert client.put(path, json={**draft, **change}).json()["completed"] is False
+    assert client.put(path, json=draft).json()["completed"] is True
+    monkeypatch.setattr("app.api.lessons.save_progress", lambda *args: None)
+    assert client.put(path, json=draft).status_code == 409

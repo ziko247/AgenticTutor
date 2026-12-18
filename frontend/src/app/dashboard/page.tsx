@@ -4,6 +4,8 @@ import { loadExercises } from "@/features/exercises/exercise-section";
 import { loadActivity } from "@/features/exercises/activity";
 import { ActivityOverview } from "@/features/exercises/activity-overview";
 import { hasPythonLessons } from "@/features/lessons/access";
+import { loadProgress, nextLesson } from "@/features/lessons/progress";
+import { ChapterProgress } from "@/features/lessons/chapter-progress";
 import Link from "next/link";
 export const metadata = { title: "Tableau de bord" };
 export default async function Dashboard() {
@@ -17,7 +19,12 @@ export default async function Dashboard() {
   const language = attempt?.completed
     ? (profile.preferred_language ?? attempt.language)
     : null;
-  const bank = language ? await loadExercises(language) : [];
+  const lessons = hasPythonLessons(attempt, profile.preferred_language);
+  const [bank, progress] = await Promise.all([
+    language ? loadExercises(language) : [],
+    lessons ? loadProgress() : null,
+  ]);
+  const next = progress && nextLesson(progress);
   const challengeIndex =
     activity && bank.length
       ? Math.floor(Date.parse(activity.today) / 86400000) % bank.length
@@ -41,14 +48,36 @@ export default async function Dashboard() {
       ) : (
         <p role="status">Statistiques temporairement indisponibles.</p>
       )}
-      {hasPythonLessons(attempt, profile.preferred_language) && (
+      {lessons && (
         <section className="dashboard-start" aria-labelledby="lessons-title">
           <div>
             <h2 id="lessons-title">Leçons</h2>
-            <p>Aucune leçon terminée.</p>
+            {progress ? (
+              <>
+                <p>
+                  Premiers programmes
+                  {progress.length && next ? ` · ${next.title}` : ""}
+                </p>
+                <ChapterProgress
+                  count={progress.filter((row) => row.completed).length}
+                />
+              </>
+            ) : (
+              <p>Progression indisponible. Rechargez la page pour réessayer.</p>
+            )}
           </div>
-          <Link href="/dashboard/lessons" className="button">
-            Commencer les leçons
+          <Link
+            href={progress?.length && next ? next.href : "/dashboard/lessons"}
+            className="button"
+            prefetch={false}
+          >
+            {!progress
+              ? "Ouvrir les leçons"
+              : !progress.length
+                ? "Commencer les leçons"
+                : next
+                  ? "Continuer mon apprentissage"
+                  : "Revoir le chapitre"}
           </Link>
         </section>
       )}

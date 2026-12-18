@@ -85,6 +85,19 @@
   max-width: 48ch;
   color: var(--color-ink-2);
 }
+.chapter-progress {
+  display: grid;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.chapter-progress progress {
+  width: 100%;
+  max-width: 22rem;
+  accent-color: var(--color-focus);
+  height: 0.65rem;
+}
 .dashboard-start .button {
   flex-shrink: 0;
 }

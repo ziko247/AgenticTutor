@@ -77,8 +77,35 @@ body:has(.lessons-page) .dashboard-header-inner {
 .lessons-module a {
   display: flex;
   align-items: center;
+  gap: var(--space-xs);
   min-height: 44px;
   border-radius: var(--radius-input);
+}
+
+.lessons-module a svg {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.lessons-module .chapter-progress {
+  margin: 0 var(--space-sm) var(--space-sm);
+}
+
+.lesson-save {
+  margin-top: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+  font-size: 0.95rem;
+  color: var(--color-muted);
+}
+
+.lesson-save strong {
+  color: var(--color-success);
+  font-size: 1.125rem;
+}
+
+.lesson-reading section[id] {
+  scroll-margin-top: 4rem;
 }
 
 .lessons-module a:hover {

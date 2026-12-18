@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 Lesson = Literal["print", "assignment", "arithmetic"]
+QUIZ_ANSWERS: dict[Lesson, int] = {"print": 0, "assignment": 1, "arithmetic": 2}
 
 
 @dataclass(frozen=True)

@@ -53,7 +53,9 @@ Après un diagnostic Python terminé au niveau 1, l’introduction ouvre le chap
 
 Dans **Paramètres → Leçons Python**, désactiver « Suivre le diagnostic » conserve le style actuel et permet d’en choisir un autre. Chaque changement est enregistré sur le compte via FastAPI. Réactiver le suivi efface le choix manuel. Le sélecteur reste dans les paramètres. Les corrections de la page Exercices gardent leurs propres réglages.
 
-« Vérifier mon code » envoie au serveur jusqu’à 500 caractères. Le correcteur vérifie la forme demandée par chaque exercice sans exécuter le code. Après une modification, le message précédent disparaît. La question de compréhension donne un retour indépendant. Changer de leçon efface la saisie. La progression et le chat restent à implémenter. Avec la pile locale, tester depuis `frontend/` avec `npm.cmd run test:e2e -- tests/flows.spec.ts -g "Python lesson|Python beginner keeps"`.
+« Vérifier mon code » envoie au serveur jusqu’à 500 caractères. Le correcteur vérifie la forme demandée par chaque exercice sans exécuter le code. Après une modification, le message précédent disparaît. La question de compréhension donne un retour indépendant. La page sauvegarde le brouillon après 400 ms de pause et dès la vérification ou le choix d’une réponse. Le serveur confirme la fin de la leçon quand le code vérifié et la réponse au QCM sont justes. La progression reste acquise si l’étudiant retravaille son code.
+
+Sur le tableau de bord, « Continuer mon apprentissage » rouvre la dernière leçon inachevée à la section enregistrée avec la saisie, le curseur et la réponse au QCM. Si toutes les leçons visitées sont terminées, le bouton ouvre la première leçon restante. Une fois le chapitre terminé, « Revoir le chapitre » ouvre le sommaire. Le chat reste à implémenter. Avec la pile locale, tester depuis `frontend/` avec `npm.cmd run test:e2e -- tests/flows.spec.ts -g "Python lesson|Python beginner keeps"`.
 
 Le texte de l’introduction est dans [le JSON du niveau 1](../content/curricula/python/level-1/introduction.json). La [fiche InseeFrLab](../content/sources/inseefrlab/README.md) indique le fichier d’origine, la révision et la licence du support.
 
@@ -92,6 +94,6 @@ Pour lancer la version optimisée : `npm run build`, puis `npm start`. Ne pas ut
 
 ## À développer
 
-Le tutorat IA, les exercices adaptatifs et le suivi de progression restent à construire. Les banques du diagnostic doivent être validées pédagogiquement. La confirmation obligatoire d’e-mail et le SMTP hébergé restent à valider avant déploiement.
+Le tutorat IA, les exercices adaptatifs et le bilan par notion restent à construire. Les banques du diagnostic doivent être validées pédagogiquement. La confirmation obligatoire d’e-mail et le SMTP hébergé restent à valider avant déploiement.
 
 La landing présente la vision du produit. Les exemples de code sont prédéfinis et ne sont pas exécutés. Lenis respecte la préférence de réduction des animations.

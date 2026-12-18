@@ -99,7 +99,7 @@ test("Python lessons check typed code and navigate the chapter", async ({
 }) => {
   test.setTimeout(100_000);
   await completePythonBeginner(page, 1);
-  await page.goto("/dashboard/lessons");
+  await page.getByRole("link", { name: "Commencer les leçons" }).click();
   await page.getByRole("link", { name: /Commencer la leçon/ }).click();
   const article = page.getByRole("article");
   const code = article.getByRole("textbox");
@@ -169,6 +169,12 @@ test("Python lessons check typed code and navigate the chapter", async ({
       .check();
     await expect(quiz).toContainText("Exact.");
     await expect(result).toContainText("Réponse correcte");
+    await expect(
+      article.getByText("Leçon terminée", { exact: true }),
+    ).toBeVisible();
+    await expect(page.locator(".chapter-progress")).toContainText(
+      `${index + 1}/3`,
+    );
     await page.setViewportSize({ width: 375, height: 812 });
     expect(
       await page.locator("body").evaluate((body) => body.scrollWidth),
@@ -185,6 +191,112 @@ test("Python lessons check typed code and navigate the chapter", async ({
     .getByRole("link", { name: "Retour au tableau de bord" })
     .click();
   await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.locator(".chapter-progress")).toContainText(
+    "3/3 leçons terminées",
+  );
+  await expect(
+    page.getByRole("link", { name: "Revoir le chapitre" }),
+  ).toBeVisible();
+});
+
+test("Python lesson resumes a saved draft after sign-in and isolates accounts", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const email = await completePythonBeginner(page, 1);
+  const resume = page.getByRole("link", {
+    name: "Continuer mon apprentissage",
+  });
+  const count = page.locator(".chapter-progress");
+  const status = page.locator(".lesson-save");
+  const code = page.getByRole("textbox");
+  const quiz = page.getByRole("radio", { name: "3", exact: true });
+  const verify = page.getByRole("button", { name: "Vérifier mon code" });
+  const home = page.getByRole("link", { name: "Tableau de bord", exact: true });
+  await page.goto("/dashboard/lessons?lesson=assignment");
+  await quiz.check();
+  await expect(status).toContainText("Enregistré sur votre compte");
+  await expect(count).toContainText("0/3");
+  await code.fill("pages_lues = 12");
+  await code.press("ArrowLeft");
+  await home.click();
+  await expect(resume).toHaveAttribute(
+    "href",
+    "/dashboard/lessons?lesson=assignment#exercise",
+  );
+  await page.locator(".account-menu summary").click();
+  await page.getByRole("button", { name: "Se déconnecter" }).click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill("test-only-123");
+  await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+  await resume.click();
+  await expect(code).toHaveValue("pages_lues = 12");
+  await expect(code).toBeInViewport();
+  await expect(code).toHaveJSProperty("selectionStart", 14);
+  await expect(quiz).toBeChecked();
+  await verify.click();
+  await expect(page.getByText("À compléter", { exact: true })).toBeVisible();
+  await expect(count).toContainText("0/3");
+  await code.fill("pages_lues = 12\nprint(pages_lues)");
+  await verify.click();
+  await expect(count).toContainText("1/3");
+  await page.reload();
+  await expect(status).toContainText("Leçon terminée");
+  await expect(
+    page.getByText("Réponse correcte", { exact: true }),
+  ).toBeVisible();
+  await code.fill("# essai");
+  await home.click();
+  await expect(count).toContainText("1/3");
+  await expect(resume).toHaveAttribute("href", /lesson=print/);
+  const other = await browser.newPage();
+  try {
+    await completePythonBeginner(other, 0);
+    await expect(other.locator(".chapter-progress")).toContainText("0/3");
+    await other.goto("/dashboard/lessons?lesson=assignment");
+    await expect(other.getByRole("textbox")).toHaveValue("");
+    await expect(other.getByRole("radio", { checked: true })).toHaveCount(0);
+  } finally {
+    await other.close();
+  }
+});
+
+test("Python lesson retries a failed save before reporting completion", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await completePythonBeginner(page, 1);
+  await page.goto("/dashboard/lessons?lesson=print");
+  const status = page.locator(".lesson-save");
+  const count = page.locator(".chapter-progress");
+  const code = page.getByRole("textbox");
+  await code.fill("print('Bonjour')");
+  await page.getByRole("button", { name: "Vérifier mon code" }).click();
+  await expect(
+    page.getByText("Réponse correcte", { exact: true }),
+  ).toBeVisible();
+  await expect(count).toContainText("0/3");
+  await page.route(
+    "**/dashboard/lessons/progress",
+    (route) => route.fulfill({ status: 503 }),
+    { times: 1 },
+  );
+  await page.getByRole("radio", { name: "Salut !", exact: true }).check();
+  await expect(status).toContainText("Échec de l’enregistrement");
+  await expect(count).toContainText("0/3");
+  await expect(code).toHaveValue("print('Bonjour')");
+  await page.getByRole("button", { name: "Réessayer", exact: true }).click();
+  await expect(count).toContainText("1/3");
+  await expect(status).toContainText("Leçon terminée");
+  await page.getByRole("link", { name: /Leçon suivante/ }).click();
+  await expect(code).toHaveValue("");
+  await code.fill("pages_lues = 11");
+  await expect(status).toContainText("Enregistré sur votre compte.");
+  await page.reload();
+  await expect(code).toHaveValue("pages_lues = 11");
+  await expect(count).toContainText("1/3");
 });
 
 test("Python beginner keeps level one after signing in again", async ({
@@ -248,14 +360,14 @@ test("Python beginner keeps level one after signing in again", async ({
     .getByRole("banner")
     .getByRole("link", { name: "Leçons", exact: true });
   await expect(lessonsNav).toHaveAttribute("href", "/dashboard/lessons");
-  await expect(lessons.getByText("Aucune leçon terminée.")).toBeVisible();
-  await expect(page.locator("main").getByRole("link").last()).toHaveText(
-    "Commencer les leçons",
-  );
+  await expect(lessons.getByText("0/3 leçons terminées")).toBeVisible();
+  await expect(
+    lessons.getByRole("link", { name: "Continuer mon apprentissage" }),
+  ).toHaveAttribute("href", /lesson=assignment/);
   await expect(page.locator(".activity-panel + section")).toHaveAccessibleName(
     "Leçons",
   );
-  await lessons.getByRole("link", { name: "Commencer les leçons" }).click();
+  await lessonsNav.click();
   await expect(page).toHaveURL(/\/dashboard\/lessons$/);
   await expect(
     page.getByRole("heading", {
