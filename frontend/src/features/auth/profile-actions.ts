@@ -14,3 +14,18 @@ export async function saveProfile(data: FormData) {
   revalidatePath("/dashboard", "layout");
   return "Profil enregistré.";
 }
+
+export async function saveLessonStyle(_: string, data: FormData) {
+  const style = data.get("lesson_style");
+  if (typeof style !== "string") return "Choisissez un style d’explication.";
+  const response = await profileRequest("PATCH", {
+    lesson_style: style === "auto" ? null : style,
+    revision: Number(data.get("revision")),
+  });
+  if (!response.ok)
+    return response.status === 409
+      ? "Le profil a changé. Rechargez la page avant de réessayer."
+      : "Impossible d’enregistrer votre choix. Réessayez.";
+  revalidatePath("/dashboard", "layout");
+  return "Préférence enregistrée sur votre compte.";
+}

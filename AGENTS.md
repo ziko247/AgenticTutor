@@ -139,7 +139,7 @@ La leçon pilote lit `attempt.answers.difficulty` dans le diagnostic terminé du
 | `1` | Un équilibre entre indices et autonomie | Standard |
 | `2` | Des défis pour me tester | En bref |
 
-Le score technique sert au placement. L’étudiant peut changer le style dans la leçon. Une nouvelle visite rétablit la préférence du diagnostic.
+Le score technique sert au placement. La leçon affiche directement l’explication. Le seul sélecteur des leçons est dans `/dashboard/settings`, rubrique « Leçons Python ». Par défaut « Suivre le diagnostic » est actif (`profiles.lesson_style` à NULL). Le désactiver fixe le style actuel et propose `guided`, `standard` ou `concise`. Le réactiver remet la préférence à NULL. Le PATCH du profil utilise la révision courante et laisse les réponses du diagnostic intactes.
 
 Usages prévus pour des tranches ultérieures :
 
@@ -158,4 +158,4 @@ F02/F03, Python v1 : après six réponses de contexte, FastAPI et PostgreSQL peu
 
 Appliquer les migrations avec npx.cmd --no-install supabase migration up --local après db:start sur une base existante, puis redémarrer FastAPI et Next.js. Ne pas utiliser db:reset : il efface les données locales. Voir README.md pour le lancement complet.
 
-La récupération de mot de passe exige un échange PKCE de récupération et un cookie signé lié à la session. La commande tools.configure_auth crée AUTH_RECOVERY_SECRET en local. La sonde de disponibilité exige le schéma 7.
+La récupération de mot de passe exige un échange PKCE de récupération et un cookie signé lié à la session. La commande tools.configure_auth crée AUTH_RECOVERY_SECRET en local. La sonde de disponibilité exige le schéma 8 (`20261215000100_lesson_style.sql`).

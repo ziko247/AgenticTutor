@@ -228,12 +228,6 @@ body:has(.lessons-page) .dashboard-header-inner {
   padding: var(--space-xs) 0 var(--space-sm);
 }
 
-.lesson-styles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-}
-
 .lesson-reading code {
   font-family: var(--font-code);
   overflow-wrap: anywhere;
@@ -243,7 +237,6 @@ body:has(.lessons-page) .dashboard-header-inner {
   overflow-x: auto;
 }
 
-.lesson-styles,
 .lesson-check fieldset {
   min-width: 0;
   padding: 0;

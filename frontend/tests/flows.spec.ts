@@ -44,10 +44,10 @@ async function completePythonBeginner(page: Page, difficulty: number) {
   return email;
 }
 
-for (const [difficulty, label] of [
-  "Pas à pas",
-  "Standard",
-  "En bref",
+for (const [difficulty, [label, phrase]] of [
+  ["Pas à pas", "une étiquette"],
+  ["Standard", "nom_de_la_variable = objet"],
+  ["En bref", "à l’entier 6"],
 ].entries()) {
   test(`Python lesson defaults to ${label}`, async ({ page }) => {
     test.setTimeout(100_000);
@@ -57,7 +57,10 @@ for (const [difficulty, label] of [
     const article = page.getByRole("article", {
       name: "Donner un nom à une valeur",
     });
-    await expect(article.getByRole("radio", { name: label })).toBeChecked();
+    await expect(article).toContainText(phrase);
+    await expect(
+      article.getByRole("group", { name: "Style d’explication" }),
+    ).toHaveCount(0);
     await expect(article.locator("h3")).toHaveText([
       "Objectif et prérequis",
       "Explication",
@@ -68,16 +71,8 @@ for (const [difficulty, label] of [
     ]);
     const draft = article.getByRole("textbox");
     await draft.fill("pages_lues = 12");
-    for (const [style, phrase] of [
-      ["Standard", "nom_de_la_variable = objet"],
-      ["En bref", "à l’entier 6"],
-      ["Pas à pas", "une étiquette"],
-    ]) {
-      await article.getByRole("radio", { name: style }).check();
-      await expect(article.locator("[aria-live=polite]")).toContainText(phrase);
-      await expect(draft).toHaveValue("pages_lues = 12");
-    }
     await article.getByText("Voir la correction").click();
+    await expect(draft).toHaveValue("pages_lues = 12");
     await expect(article.locator("details pre")).toContainText(
       "print(pages_lues)",
     );
@@ -92,7 +87,7 @@ for (const [difficulty, label] of [
       ).toBeLessThanOrEqual(width);
     }
     await page.reload();
-    await expect(article.getByRole("radio", { name: label })).toBeChecked();
+    await expect(article).toContainText(phrase);
   });
 }
 
@@ -101,8 +96,32 @@ test("Python beginner keeps level one after signing in again", async ({
 }) => {
   test.setTimeout(100_000);
   const email = await completePythonBeginner(page, 0);
+  await page.goto("/dashboard/settings");
+  const automatic = page.getByRole("switch", { name: "Suivre le diagnostic" });
+  const options = page.getByRole("group", { name: "Style d’explication" });
+  await expect(automatic).toBeChecked();
+  await expect(options).toHaveCount(0);
+  await expect(
+    page.getByText(/Vos leçons utilisent le style « Pas à pas »/),
+  ).toBeVisible();
+  await automatic.press("Space");
+  await expect(automatic).not.toBeChecked();
+  await expect(
+    options.getByRole("button", { name: "Pas à pas", pressed: true }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const name of ["Standard", "Pas à pas", "En bref"]) {
+    await options.getByRole("button", { name }).click();
+    await expect(
+      options.getByRole("button", { name, pressed: true }),
+    ).toBeVisible();
+  }
+  expect(
+    await page.locator("body").evaluate((body) => body.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/dashboard/lessons?lesson=assignment");
-  await page.getByRole("radio", { name: "En bref" }).check();
+  await expect(page.getByRole("article")).toContainText("à l’entier 6");
   await page.locator(".account-menu summary").click();
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
@@ -152,7 +171,14 @@ test("Python beginner keeps level one after signing in again", async ({
   await page
     .getByRole("link", { name: "Donner un nom à une valeur", exact: true })
     .click();
-  await expect(page.getByRole("radio", { name: "Pas à pas" })).toBeChecked();
+  await expect(page.getByRole("article")).toContainText("à l’entier 6");
+  await page.goto("/dashboard/settings");
+  await expect(automatic).not.toBeChecked();
+  await automatic.click();
+  await expect(automatic).toBeChecked();
+  await expect(options).toHaveCount(0);
+  await page.goto("/dashboard/lessons?lesson=assignment");
+  await expect(page.getByRole("article")).toContainText("une étiquette");
   await page.getByRole("link", { name: "Introduction", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Pourquoi commencer avec Python ?" }),

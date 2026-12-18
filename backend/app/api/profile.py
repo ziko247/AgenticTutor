@@ -24,6 +24,12 @@ class ProfilePatch(ProfileInput):
     revision: int = Field(gt=0)
 
 
+class LessonStylePatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    revision: int = Field(gt=0)
+    lesson_style: Literal["guided", "standard", "concise"] | None
+
+
 def identity(
     request: Request, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
 ):
@@ -104,18 +110,28 @@ def create_profile(
 
 @router.patch("/profile")
 def update_profile(
-    body: ProfilePatch, request: Request, user_id: Annotated[UUID, Depends(identity)]
+    body: ProfilePatch | LessonStylePatch,
+    request: Request,
+    user_id: Annotated[UUID, Depends(identity)],
 ):
     with (
         db(request).transaction_for(user_id) as connection,
         connection.cursor(row_factory=dict_row) as cursor,
     ):
-        row = cursor.execute(
-            """UPDATE app_private.profiles SET display_name=%s,
-            preferred_language=%s,revision=revision+1,updated_at=now()
-            WHERE user_id=%s AND revision=%s RETURNING *""",
-            (body.display_name, body.preferred_language, user_id, body.revision),
-        ).fetchone()
+        if isinstance(body, LessonStylePatch):
+            row = cursor.execute(
+                """UPDATE app_private.profiles SET lesson_style=%s,
+                revision=revision+1,updated_at=now()
+                WHERE user_id=%s AND revision=%s RETURNING *""",
+                (body.lesson_style, user_id, body.revision),
+            ).fetchone()
+        else:
+            row = cursor.execute(
+                """UPDATE app_private.profiles SET display_name=%s,
+                preferred_language=%s,revision=revision+1,updated_at=now()
+                WHERE user_id=%s AND revision=%s RETURNING *""",
+                (body.display_name, body.preferred_language, user_id, body.revision),
+            ).fetchone()
         if row is None:
             raise HTTPException(409, "Profile changed; reload and retry")
     return row

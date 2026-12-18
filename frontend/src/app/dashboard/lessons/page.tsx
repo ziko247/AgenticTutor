@@ -2,6 +2,7 @@ import { account } from "@/features/auth/account";
 import { loadDiagnostic } from "@/features/diagnostic/actions";
 import { hasPythonLessons } from "@/features/lessons/access";
 import { PythonLesson } from "@/features/lessons/python-lesson";
+import { diagnosticStyle } from "@/features/lessons/styles";
 import chapter from "../../../../../content/curricula/python/level-1/premiers-programmes.json";
 import introduction from "../../../../../content/curricula/python/level-1/introduction.json";
 import { ArrowLeft, MessageSquare } from "lucide-react";
@@ -76,7 +77,10 @@ export default async function LessonsPage({
             <PythonLesson
               key={attempt?.id}
               lesson={lesson}
-              difficulty={attempt?.answers.difficulty}
+              style={
+                session.profile.lesson_style ??
+                diagnosticStyle(attempt?.answers.difficulty)
+              }
             />
           ) : (
             <>

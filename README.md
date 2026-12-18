@@ -127,11 +127,11 @@ Pour arrêter le projet, faites `Ctrl+C` dans les terminaux 2 et 3, puis exécut
 
 ## 4. Avancement du projet
 
-**Parcours disponible.** À son premier accès, l’étudiant choisit un langage dans le diagnostic et répond à six questions de contexte. En Python, le débutant complet peut commencer au niveau 1 sans note technique. Les autres profils passent cinq questions communes et cinq adaptées. Le serveur attribue le niveau selon la note. Les neuf autres langages conservent leur questionnaire fixe et leur note sur 20. La pile locale principale `agentictutor-main` utilise le schéma 7 du diagnostic adaptatif.
+**Parcours disponible.** À son premier accès, l’étudiant choisit un langage dans le diagnostic et répond à six questions de contexte. En Python, le débutant complet peut commencer au niveau 1 sans note technique. Les autres profils passent cinq questions communes puis cinq adaptées. Le serveur attribue le niveau selon la note. Les neuf autres langages conservent leur questionnaire fixe et leur note sur 20. La pile locale `agentictutor-main` utilise le schéma 8, qui conserve aussi la préférence de lecture du compte.
 
 **Parcours à construire.** Le bilan par notion doit guider le choix de la prochaine activité. Les leçons, les exercices progressifs et le test de passage restent à concevoir et à valider avec l’encadrant. L’étudiant pourra demander le test de passage ou suivre la recommandation du tuteur.
 
-**Pilote Leçons Python.** Depuis la barre supérieure ou le calendrier du tableau de bord, les étudiants Python de niveau 1 peuvent lire l’introduction puis « Donner un nom à une valeur ». La réponse au diagnostic détermine le style initial de l’explication. L’étudiant peut changer de style sans perdre son brouillon pendant la leçon. [Sources et licence](content/sources/inseefrlab/README.md)
+**Pilote Leçons Python.** Depuis la barre supérieure ou le calendrier du tableau de bord, les étudiants Python de niveau 1 peuvent lire l’introduction puis « Donner un nom à une valeur ». Le diagnostic détermine le style de l’explication. Pour choisir un autre style, ouvrez **Paramètres → Leçons Python** et désactivez « Suivre le diagnostic ». Réactivez cette option pour retrouver le choix du diagnostic. [Sources et licence](content/sources/inseefrlab/README.md)
 
 Les cases cochées correspondent au parcours vérifié en local. Le détail des exigences et des critères de recette figure dans le [cahier des charges](CAHIER_DES_CHARGES_AGENTICTUTOR.md).
 
@@ -144,7 +144,8 @@ Les cases cochées correspondent au parcours vérifié en local. Le détail des 
 - [x] F03, Python : pour une tentative adaptative notée, la base enregistre le niveau 1 de 0 à 6/20, le niveau 2 de 8 à 14/20 et le niveau 3 de 16 à 20/20. Le dashboard affiche la note et le niveau de départ.
 - [x] F02/F03, compatibilité vérifiée sur la pile de recette locale : reprise d’une tentative Python à questionnaire fixe, lecture de son résultat, isolation entre deux comptes et parcours noté des neuf autres langages.
 - [ ] Faire valider les questions par l’encadrant. Cartographier les cinq notions Python et leurs prérequis, puis calculer une première estimation de maîtrise par notion (F03, F04).
-- [x] F02, F08–F10, pilote Python niveau 1 : ouvrir « Donner un nom à une valeur », changer de style d’explication, comparer son brouillon au corrigé et vérifier sa compréhension.
+- [x] F02, F08–F10, pilote Python niveau 1 : lire « Donner un nom à une valeur » dans le style prévu par le diagnostic, comparer son brouillon au corrigé et vérifier sa compréhension.
+- [x] F02, Python niveau 1 : changer le style des leçons dans les paramètres du compte et rétablir à tout moment celui du diagnostic.
 - [ ] Compléter « Premiers programmes » avec « Afficher un message » et « Calculer avec des variables ».
 - [x] Proposer 100 exercices d’entraînement sur une page dédiée accessible depuis le défi du jour, avec indice, réponse et trois styles de correction.
 - [x] Suivre les exercices terminés, relever le défi du jour et consulter le calendrier des 365 derniers jours. Un exercice compte une fois par jour et par compte, à l’heure de Casablanca, dès que l’étudiant le marque comme terminé.

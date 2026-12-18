@@ -38,6 +38,7 @@ def test_real_auth_profile_contract(stack):
                 response = client.put("/api/v1/me/profile", headers=headers, json=body)
                 assert response.status_code == 201
                 assert response.json()["user_id"] == user_id
+                assert response.json()["lesson_style"] is None
                 assert (
                     client.put("/api/v1/me/profile", headers=headers, json=body).status_code == 200
                 )
@@ -72,6 +73,22 @@ def test_real_auth_profile_contract(stack):
                     client.get("/api/v1/me/profile", headers=headers).json()["display_name"]
                     == "Updated"
                 )
+                url = "/api/v1/me/profile"
+                style = {"lesson_style": "guided", "revision": 2}
+                for invalid in ({"lesson_style": "other"}, {"user_id": str(uuid4())}):
+                    result = client.patch(url, headers=headers, json={**style, **invalid})
+                    assert result.status_code == 422
+                saved = client.patch(url, headers=headers, json=style).json()
+                assert saved["lesson_style"] == "guided"
+                assert saved["display_name"] == "Updated"
+                assert saved["preferred_language"] == "python"
+                assert client.patch(url, headers=headers, json=style).status_code == 409
+                edited = client.patch(url, headers=headers, json={**body, "revision": 3})
+                assert edited.json()["lesson_style"] == "guided"
+                reset = client.patch(
+                    url, headers=headers, json={"lesson_style": None, "revision": 4}
+                )
+                assert reset.json()["lesson_style"] is None
         finally:
             headers_admin = {"apikey": admin_key}
             if admin_key.startswith("eyJ"):

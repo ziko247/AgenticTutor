@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { verifiedUser } from "@/lib/supabase/server";
 import { loadOrCreateProfile } from "./profile";
 import type { Language } from "@/lib/languages";
+import type { LessonStyle } from "@/features/lessons/styles";
 
 export const account = cache(async () => {
   const {
@@ -17,6 +18,7 @@ export const account = cache(async () => {
   const profile: {
     display_name: string;
     preferred_language: Language | null;
+    lesson_style: LessonStyle | null;
     revision: number;
   } = await response.json();
   return { user, profile };

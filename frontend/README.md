@@ -34,7 +34,7 @@ Pour les lancements suivants, npm.cmd run dev suffit ; relancer npm.cmd ci lorsq
 | `/dashboard/exercises` | Exercices accessibles depuis le défi du jour |
 | `/dashboard/lessons` | Première interface du cours Python niveau 1, sous le même accès protégé que le tableau de bord |
 | `/dashboard/profile` | Informations du compte et dernier score |
-| `/dashboard/settings` | Mode sombre ou clair, mémorisé dans ce navigateur |
+| `/dashboard/settings` | Mode sombre ou clair dans le navigateur et style des leçons sur le compte Python niveau 1 |
 | `/onboarding` | Choix du langage, questions, revue avant envoi et correction en lecture seule |
 
 Les formulaires valident les champs et affichent les erreurs ainsi qu'un état de vérification. Un bouton permet de voir le mot de passe. Ils utilisent les Server Actions Next.js et Supabase Auth. Au premier accès authentifié, `/onboarding` ouvre le choix du langage et initialise le profil. Un utilisateur qui possède déjà un profil arrive sur `/dashboard`, où il peut reprendre son diagnostic. Le dashboard vérifie l’identité côté serveur et charge uniquement le profil du compte connecté. Aucun mot de passe n'est sauvegardé. La récupération passe par `/forgot-password` et `/reset-password`.
@@ -49,7 +49,9 @@ Après l’envoi, chaque question technique passée indique si la réponse est c
 
 ## Leçons Python
 
-Après un diagnostic Python terminé au niveau 1, le sommaire et la fin de l’introduction ouvrent « Donner un nom à une valeur » sur `/dashboard/lessons?lesson=assignment`. La page charge [le chapitre](../content/curricula/python/level-1/premiers-programmes.json) et lit `attempt.answers.difficulty` (0 pour Pas à pas, 1 pour Standard, 2 pour En bref). Si la réponse manque, la page affiche Standard. Le style choisi sur place vaut pour la visite en cours.
+Après un diagnostic Python terminé au niveau 1, le sommaire et la fin de l’introduction ouvrent « Donner un nom à une valeur » sur `/dashboard/lessons?lesson=assignment`. La page charge [le chapitre](../content/curricula/python/level-1/premiers-programmes.json). Par défaut, `attempt.answers.difficulty` détermine l’explication (0 pour Pas à pas, 1 pour Standard, 2 pour En bref). Si la réponse manque, la page affiche Standard.
+
+Dans **Paramètres → Leçons Python**, désactiver « Suivre le diagnostic » conserve le style actuel et permet d’en choisir un autre. Chaque changement est enregistré sur le compte via FastAPI. Réactiver le suivi efface le choix manuel. Le sélecteur reste dans les paramètres. Les corrections de la page Exercices gardent leurs propres réglages.
 
 Le brouillon de l’exercice reste dans la page, sans exécution ni sauvegarde. La vérification à choix unique donne un retour immédiat. La progression et le chat restent à implémenter. Pour tester la leçon avec la pile locale, exécuter `npm.cmd run test:e2e -- tests/flows.spec.ts -g "Python lesson defaults|Python beginner keeps"` depuis `frontend/`.
 

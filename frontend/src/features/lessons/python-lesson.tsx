@@ -2,12 +2,7 @@
 
 import { useState } from "react";
 import type chapter from "../../../../content/curricula/python/level-1/premiers-programmes.json";
-
-const styles = [
-  { id: "guided", label: "Pas à pas" },
-  { id: "standard", label: "Standard" },
-  { id: "concise", label: "En bref" },
-] as const;
+import type { LessonStyle } from "./styles";
 
 function inlineCode(text: string) {
   return text
@@ -17,12 +12,11 @@ function inlineCode(text: string) {
 
 export function PythonLesson({
   lesson,
-  difficulty,
+  style,
 }: {
   lesson: (typeof chapter.lessons)[number];
-  difficulty?: number;
+  style: LessonStyle;
 }) {
-  const [style, setStyle] = useState(styles[difficulty ?? 1] ?? styles[1]);
   const [answer, setAnswer] = useState<number>();
   const { example, exercise, check } = lesson;
 
@@ -35,21 +29,7 @@ export function PythonLesson({
       </section>
       <section>
         <h3>Explication</h3>
-        <fieldset className="lesson-styles">
-          <legend className="sr-only">Style d’explication</legend>
-          {styles.map((option) => (
-            <label key={option.id} className="lesson-choice">
-              <input
-                type="radio"
-                name="explanation"
-                checked={style.id === option.id}
-                onChange={() => setStyle(option)}
-              />
-              {option.label}
-            </label>
-          ))}
-        </fieldset>
-        <p aria-live="polite">{inlineCode(lesson.explanations[style.id])}</p>
+        <p>{inlineCode(lesson.explanations[style])}</p>
       </section>
       <section>
         <h3>Exemple guidé</h3>

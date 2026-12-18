@@ -1,5 +1,6 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: custom inherited · job: start diagnostic · idea: "A clear starting point for learning" · vibe: "calm precise encouraging quietly confident" · signature: diagnostic entry · v2.0.0 */
 /* Hallmark · pre-emit critique: preserve the learning studio; one real action, no invented progress. */
+/* Hallmark · waive 24b · Les deux interrupteurs ont une piste de 25px et un curseur de 19px · Le réglage du diagnostic garde les 3px du mode sombre pour centrer le curseur. La légende du calendrier conserve son espacement compact. */
 .dashboard-header {
   background: var(--color-paper-2);
   border-bottom: 1px solid var(--color-rule);
@@ -297,7 +298,7 @@
 .calendar-parts {
   display: grid;
   grid-template-columns: minmax(0, 26fr) minmax(0, 27fr);
-  gap: 2px;
+  gap: var(--space-3xs);
   margin-block: var(--space-md);
   width: 100%;
 }
@@ -451,7 +452,7 @@
   margin-top: var(--space-xl);
   max-width: 46rem;
 }
-.settings-appearance form {
+.settings-row {
   display: flex;
   align-items: center;
   gap: var(--space-md);
@@ -462,7 +463,10 @@
 .settings-appearance p {
   color: var(--color-muted);
 }
-.settings-appearance button {
+.settings-row svg {
+  flex-shrink: 0;
+}
+.settings-row button {
   cursor: pointer;
   margin-inline-start: auto;
   min-width: 48px;
@@ -470,22 +474,56 @@
   display: grid;
   align-items: center;
 }
-.settings-appearance button span {
+.settings-row button span {
   padding: 3px;
   display: flex;
   border-radius: var(--radius-pill);
   background: var(--color-muted);
 }
-.settings-appearance button span::before {
+.settings-row button span::before {
   content: "";
   width: 19px;
   height: 19px;
   background: var(--color-paper);
   border-radius: 50%;
 }
-.settings-appearance button[aria-checked="true"] span {
+.settings-row button[aria-checked="true"] span {
   background: var(--color-success);
   justify-content: flex-end;
+}
+.settings-row button:hover span {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.lesson-style-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+  min-width: 0;
+  border: none;
+  padding: 0;
+}
+.lesson-style-options legend {
+  margin-bottom: var(--space-xs);
+  font-weight: 600;
+}
+.lesson-style-options button {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-input);
+}
+.lesson-style-options button:hover {
+  border-color: var(--color-focus);
+}
+.lesson-style-options button[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 650;
+}
+.settings-appearance [role="status"]:not(:empty) {
+  margin-top: var(--space-sm);
 }
 [data-theme="dark"] .intensity-3 {
   fill: var(--color-accent);

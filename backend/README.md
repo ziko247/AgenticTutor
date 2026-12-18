@@ -63,7 +63,9 @@ Invoke-RestMethod http://127.0.0.1:8000/api/v1/health/ready
 - `ready` : HTTP 200, `{"status":"ready"}`, après vérification de la connexion, du rôle limité et de la version du schéma.
 - Sans configuration DB, en cas de panne ou de rôle/schéma incompatible : `ready` renvoie HTTP 503 avec un message générique ; `live` reste disponible.
 
-Le jalon 2 ajoute GET/PUT/PATCH /api/v1/me/profile, protégés par validation Auth serveur.
+Les routes GET/PUT/PATCH `/api/v1/me/profile` vérifient l’identité côté serveur. Depuis le schéma 8, PATCH accepte aussi une mise à jour du style seul avec `{"revision": 1, "lesson_style": "guided"}`. Envoyer la révision courante du profil et l’une des valeurs `guided`, `standard`, `concise` ou `null` pour suivre le diagnostic. Une révision périmée donne HTTP 409. Les modifications du prénom et du langage conservent ce réglage.
+
+Sur une base existante, appliquer les migrations depuis la racine avec `npx.cmd --no-install supabase migration up --local` après `db:start`, puis redémarrer FastAPI et Next.js.
 
 ## Configuration
 
