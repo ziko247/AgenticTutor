@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 export async function accountRequest(
   path: string,
-  method: "GET" | "PUT" | "PATCH",
+  method: "GET" | "PUT" | "PATCH" | "POST",
   body?: object,
 ) {
   const client = await authClient();

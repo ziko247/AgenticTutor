@@ -19,7 +19,7 @@ Ce chapitre bilingue fait partie de la formation « Initiation à Python » d’
 
 AgenticTutor a produit les deux adaptations par IA à partir du profil français de la révision indiquée ci-dessus. Chaque fichier reprend les sections Nombres, Chaînes de caractères, Variables et Exercices dans l’ordre du TP. Le code, les erreurs volontaires et toute la section Exercices, corrigés compris, restent identiques. Les adaptations se lisent sans sélectionner de profil Quarto. Conserver la [notice MIT](LICENSE) avec les copies.
 
-Le porteur du projet a relu les trois versions. La leçon pilote « Donner un nom à une valeur » reprend le début de « Assignation et opérations » dans [le JSON du chapitre](../../curricula/python/level-1/premiers-programmes.json). L’explication Standard reprend le paragraphe original. Les variantes guidée et concise utilisent le même exemple que la leçon. Les exercices du TP restent à relire avant intégration.
+Le porteur du projet a relu les trois versions du TP. Le [chapitre « Premiers programmes »](../../curricula/python/level-1/premiers-programmes.json) adapte « La fonction `print` », « Assignation et opérations » et « Opérations arithmétiques de base ». La version Standard de la deuxième leçon conserve le paragraphe original sur l’assignation. Les exemples, les exercices et les questions de vérification du chapitre ont été écrits pour AgenticTutor. Les nouvelles leçons restent à relire sur le plan pédagogique.
 
 ## Points à vérifier dans les corrigés d’origine
 

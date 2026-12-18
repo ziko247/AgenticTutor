@@ -2,6 +2,12 @@
 
 FastAPI fournit les sondes de santé, les routes de profil et le diagnostic persistant. PostgreSQL local contient le schéma privé, les rôles limités et les questionnaires versionnés. Après envoi d’un diagnostic noté, FastAPI renvoie les bonnes réponses de la version passée et refuse toute modification des réponses soumises. Le tuteur IA reste à développer.
 
+## Vérification des leçons Python (F10)
+
+`POST /api/v1/me/lessons/check` exige une session et un diagnostic courant terminé au niveau 1 de Python. Le corps contient `lesson` (`print`, `assignment` ou `arithmetic`) et `code` (500 caractères maximum). Le service analyse les instructions avec `ast.parse` sans exécuter ni enregistrer le code. Il renvoie `status` (`correct`, `partial`, `incorrect` ou `unsupported`) et un message en français. Le contrôle porte sur les formes demandées par ces trois exercices. Un autre programme valide peut sortir de ce cadre.
+
+Depuis `backend/`, lancer `uv run pytest tests/unit/test_first_programs.py` pour vérifier les corrigés et les erreurs fréquentes.
+
 ## Prérequis
 
 - Node.js 20.9+ et npm ; la CLI Supabase 3.1.0 est verrouillée dans le package racine.

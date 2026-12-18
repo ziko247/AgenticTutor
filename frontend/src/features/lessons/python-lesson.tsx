@@ -3,12 +3,16 @@
 import { useState } from "react";
 import type chapter from "../../../../content/curricula/python/level-1/premiers-programmes.json";
 import type { LessonStyle } from "./styles";
+import { checkAnswer, type Feedback } from "./actions";
+import { inlineCode } from "./inline-code";
 
-function inlineCode(text: string) {
-  return text
-    .split("`")
-    .map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
-}
+const feedbackLabels = {
+  correct: "Réponse correcte",
+  partial: "À compléter",
+  incorrect: "À corriger",
+  unsupported: "Réponse non évaluée",
+  error: "Vérification impossible",
+};
 
 export function PythonLesson({
   lesson,
@@ -18,6 +22,8 @@ export function PythonLesson({
   style: LessonStyle;
 }) {
   const [answer, setAnswer] = useState<number>();
+  const [feedback, setFeedback] = useState<Feedback>();
+  const [pending, setPending] = useState(false);
   const { example, exercise, check } = lesson;
 
   return (
@@ -48,15 +54,61 @@ export function PythonLesson({
       <section>
         <h3>Exercice</h3>
         <p>{inlineCode(exercise.prompt)}</p>
-        <label className="lesson-draft">
-          Votre brouillon (sans exécution ni sauvegarde)
-          <textarea
-            rows={3}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-          />
-        </label>
+        <form
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const code = String(
+              new FormData(event.currentTarget).get("code") ?? "",
+            );
+            setPending(true);
+            setFeedback(undefined);
+            try {
+              setFeedback(await checkAnswer(lesson.id, code));
+            } catch {
+              setFeedback({
+                status: "error",
+                message:
+                  "Votre réponse est toujours ici. Vérifiez votre connexion et réessayez.",
+              });
+            } finally {
+              setPending(false);
+            }
+          }}
+        >
+          <label className="lesson-draft">
+            Votre code Python
+            <textarea
+              name="code"
+              maxLength={500}
+              readOnly={pending}
+              aria-describedby="code-note"
+              onChange={() => setFeedback(undefined)}
+              rows={3}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+            />
+          </label>
+          <p id="code-note">
+            La vérification lit votre code sans l’exécuter ni l’enregistrer.
+          </p>
+          <button type="submit" className="button" disabled={pending}>
+            {pending ? "Vérification…" : "Vérifier mon code"}
+          </button>
+          <div
+            role="status"
+            aria-label="Résultat du code"
+            className="lesson-feedback"
+            data-status={feedback?.status}
+          >
+            {feedback && (
+              <>
+                <strong>{feedbackLabels[feedback.status]}</strong>
+                <p>{inlineCode(feedback.message)}</p>
+              </>
+            )}
+          </div>
+        </form>
         <details className="lesson-disclosure">
           <summary>Voir la correction</summary>
           <pre>
@@ -89,14 +141,11 @@ export function PythonLesson({
         <p
           className="lesson-feedback"
           role="status"
+          aria-label="Réponse à la question"
           data-correct={answer === check.correct}
         >
           {answer !== undefined && inlineCode(check.choices[answer].feedback)}
         </p>
-      </section>
-      <section>
-        <h3>Suite</h3>
-        <p>{inlineCode(lesson.next)}</p>
       </section>
     </>
   );

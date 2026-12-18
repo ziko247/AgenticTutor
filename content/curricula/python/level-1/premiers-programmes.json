@@ -1,16 +1,48 @@
 {
-  "version": 1,
+  "version": 2,
   "title": "Premiers programmes",
   "source": {
     "author": "InseeFrLab",
     "path": "source/fundamentals/types-variables/tutorial.qmd",
     "revision": "05bebb86e404c2e757b0cdee054aa292598b338a",
-    "section": "fr / Variables / Assignation et opérations",
+    "sections": ["fr / La fonction `print`", "fr / Assignation et opérations", "fr / Opérations arithmétiques de base"],
     "license": "MIT",
     "credits": "content/sources/inseefrlab/README.md",
-    "adaptation": "Extrait standard et variantes françaises du TP. Exemple, exercice et vérification propres à AgenticTutor."
+    "adaptation": "Explications adaptées des trois versions françaises du TP. Extrait standard conservé pour l’assignation. Exemples, exercices et vérifications propres à AgenticTutor."
   },
   "lessons": [
+    {
+      "id": "print",
+      "title": "Afficher un message",
+      "objective": "Écrivez une instruction qui affiche un message à l’écran.",
+      "prerequisite": "Aucune expérience en programmation n’est nécessaire.",
+      "explanations": {
+        "guided": "Que faut-il écrire pour que Python affiche un mot ? Commencez par `print`, ouvrez une parenthèse et placez votre texte entre guillemets. Fermez ensuite la parenthèse. Les guillemets indiquent à Python où le texte commence et où il s’arrête.",
+        "standard": "La fonction `print` affiche la valeur placée entre parenthèses, puis passe à la ligne. Pour écrire du texte, délimitez la chaîne de caractères par deux guillemets doubles ou deux apostrophes.",
+        "concise": "`print` affiche son argument puis passe à la ligne par défaut. Entourez le texte de guillemets."
+      },
+      "example": {
+        "code": "print(\"Bonsoir\")",
+        "output": "Bonsoir",
+        "explanation": "Seul le mot apparaît à l’écran. On obtiendrait le même résultat avec `print('Bonsoir')`."
+      },
+      "exercise": {
+        "prompt": "En une ligne, utilisez `print` pour afficher exactement `Bonjour`, avec un B majuscule.",
+        "solution": "print(\"Bonjour\")",
+        "explanation": "Les guillemets délimitent le message. Python affiche les lettres du mot sans les guillemets."
+      },
+      "check": {
+        "question": "Qu’affiche ce programme ?",
+        "code": "print('Salut !')",
+        "choices": [
+          { "text": "Salut !", "feedback": "Exact. L’espace et le point d’exclamation font partie du message." },
+          { "text": "'Salut !'", "feedback": "Les apostrophes délimitent le texte. Elles ne s’affichent pas." },
+          { "text": "Salut", "feedback": "Regardez la fin du texte. Le point d’exclamation est à l’intérieur des apostrophes." }
+        ],
+        "correct": 0
+      },
+      "next": "Vous savez afficher un texte. Comment faire si la valeur à afficher change au fil du programme ?"
+    },
     {
       "id": "assignment",
       "title": "Donner un nom à une valeur",
@@ -41,7 +73,39 @@
         ],
         "correct": 1
       },
-      "next": "Essayez de remplacer `6` par `9` dans le premier exemple. Quelle ligne pouvez-vous garder telle quelle ? La prochaine leçon portera sur les calculs avec des variables."
+      "next": "Si vous remplacez `pages = 6` par `pages = 9`, la ligne `print(pages)` reste identique. Elle affiche maintenant `9`. Vous pouvez aussi utiliser `pages` dans un calcul."
+    },
+    {
+      "id": "arithmetic",
+      "title": "Calculer avec des variables",
+      "objective": "Utilisez une variable dans une addition pour afficher un total.",
+      "prerequisite": "Vous savez associer un nombre à une variable et afficher sa valeur avec `print`.",
+      "explanations": {
+        "guided": "Vous avez lu 6 pages hier et 3 aujourd’hui. Si `pages` vaut `6`, comment trouver le total ? Remplacez mentalement `pages` par sa valeur dans `pages + 3`. Le calcul devient `6 + 3`. Vous obtenez `9`, et la variable `pages` garde sa valeur de départ.",
+        "standard": "Dans une expression comme `pages + 3`, Python utilise la valeur associée à `pages` pour effectuer l’addition. Vous pouvez afficher le résultat avec `print`. Pour modifier la valeur de `pages`, il faut lui affecter le résultat.",
+        "concise": "`print(pages + 3)` affiche la somme. Seule une affectation comme `pages = pages + 3` met à jour la variable."
+      },
+      "example": {
+        "code": "pages = 6\nprint(pages + 3)",
+        "output": "9",
+        "explanation": "Python calcule d’abord la somme, puis affiche le résultat. Une ligne supplémentaire `print(pages)` afficherait encore `6`."
+      },
+      "exercise": {
+        "prompt": "Écrivez deux lignes. Donnez la valeur `12` à `pages`, puis affichez le total après 5 pages de plus. Écrivez l’addition avec `pages` directement dans `print`.",
+        "solution": "pages = 12\nprint(pages + 5)",
+        "explanation": "Vous obtenez `17`. L’ordre des deux termes ne change pas le total. On peut aussi écrire `print(5 + pages)`."
+      },
+      "check": {
+        "question": "Quelle valeur la dernière ligne affiche-t-elle ?",
+        "code": "points = 4\ntotal = points + 2\nprint(points)",
+        "choices": [
+          { "text": "6", "feedback": "La somme vaut bien 6. À quel nom la deuxième ligne associe-t-elle ce résultat ?" },
+          { "text": "2", "feedback": "Le nombre 2 est ajouté à la valeur de départ. Relisez le nom entre les parenthèses de `print`." },
+          { "text": "4", "feedback": "Exact. La somme est dans `total`. La variable `points` vaut toujours `4`." }
+        ],
+        "correct": 2
+      },
+      "next": "Vous êtes à la fin du chapitre. Pour afficher la somme du dernier exemple, remplacez `print(points)` par `print(total)`. Vous obtiendrez `6`."
     }
   ]
 }

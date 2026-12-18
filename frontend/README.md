@@ -49,11 +49,11 @@ Après l’envoi, chaque question technique passée indique si la réponse est c
 
 ## Leçons Python
 
-Après un diagnostic Python terminé au niveau 1, le sommaire et la fin de l’introduction ouvrent « Donner un nom à une valeur » sur `/dashboard/lessons?lesson=assignment`. La page charge [le chapitre](../content/curricula/python/level-1/premiers-programmes.json). Par défaut, `attempt.answers.difficulty` détermine l’explication (0 pour Pas à pas, 1 pour Standard, 2 pour En bref). Si la réponse manque, la page affiche Standard.
+Après un diagnostic Python terminé au niveau 1, l’introduction ouvre le chapitre « Premiers programmes ». Le sommaire et les liens en fin de leçon utilisent `/dashboard/lessons?lesson=print`, `?lesson=assignment` et `?lesson=arithmetic`. La page charge [le chapitre](../content/curricula/python/level-1/premiers-programmes.json). Par défaut, `attempt.answers.difficulty` détermine l’explication (0 pour Pas à pas, 1 pour Standard, 2 pour En bref). Si la réponse manque, la page affiche Standard.
 
 Dans **Paramètres → Leçons Python**, désactiver « Suivre le diagnostic » conserve le style actuel et permet d’en choisir un autre. Chaque changement est enregistré sur le compte via FastAPI. Réactiver le suivi efface le choix manuel. Le sélecteur reste dans les paramètres. Les corrections de la page Exercices gardent leurs propres réglages.
 
-Le brouillon de l’exercice reste dans la page, sans exécution ni sauvegarde. La vérification à choix unique donne un retour immédiat. La progression et le chat restent à implémenter. Pour tester la leçon avec la pile locale, exécuter `npm.cmd run test:e2e -- tests/flows.spec.ts -g "Python lesson defaults|Python beginner keeps"` depuis `frontend/`.
+« Vérifier mon code » envoie au serveur jusqu’à 500 caractères. Le correcteur vérifie la forme demandée par chaque exercice sans exécuter le code. Après une modification, le message précédent disparaît. La question de compréhension donne un retour indépendant. Changer de leçon efface la saisie. La progression et le chat restent à implémenter. Avec la pile locale, tester depuis `frontend/` avec `npm.cmd run test:e2e -- tests/flows.spec.ts -g "Python lesson|Python beginner keeps"`.
 
 Le texte de l’introduction est dans [le JSON du niveau 1](../content/curricula/python/level-1/introduction.json). La [fiche InseeFrLab](../content/sources/inseefrlab/README.md) indique le fichier d’origine, la révision et la licence du support.
 

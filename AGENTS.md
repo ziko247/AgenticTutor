@@ -127,7 +127,7 @@ Lenis est initialisé dans frontend/src/components/smooth-scroll.tsx depuis le l
 
 ## État actuel : diagnostic connecté
 
-F02, F08–F10, pilote Leçons : un diagnostic Python terminé au niveau 1 ouvre `/dashboard/lessons`. L’introduction et le sommaire mènent à « Donner un nom à une valeur » (`?lesson=assignment`). Les contenus se trouvent dans `content/curricula/python/level-1/{introduction,premiers-programmes}.json`. Le brouillon et la vérification restent dans la page. « Afficher un message », « Calculer avec des variables », la reprise et le chat restent à réaliser.
+F02, F08–F10, Leçons Python : un diagnostic Python terminé au niveau 1 ouvre `/dashboard/lessons`. « Premiers programmes » propose « Afficher un message » (`?lesson=print`), « Donner un nom à une valeur » (`?lesson=assignment`) et « Calculer avec des variables » (`?lesson=arithmetic`). Contenus dans `content/curricula/python/level-1/{introduction,premiers-programmes}.json`. Le bouton « Vérifier mon code » appelle `POST /api/v1/me/lessons/check`. Les règles de `backend/app/pedagogy/first_programs.py` analysent la syntaxe Python sans exécution ni sauvegarde. Garder les tests de référence cohérents avec les énoncés. Le QCM reste indépendant. La reprise et le chat restent à réaliser.
 
 ### Préférences du diagnostic pour le parcours Python
 

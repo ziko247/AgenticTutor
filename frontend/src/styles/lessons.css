@@ -102,6 +102,7 @@ body:has(.lessons-page) .dashboard-header-inner {
 }
 
 .lesson-reading header h2 {
+  scroll-margin-top: 4rem;
   font-size: 2.5rem;
   line-height: 1.12;
   overflow-wrap: break-word;
@@ -184,7 +185,7 @@ body:has(.lessons-page) .dashboard-header-inner {
 .lesson-draft {
   display: grid;
   gap: var(--space-xs);
-  margin-block: var(--space-md);
+  margin-block: var(--space-md) var(--space-xs);
   font-weight: 600;
 }
 
@@ -206,6 +207,7 @@ body:has(.lessons-page) .dashboard-header-inner {
 }
 
 .lesson-disclosure {
+  margin-top: var(--space-md);
   border-bottom: 1px solid var(--color-rule);
 }
 
@@ -282,12 +284,39 @@ body:has(.lessons-page) .dashboard-header-inner {
   margin-top: var(--space-sm);
 }
 
+.lesson-feedback[data-status="correct"] strong,
 .lesson-feedback[data-correct="true"] {
   color: var(--color-success);
 }
 
+.lesson-feedback[data-status="incorrect"] strong,
 .lesson-feedback[data-correct="false"] {
   color: var(--color-error);
+}
+
+#code-note {
+  color: var(--color-muted);
+  margin-bottom: var(--space-md);
+  font-size: 0.95rem;
+}
+
+.lesson-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+  margin-top: var(--space-md);
+}
+
+.lesson-navigation .button {
+  white-space: normal;
+  padding-block: var(--space-sm);
+}
+
+.lesson-feedback[data-status] {
+  padding: var(--space-md);
+  background: var(--color-paper-2);
+  border-radius: var(--radius-input);
 }
 
 @media (min-width: 1025px) {

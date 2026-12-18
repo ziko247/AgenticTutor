@@ -53,7 +53,9 @@ for (const [difficulty, [label, phrase]] of [
     test.setTimeout(100_000);
     await completePythonBeginner(page, difficulty);
     await page.goto("/dashboard/lessons");
-    await page.getByRole("link", { name: /Commencer la leçon/ }).click();
+    await page
+      .getByRole("link", { name: "Donner un nom à une valeur", exact: true })
+      .click();
     const article = page.getByRole("article", {
       name: "Donner un nom à une valeur",
     });
@@ -77,9 +79,10 @@ for (const [difficulty, [label, phrase]] of [
       "print(pages_lues)",
     );
     await article.getByRole("radio", { name: "livres", exact: true }).check();
-    await expect(article.getByRole("status")).toContainText("guillemets");
+    const quiz = article.getByRole("status", { name: "Réponse à la question" });
+    await expect(quiz).toContainText("guillemets");
     await article.getByRole("radio", { name: "3", exact: true }).check();
-    await expect(article.getByRole("status")).toContainText("Exact.");
+    await expect(quiz).toContainText("Exact.");
     for (const width of [1440, 768, 390]) {
       await page.setViewportSize({ width, height: 900 });
       expect(
@@ -90,6 +93,99 @@ for (const [difficulty, [label, phrase]] of [
     await expect(article).toContainText(phrase);
   });
 }
+
+test("Python lessons check typed code and navigate the chapter", async ({
+  page,
+}) => {
+  test.setTimeout(100_000);
+  await completePythonBeginner(page, 1);
+  await page.goto("/dashboard/lessons");
+  await page.getByRole("link", { name: /Commencer la leçon/ }).click();
+  const article = page.getByRole("article");
+  const code = article.getByRole("textbox");
+  const result = article.getByRole("status", { name: "Résultat du code" });
+  const quiz = article.getByRole("status", { name: "Réponse à la question" });
+  const next = article.getByRole("link", { name: /Leçon suivante/ });
+
+  async function submit(source: string, expected: string) {
+    await code.fill(source);
+    await expect(result).toBeEmpty();
+    await article.getByRole("button", { name: "Vérifier mon code" }).click();
+    await expect(result).toContainText(expected);
+    await expect(code).toHaveValue(source);
+  }
+
+  for (const [index, step] of [
+    {
+      title: "Afficher un message",
+      wrong: "print(Bonjour)",
+      hint: "guillemets",
+      right: "print( 'Bonjour' )",
+      wrongChoice: "Salut",
+      rightChoice: "Salut !",
+    },
+    {
+      title: "Donner un nom à une valeur",
+      wrong: 'pages_lues = 12\nprint("pages_lues")',
+      hint: "guillemets",
+      right: "pages_lues=12\nprint(pages_lues)",
+      wrongChoice: "livres",
+      rightChoice: "3",
+    },
+    {
+      title: "Calculer avec des variables",
+      wrong: "pages = 12\nprint(17)",
+      hint: "addition",
+      right: "pages = 12\nprint(5 + pages)",
+      wrongChoice: "6",
+      rightChoice: "4",
+    },
+  ].entries()) {
+    await expect(
+      article.getByRole("heading", { name: step.title }),
+    ).toBeVisible();
+    await expect(code).toHaveValue("");
+    await expect(result).toBeEmpty();
+    await expect(quiz).toBeEmpty();
+    await expect(article.locator("details")).not.toHaveAttribute("open");
+    if (index === 0) {
+      await submit("", "Écrivez une instruction");
+      await submit("print('Bonjour'", "Erreur de syntaxe");
+      await submit("print('Bonjour')\nprint(1)", "Réponse non évaluée");
+    }
+    if (index === 1) await submit("pages_lues = 12", "À compléter");
+    await submit(step.wrong, step.hint);
+    await submit(step.right, "Réponse correcte");
+    await article.getByText("Voir la correction").click();
+    const correction = await article.locator("details pre").innerText();
+    await submit(correction, "Réponse correcte");
+    await article
+      .getByRole("radio", { name: step.wrongChoice, exact: true })
+      .check();
+    await expect(quiz).not.toBeEmpty();
+    await expect(quiz).not.toContainText("Exact.");
+    await article
+      .getByRole("radio", { name: step.rightChoice, exact: true })
+      .check();
+    await expect(quiz).toContainText("Exact.");
+    await expect(result).toContainText("Réponse correcte");
+    await page.setViewportSize({ width: 375, height: 812 });
+    expect(
+      await page.locator("body").evaluate((body) => body.scrollWidth),
+    ).toBeLessThanOrEqual(375);
+    if (index < 2) await next.click();
+  }
+  await expect(next).toHaveCount(0);
+  await article.getByRole("link", { name: "Leçon précédente" }).click();
+  await expect(
+    article.getByRole("heading", { name: "Donner un nom à une valeur" }),
+  ).toBeVisible();
+  await next.click();
+  await article
+    .getByRole("link", { name: "Retour au tableau de bord" })
+    .click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+});
 
 test("Python beginner keeps level one after signing in again", async ({
   page,

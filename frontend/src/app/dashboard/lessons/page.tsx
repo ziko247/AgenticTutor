@@ -2,6 +2,7 @@ import { account } from "@/features/auth/account";
 import { loadDiagnostic } from "@/features/diagnostic/actions";
 import { hasPythonLessons } from "@/features/lessons/access";
 import { PythonLesson } from "@/features/lessons/python-lesson";
+import { inlineCode } from "@/features/lessons/inline-code";
 import { diagnosticStyle } from "@/features/lessons/styles";
 import chapter from "../../../../../content/curricula/python/level-1/premiers-programmes.json";
 import introduction from "../../../../../content/curricula/python/level-1/introduction.json";
@@ -11,6 +12,10 @@ import { redirect } from "next/navigation";
 import "@/styles/lessons.css";
 
 export const metadata = { title: "Leçons Python" };
+
+function lessonUrl(id: string) {
+  return `/dashboard/lessons?lesson=${id}#lesson-title`;
+}
 
 export default async function LessonsPage({
   searchParams,
@@ -28,9 +33,10 @@ export default async function LessonsPage({
   )
     redirect("/dashboard");
 
-  const lesson = chapter.lessons[0];
-  const reading = params.lesson === lesson.id;
-  const href = `/dashboard/lessons?lesson=${lesson.id}`;
+  const index = chapter.lessons.findIndex(({ id }) => id === params.lesson);
+  const lesson = chapter.lessons[index];
+  const previous = chapter.lessons[index - 1];
+  const next = chapter.lessons[index + 1];
 
   return (
     <main id="main" className="container lessons-page">
@@ -49,14 +55,23 @@ export default async function LessonsPage({
           <div className="lessons-module">
             <Link
               href="/dashboard/lessons"
-              aria-current={reading ? undefined : "page"}
+              aria-current={lesson ? undefined : "page"}
             >
               Introduction
             </Link>
             <h3>{chapter.title}</h3>
-            <Link href={href} aria-current={reading ? "page" : undefined}>
-              {lesson.title}
-            </Link>
+            <ol>
+              {chapter.lessons.map(({ id, title }, i) => (
+                <li key={id}>
+                  <Link
+                    href={lessonUrl(id)}
+                    aria-current={index === i ? "page" : undefined}
+                  >
+                    {title}
+                  </Link>
+                </li>
+              ))}
+            </ol>
           </div>
           <ul className="lessons-upcoming">
             <li>Texte et interaction</li>
@@ -68,14 +83,18 @@ export default async function LessonsPage({
 
         <article className="lesson-reading" aria-labelledby="lesson-title">
           <header>
-            {reading && <p className="lesson-module-name">{chapter.title}</p>}
-            <h2 id="lesson-title">
-              {reading ? lesson.title : introduction.title}
+            {lesson && (
+              <p className="lesson-module-name">
+                {chapter.title}, leçon {index + 1} sur {chapter.lessons.length}
+              </p>
+            )}
+            <h2 id="lesson-title" tabIndex={-1}>
+              {lesson ? lesson.title : introduction.title}
             </h2>
           </header>
-          {reading ? (
+          {lesson ? (
             <PythonLesson
-              key={attempt?.id}
+              key={`${attempt?.id}-${lesson.id}`}
               lesson={lesson}
               style={
                 session.profile.lesson_style ??
@@ -83,21 +102,44 @@ export default async function LessonsPage({
               }
             />
           ) : (
-            <>
-              {introduction.sections.map(({ title, text }) => (
-                <section key={title}>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </section>
-              ))}
-              <section>
-                <h3>Suite</h3>
-                <Link className="text-link" href={href}>
-                  Commencer la leçon « {lesson.title} »
-                </Link>
+            introduction.sections.map(({ title, text }) => (
+              <section key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
               </section>
-            </>
+            ))
           )}
+          <section>
+            <h3>Suite</h3>
+            {lesson && <p>{inlineCode(lesson.next)}</p>}
+            <nav
+              className="lesson-navigation"
+              aria-label="Navigation du chapitre"
+            >
+              {lesson && (
+                <Link
+                  className="text-link"
+                  href={
+                    previous
+                      ? lessonUrl(previous.id)
+                      : "/dashboard/lessons#lesson-title"
+                  }
+                >
+                  {previous ? "Leçon précédente" : "Revoir l’introduction"}
+                </Link>
+              )}
+              {next ? (
+                <Link className="button" href={lessonUrl(next.id)}>
+                  {lesson ? "Leçon suivante" : "Commencer la leçon"} «{" "}
+                  {next.title} »
+                </Link>
+              ) : (
+                <Link className="button" href="/dashboard">
+                  Retour au tableau de bord
+                </Link>
+              )}
+            </nav>
+          </section>
         </article>
 
         <aside className="lessons-support" aria-label="Aide à la leçon">
