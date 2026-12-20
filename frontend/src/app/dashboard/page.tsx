@@ -6,6 +6,7 @@ import { ActivityOverview } from "@/features/exercises/activity-overview";
 import { hasPythonLessons } from "@/features/lessons/access";
 import { loadProgress, nextLesson } from "@/features/lessons/progress";
 import { ChapterProgress } from "@/features/lessons/chapter-progress";
+import { chapters } from "@/features/lessons/curriculum";
 import Link from "next/link";
 export const metadata = { title: "Tableau de bord" };
 export default async function Dashboard() {
@@ -54,13 +55,22 @@ export default async function Dashboard() {
             <h2 id="lessons-title">Leçons</h2>
             {progress ? (
               <>
-                <p>
-                  Premiers programmes
-                  {progress.length && next ? ` · ${next.title}` : ""}
-                </p>
-                <ChapterProgress
-                  count={progress.filter((row) => row.completed).length}
-                />
+                {chapters.map((chapter) => (
+                  <div key={chapter.title}>
+                    <p>
+                      {chapter.title}
+                      {progress.length && next?.chapter === chapter.title
+                        ? ` · ${next.title}`
+                        : ""}
+                    </p>
+                    <ChapterProgress
+                      chapter={chapter}
+                      completed={progress
+                        .filter((row) => row.completed)
+                        .map((row) => row.lesson)}
+                    />
+                  </div>
+                ))}
               </>
             ) : (
               <p>Progression indisponible. Rechargez la page pour réessayer.</p>
@@ -77,7 +87,7 @@ export default async function Dashboard() {
                 ? "Commencer les leçons"
                 : next
                   ? "Continuer mon apprentissage"
-                  : "Revoir le chapitre"}
+                  : "Revoir les chapitres"}
           </Link>
         </section>
       )}

@@ -1,5 +1,5 @@
 import { accountRequest } from "@/features/auth/profile";
-import chapter from "../../../../content/curricula/python/level-1/premiers-programmes.json";
+import { lessons } from "./curriculum";
 
 export type Feedback = {
   status: "correct" | "incorrect" | "partial" | "unsupported";
@@ -26,7 +26,7 @@ export async function loadProgress(): Promise<Progress[] | null> {
 }
 
 export function nextLesson(rows: Progress[]) {
-  const unfinished = chapter.lessons.filter(
+  const unfinished = lessons.filter(
     ({ id }) => !rows.some((row) => row.lesson === id && row.completed),
   );
   const last = rows.find((row) => !row.completed);
@@ -34,6 +34,7 @@ export function nextLesson(rows: Progress[]) {
     unfinished.find(({ id }) => id === last?.lesson) ?? unfinished[0];
   if (!lesson) return null;
   return {
+    chapter: lesson.chapter,
     title: lesson.title,
     href: `/dashboard/lessons?lesson=${lesson.id}#${last?.section ?? "lesson-title"}`,
   };

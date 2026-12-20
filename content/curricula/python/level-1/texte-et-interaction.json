@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "title": "Texte et interaction",
+  "source": {
+    "author": "AgenticTutor",
+    "language": "fr",
+    "adaptation": "Leçons, exemples, exercices et QCM rédigés pour AgenticTutor. Les références ont servi à vérifier les notions. Aucun exercice externe importé.",
+    "credits": "content/curricula/python/level-1/README.md",
+    "review": "À relire par le référent pédagogique"
+  },
+  "lessons": [
+    {
+      "id": "strings",
+      "title": "Assembler du texte",
+      "objective": "Construisez un message à partir d’un texte et d’une variable.",
+      "prerequisite": "Vous savez donner une valeur à une variable et l’afficher avec `print`.",
+      "explanations": {
+        "guided": "Imaginez une étiquette en deux morceaux. Le premier dit `\"Cap sur \"` et le second contient le nom d’une ville. Le signe `+` colle ces deux morceaux dans l’ordre. Regardez bien le premier morceau. Il se termine par une espace. Sans elle, vous liriez par exemple `Cap surTanger`.",
+        "standard": "Une chaîne de caractères est un texte délimité par des guillemets ou des apostrophes. Avec deux chaînes, `+` assemble les caractères dans l’ordre. Cette opération s’appelle la concaténation. Python n’ajoute aucun espace entre les deux chaînes.",
+        "concise": "Avec deux chaînes, `+` concatène. `\"2\" + \"3\"` donne `\"23\"`. Écrivez les espaces nécessaires dans le texte."
+      },
+      "example": {
+        "code": "destination = \"Tanger\"\nprint(\"Train pour \" + destination)",
+        "output": "Train pour Tanger",
+        "explanation": "La variable `destination` contient `\"Tanger\"`. L’espace qui sépare `pour` et `Tanger` se trouve juste avant le guillemet fermant de `\"Train pour \"`."
+      },
+      "exercise": {
+        "prompt": "En deux lignes, donnez la valeur `\"Rabat\"` à `ville`, puis affichez `Cap sur Rabat` avec `print`, le signe `+` et la variable `ville`.",
+        "solution": "ville = \"Rabat\"\nprint(\"Cap sur \" + ville)",
+        "explanation": "Si vous remplacez `\"Rabat\"` par `\"Agadir\"`, la même instruction affiche `Cap sur Agadir`."
+      },
+      "check": {
+        "question": "Qu’affiche la deuxième ligne ?",
+        "code": "ligne = \"4\"\nprint(\"Bus\" + ligne)",
+        "choices": [
+          {
+            "text": "Bus 4",
+            "feedback": "Repérez la fin de `\"Bus\"`. Il n’y a pas d’espace après le `s`."
+          },
+          {
+            "text": "Bus4",
+            "feedback": "Exact. Les deux chaînes se suivent sans espace."
+          },
+          {
+            "text": "Busligne",
+            "feedback": "Sans guillemets, `ligne` désigne la variable. Python utilise sa valeur."
+          }
+        ],
+        "correct": 1
+      },
+      "next": "Pour changer la destination, vous avez modifié le code. Comment laisser la personne qui utilise le programme choisir sa ville ?"
+    },
+    {
+      "id": "input",
+      "title": "Lire une réponse avec input",
+      "objective": "Lisez une réponse au clavier et utilisez-la dans un message.",
+      "prerequisite": "Vous savez assembler deux chaînes avec `+`.",
+      "explanations": {
+        "guided": "Quand Python arrive à `input()`, il attend. Tapez un mot, puis appuyez sur Entrée. Python renvoie ce mot sous forme de texte. Dans `ville = input()`, la variable `ville` garde la réponse. Vous pouvez ensuite vous en servir dans `print`.",
+        "standard": "La fonction `input()` attend la saisie d’une ligne et renvoie une chaîne de caractères sans le retour à la ligne final. Avec `ville = input()`, chaque personne peut choisir une destination sans modifier le programme.",
+        "concise": "`input()` lit une ligne et renvoie une chaîne, même si vous tapez des chiffres. Conservez la réponse avec `ville = input()`."
+      },
+      "example": {
+        "code": "ville = input()\nprint(\"Cap sur \" + ville)",
+        "input": "Fès",
+        "output": "Cap sur Fès",
+        "explanation": "Essayez une autre ville dans la simulation. La première ligne lit la saisie. La deuxième construit le message avec la valeur de `ville`."
+      },
+      "exercise": {
+        "prompt": "En deux lignes, lisez un prénom dans `prenom` avec `input()` sans argument. Affichez ensuite `Bonjour ` suivi du prénom avec `+`. Pour la saisie `Salma`, le résultat attendu est `Bonjour Salma`.",
+        "solution": "prenom = input()\nprint(\"Bonjour \" + prenom)",
+        "explanation": "Saisissez le prénom sans guillemets quand le programme le demande. Avec `Yanis`, le programme affiche `Bonjour Yanis`."
+      },
+      "check": {
+        "question": "Vous tapez 7 puis appuyez sur Entrée. Qu’affiche ce programme ?",
+        "code": "numero = input()\nprint(numero + \"1\")",
+        "choices": [
+          {
+            "text": "8",
+            "feedback": "La saisie est une chaîne, tout comme `\"1\"`. Que fait `+` avec deux chaînes ?"
+          },
+          {
+            "text": "7 1",
+            "feedback": "Le signe `+` assemble les chaînes sans ajouter d’espace."
+          },
+          {
+            "text": "71",
+            "feedback": "Exact. Python assemble `\"7\"` et `\"1\"` pour former `\"71\"`."
+          }
+        ],
+        "correct": 2
+      },
+      "next": "Vous avez obtenu `71`. Pour obtenir `8`, il faut d’abord transformer la saisie en nombre."
+    },
+    {
+      "id": "conversion",
+      "title": "Convertir une saisie en entier",
+      "objective": "Transformez une saisie en nombre entier pour effectuer une addition.",
+      "prerequisite": "Vous savez lire du texte avec `input()` et additionner deux nombres.",
+      "explanations": {
+        "guided": "Vous tapez `7`. Python reçoit le texte `\"7\"`. Pour compter une personne de plus, il vous faut le nombre `7`. Dans `int(input())`, Python commence par lire la réponse avec `input()`. Ensuite, `int` convertit le texte en entier. Vous pouvez maintenant ajouter `1` et obtenir `8`.",
+        "standard": "`int()` transforme une chaîne représentant un entier en nombre entier. Dans `int(input())`, la lecture précède la conversion. Avec les nombres, `+` effectue une addition. Si la saisie est `trois` ou `2.5`, la conversion échoue avec `ValueError`.",
+        "concise": "`int(input())` lit une ligne et la convertit en entier. `int(\"7\") + 1` vaut `8`. `int(\"sept\")` provoque une erreur `ValueError`."
+      },
+      "example": {
+        "code": "voyageurs = int(input())\nprint(voyageurs + 1)",
+        "input": "7",
+        "output": "8",
+        "explanation": "Une personne rejoint le groupe. Changez le nombre de départ dans la simulation, puis essayez `sept` pour voir ce qui se passe quand la conversion échoue."
+      },
+      "exercise": {
+        "prompt": "Deux personnes rejoignent un groupe. En deux lignes, lisez le nombre initial de places avec `input()` sans argument dans la variable `places`, puis affichez le total avec `print`. Utilisez `int` avant d’ajouter `2`. Pour une saisie de `5`, vous devez obtenir `7`.",
+        "solution": "places = int(input())\nprint(places + 2)",
+        "explanation": "`int` transforme la saisie en entier. Vous pouvez aussi garder la saisie dans `places` et la convertir dans `print(int(places) + 2)`."
+      },
+      "check": {
+        "question": "Vous tapez 12 puis appuyez sur Entrée. Quel résultat s’affiche ?",
+        "code": "billets = input()\nprint(int(billets) + 3)",
+        "choices": [
+          {
+            "text": "15",
+            "feedback": "Exact. La conversion donne l’entier `12`. L’addition donne `15`."
+          },
+          {
+            "text": "123",
+            "feedback": "`int(billets)` transforme le texte en nombre avant l’addition."
+          },
+          {
+            "text": "Une erreur",
+            "feedback": "La chaîne `\"12\"` représente bien un entier. La conversion réussit."
+          }
+        ],
+        "correct": 0
+      },
+      "next": "Vous savez maintenant lire une saisie et calculer un total. Imaginez qu’il reste dix places dans le train. Quel message afficher si le groupe demande onze billets ? Ce sera le rôle des conditions."
+    }
+  ]
+}

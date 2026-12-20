@@ -4,15 +4,15 @@ FastAPI fournit les sondes de santé, les routes de profil et le diagnostic pers
 
 ## Progression des leçons Python (F10, F13)
 
-Sur une base existante, appliquer `npx.cmd --no-install supabase migration up --local` à la racine puis redémarrer FastAPI. La sonde de disponibilité attend le schéma 9.
+Sur une base existante, appliquer `npx.cmd --no-install supabase migration up --local` à la racine puis redémarrer FastAPI. La sonde de disponibilité attend le schéma 10.
 
 `GET /api/v1/me/lessons/progress` renvoie les leçons visitées du compte, de la plus récente à la plus ancienne. `PUT` sur la même route reçoit `lesson`, `code`, `checked`, `answer` (indice ou `null`), `section`, `caret` et `revision`. Ces routes exigent une session et le niveau 1 de Python. Les lignes de `app_private.lesson_progress` sont isolées par RLS. Une révision inférieure ou égale à celle en base donne HTTP 409.
 
 Le serveur vérifie lui-même le code quand `checked` vaut `true`. Les deux réponses justes valident la leçon, quel que soit leur ordre. Le serveur conserve cette validation lors des modifications suivantes. La route de vérification seule reste disponible.
 
-`POST /api/v1/me/lessons/check` exige une session et un diagnostic courant terminé au niveau 1 de Python. Le corps contient `lesson` (`print`, `assignment` ou `arithmetic`) et `code` (500 caractères maximum). Le service analyse les instructions avec `ast.parse` sans exécuter ni enregistrer le code. Il renvoie `status` (`correct`, `partial`, `incorrect` ou `unsupported`) et un message en français. Le contrôle porte sur les formes demandées par ces trois exercices. Un autre programme valide peut sortir de ce cadre.
+`POST /api/v1/me/lessons/check` exige une session et un diagnostic courant terminé au niveau 1 de Python. Le corps contient `lesson` (`print`, `assignment`, `arithmetic`, `strings`, `input` ou `conversion`) et `code` (500 caractères maximum). Le service analyse les instructions avec `ast.parse` sans exécuter ni enregistrer le code. Il renvoie `status` (`correct`, `partial`, `incorrect` ou `unsupported`) et un message en français. Le contrôle porte sur les formes demandées par ces six exercices. Un autre programme valide peut sortir de ce cadre.
 
-Depuis `backend/`, lancer `uv run pytest tests/unit/test_first_programs.py` pour vérifier les corrigés et les erreurs fréquentes.
+Depuis `backend/`, lancer `uv run pytest tests/unit/test_python_lessons.py` pour vérifier les corrigés et les erreurs fréquentes.
 
 ## Prérequis
 

@@ -172,7 +172,7 @@ test("Python lessons check typed code and navigate the chapter", async ({
     await expect(
       article.getByText("Leçon terminée", { exact: true }),
     ).toBeVisible();
-    await expect(page.locator(".chapter-progress")).toContainText(
+    await expect(page.locator(".chapter-progress").first()).toContainText(
       `${index + 1}/3`,
     );
     await page.setViewportSize({ width: 375, height: 812 });
@@ -187,16 +187,109 @@ test("Python lessons check typed code and navigate the chapter", async ({
     article.getByRole("heading", { name: "Donner un nom à une valeur" }),
   ).toBeVisible();
   await next.click();
+  await article.getByRole("link", { name: /Chapitre suivant/ }).click();
+  await expect(article).toContainText("Texte et interaction, leçon 1 sur 3");
+  await article.getByRole("link", { name: "Leçon précédente" }).click();
+  await expect(article).toContainText("Calculer avec des variables");
+  await page
+    .getByRole("link", { name: "Tableau de bord", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.locator(".chapter-progress").first()).toContainText(
+    "3/3 leçons terminées",
+  );
+  const resume = page.getByRole("link", {
+    name: "Continuer mon apprentissage",
+  });
+  await expect(resume).toHaveAttribute("href", /lesson=strings/);
+  await resume.click();
+  const second = page.locator(".chapter-progress").last();
+  const draft = article.getByRole("textbox", { name: "Votre code Python" });
+  await expect(second).toContainText("0/3");
+  for (const [i, step] of [
+    {
+      title: "Assembler du texte",
+      wrong: 'ville="Rabat"\nprint("Cap sur"+ville)',
+      hint: "espace",
+      right: "ville = 'Rabat'\nprint('Cap sur ' + ville)",
+      wrongChoice: "Bus 4",
+      rightChoice: "Bus4",
+    },
+    {
+      title: "Lire une réponse avec input",
+      wrong: 'prenom="Salma"\nprint("Bonjour "+prenom)',
+      hint: "input()",
+      right: 'prenom=input()\nprint("Bonjour "+prenom)',
+      wrongChoice: "8",
+      rightChoice: "71",
+    },
+    {
+      title: "Convertir une saisie en entier",
+      wrong: "places=input()\nprint(places+2)",
+      hint: "int",
+      right: "places=input()\nprint(2+int(places))",
+      wrongChoice: "123",
+      rightChoice: "15",
+    },
+  ].entries()) {
+    await expect(
+      article.getByRole("heading", { name: step.title }),
+    ).toBeVisible();
+    await expect(draft).toHaveValue("");
+    if (i === 1) {
+      await article.getByLabel("Ville à essayer").fill("Oujda");
+      await expect(article.locator(".lesson-output")).toContainText(
+        "Cap sur Oujda",
+      );
+    }
+    if (i === 2) {
+      const sample = article.getByLabel("Nombre de voyageurs à essayer");
+      await sample.fill("sept");
+      await expect(article.locator(".lesson-output")).toContainText(
+        "ValueError",
+      );
+      await sample.fill("19");
+      await expect(article.locator(".lesson-output code")).toHaveText("20");
+    }
+    await draft.fill(step.wrong);
+    await article.getByRole("button", { name: "Vérifier mon code" }).click();
+    await expect(result).toContainText(step.hint);
+    await article
+      .getByRole("radio", { name: step.wrongChoice, exact: true })
+      .check();
+    await expect(quiz).not.toContainText("Exact.");
+    await expect(second).toContainText(`${i}/3`);
+    if (i === 1) {
+      await page
+        .getByRole("link", { name: "Tableau de bord", exact: true })
+        .click();
+      await expect(resume).toHaveAttribute("href", /lesson=input#quiz/);
+      await resume.click();
+      await expect(draft).toHaveValue(step.wrong);
+      await expect(
+        article.getByRole("radio", { name: "8", exact: true }),
+      ).toBeChecked();
+    }
+    await draft.fill(step.right);
+    await article.getByRole("button", { name: "Vérifier mon code" }).click();
+    await expect(result).toContainText("Réponse correcte");
+    await expect(second).toContainText(`${i}/3`);
+    await article
+      .getByRole("radio", { name: step.rightChoice, exact: true })
+      .check();
+    await expect(second).toContainText(`${i + 1}/3`);
+    expect(
+      await page.locator("body").evaluate((body) => body.scrollWidth),
+    ).toBeLessThanOrEqual(375);
+    if (i < 2) await next.click();
+  }
   await article
     .getByRole("link", { name: "Retour au tableau de bord" })
     .click();
-  await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.locator(".chapter-progress")).toContainText(
-    "3/3 leçons terminées",
-  );
   await expect(
-    page.getByRole("link", { name: "Revoir le chapitre" }),
+    page.getByRole("link", { name: "Revoir les chapitres" }),
   ).toBeVisible();
+  await expect(page.getByText("3/3 leçons terminées")).toHaveCount(2);
 });
 
 test("Python lesson resumes a saved draft after sign-in and isolates accounts", async ({
@@ -208,7 +301,7 @@ test("Python lesson resumes a saved draft after sign-in and isolates accounts", 
   const resume = page.getByRole("link", {
     name: "Continuer mon apprentissage",
   });
-  const count = page.locator(".chapter-progress");
+  const count = page.locator(".chapter-progress").first();
   const status = page.locator(".lesson-save");
   const code = page.getByRole("textbox");
   const quiz = page.getByRole("radio", { name: "3", exact: true });
@@ -254,7 +347,9 @@ test("Python lesson resumes a saved draft after sign-in and isolates accounts", 
   const other = await browser.newPage();
   try {
     await completePythonBeginner(other, 0);
-    await expect(other.locator(".chapter-progress")).toContainText("0/3");
+    await expect(other.locator(".chapter-progress").first()).toContainText(
+      "0/3",
+    );
     await other.goto("/dashboard/lessons?lesson=assignment");
     await expect(other.getByRole("textbox")).toHaveValue("");
     await expect(other.getByRole("radio", { checked: true })).toHaveCount(0);
@@ -270,7 +365,7 @@ test("Python lesson retries a failed save before reporting completion", async ({
   await completePythonBeginner(page, 1);
   await page.goto("/dashboard/lessons?lesson=print");
   const status = page.locator(".lesson-save");
-  const count = page.locator(".chapter-progress");
+  const count = page.locator(".chapter-progress").first();
   const code = page.getByRole("textbox");
   await code.fill("print('Bonjour')");
   await page.getByRole("button", { name: "Vérifier mon code" }).click();
@@ -360,7 +455,7 @@ test("Python beginner keeps level one after signing in again", async ({
     .getByRole("banner")
     .getByRole("link", { name: "Leçons", exact: true });
   await expect(lessonsNav).toHaveAttribute("href", "/dashboard/lessons");
-  await expect(lessons.getByText("0/3 leçons terminées")).toBeVisible();
+  await expect(lessons.getByText("0/3 leçons terminées")).toHaveCount(2);
   await expect(
     lessons.getByRole("link", { name: "Continuer mon apprentissage" }),
   ).toHaveAttribute("href", /lesson=assignment/);

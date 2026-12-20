@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.profile import db, identity
-from app.pedagogy.first_programs import QUIZ_ANSWERS, Feedback, Lesson, check_answer
+from app.pedagogy.python_lessons import QUIZ_ANSWERS, Feedback, Lesson, check_answer
 from app.repositories.lessons import has_python_lessons, load_progress, save_progress
 
 router = APIRouter(prefix="/api/v1/me/lessons")

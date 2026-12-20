@@ -127,7 +127,7 @@ Lenis est initialisé dans frontend/src/components/smooth-scroll.tsx depuis le l
 
 ## État actuel : diagnostic connecté
 
-F02, F08–F10, Leçons Python : un diagnostic Python terminé au niveau 1 ouvre `/dashboard/lessons`. « Premiers programmes » propose « Afficher un message » (`?lesson=print`), « Donner un nom à une valeur » (`?lesson=assignment`) et « Calculer avec des variables » (`?lesson=arithmetic`). Contenus dans `content/curricula/python/level-1/{introduction,premiers-programmes}.json`. F13, reprise du chapitre. La page appelle `PUT /dashboard/lessons/progress` qui transmet le brouillon à FastAPI (`GET` et `PUT /api/v1/me/lessons/progress`). L’API vérifie le code sans l’exécuter et contrôle le QCM. Une leçon terminée le reste en cas de révision. Le tableau de bord reprend la dernière leçon inachevée à la section enregistrée. Conserver les tests de cohérence du corrigé et du QCM. Le chat reste à réaliser.
+F02, F08–F10, Leçons Python : un diagnostic Python terminé au niveau 1 ouvre `/dashboard/lessons`. « Premiers programmes » propose « Afficher un message » (`?lesson=print`), « Donner un nom à une valeur » (`?lesson=assignment`) et « Calculer avec des variables » (`?lesson=arithmetic`). « Texte et interaction » poursuit avec `strings`, `input` et `conversion`. Contenus sous `content/curricula/python/level-1/`, sommaire dans `frontend/src/features/lessons/curriculum.ts` et correction dans `backend/app/pedagogy/python_lessons.py`. Les exemples de saisie sont simulés. F13, reprise du chapitre. La page appelle `PUT /dashboard/lessons/progress` qui transmet le brouillon à FastAPI (`GET` et `PUT /api/v1/me/lessons/progress`). L’API vérifie le code sans l’exécuter et contrôle le QCM. Une leçon terminée le reste en cas de révision. Le tableau de bord reprend la dernière leçon inachevée à la section enregistrée. Conserver les tests de cohérence du corrigé et du QCM. Le chat reste à réaliser.
 
 ### Préférences du diagnostic pour le parcours Python
 
@@ -158,4 +158,4 @@ F02/F03, Python v1 : après six réponses de contexte, FastAPI et PostgreSQL peu
 
 Appliquer les migrations avec npx.cmd --no-install supabase migration up --local après db:start sur une base existante, puis redémarrer FastAPI et Next.js. Ne pas utiliser db:reset : il efface les données locales. Voir README.md pour le lancement complet.
 
-La récupération de mot de passe exige un échange PKCE de récupération et un cookie signé lié à la session. La commande tools.configure_auth crée AUTH_RECOVERY_SECRET en local. La sonde de disponibilité exige le schéma 9 (`20261218000100_lesson_progress.sql`).
+La récupération de mot de passe exige un échange PKCE de récupération et un cookie signé lié à la session. La commande tools.configure_auth crée AUTH_RECOVERY_SECRET en local. La sonde de disponibilité exige le schéma 10 (`20261220000100_text_interaction.sql`).

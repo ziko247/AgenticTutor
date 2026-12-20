@@ -91,6 +91,41 @@ body:has(.lessons-page) .dashboard-header-inner {
   margin: 0 var(--space-sm) var(--space-sm);
 }
 
+.lesson-chapter + .lesson-chapter {
+  border-top: 1px solid var(--color-rule);
+  margin-top: var(--space-sm);
+  padding-top: var(--space-xs);
+}
+
+.lesson-demo {
+  display: grid;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+  color: var(--color-panel-muted);
+  font-size: 0.95rem;
+}
+
+.lesson-demo input {
+  width: 100%;
+  max-width: 20rem;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: var(--space-sm);
+  border-radius: var(--radius-input);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: 400 1rem / 1.5 var(--font-code);
+}
+
+.lesson-demo input:focus-visible {
+  outline: 2px solid var(--color-panel-ink);
+  outline-offset: 3px;
+}
+
+.lesson-output code {
+  white-space: pre-wrap;
+}
+
 .lesson-save {
   margin-top: var(--space-md);
   display: grid;
@@ -347,6 +382,11 @@ body:has(.lessons-page) .dashboard-header-inner {
 }
 
 @media (min-width: 1025px) {
+  .lessons-outline {
+    max-height: calc(100dvh - 2 * var(--space-lg));
+    overflow-y: auto;
+  }
+
   .lessons-outline,
   .lessons-support {
     position: sticky;
@@ -368,6 +408,12 @@ body:has(.lessons-page) .dashboard-header-inner {
 }
 
 @media (max-width: 640px) {
+  .lesson-navigation .button {
+    max-width: 100%;
+    height: auto;
+    text-align: center;
+  }
+
   .lessons-grid {
     grid-template-columns: minmax(0, 1fr);
   }

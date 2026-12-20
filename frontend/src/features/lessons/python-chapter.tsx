@@ -6,7 +6,7 @@ import { ChapterProgress } from "./chapter-progress";
 import { PythonLesson } from "@/features/lessons/python-lesson";
 import { inlineCode } from "@/features/lessons/inline-code";
 
-import chapter from "../../../../content/curricula/python/level-1/premiers-programmes.json";
+import { chapters, lessons } from "./curriculum";
 import introduction from "../../../../content/curricula/python/level-1/introduction.json";
 import { ArrowLeft, MessageSquare, CircleCheck } from "lucide-react";
 import Link from "next/link";
@@ -28,7 +28,8 @@ export function PythonChapter({
   const [completed, setCompleted] = useState(
     progress.filter((row) => row.completed).map((row) => row.lesson),
   );
-  const lesson = chapter.lessons[index];
+  const lesson = lessons[index];
+  const active = chapters.find((c) => c.title === lesson?.chapter);
   const markComplete = useCallback(
     () =>
       setCompleted((ids) =>
@@ -36,8 +37,8 @@ export function PythonChapter({
       ),
     [lesson],
   );
-  const previous = chapter.lessons[index - 1];
-  const next = chapter.lessons[index + 1];
+  const previous = lessons[index - 1];
+  const next = lessons[index + 1];
 
   return (
     <main id="main" className="container lessons-page">
@@ -60,29 +61,39 @@ export function PythonChapter({
             >
               Introduction
             </Link>
-            <h3>{chapter.title}</h3>
-            <ChapterProgress count={completed.length} />
-            <ol>
-              {chapter.lessons.map(({ id, title }, i) => (
-                <li key={id}>
-                  <Link
-                    href={lessonUrl(id)}
-                    aria-current={index === i ? "page" : undefined}
-                  >
-                    {title}
-                    {completed.includes(id) && (
-                      <>
-                        <CircleCheck size={17} aria-hidden="true" />
-                        <span className="sr-only"> (terminée)</span>
-                      </>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ol>
+            {chapters.map((chapter, i) => (
+              <div
+                key={chapter.title}
+                className="lesson-chapter"
+                aria-label={chapter.title}
+                role="group"
+              >
+                <h3>
+                  {i + 1}. {chapter.title}
+                </h3>
+                <ChapterProgress chapter={chapter} completed={completed} />
+                <ol>
+                  {chapter.lessons.map(({ id, title }) => (
+                    <li key={id}>
+                      <Link
+                        href={lessonUrl(id)}
+                        aria-current={lesson?.id === id ? "page" : undefined}
+                      >
+                        {title}
+                        {completed.includes(id) && (
+                          <>
+                            <CircleCheck size={17} aria-hidden="true" />
+                            <span className="sr-only"> (terminée)</span>
+                          </>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
           </div>
           <ul className="lessons-upcoming">
-            <li>Texte et interaction</li>
             <li>Décisions et répétitions</li>
             <li>Réutiliser son code</li>
             <li>Test de passage</li>
@@ -93,7 +104,8 @@ export function PythonChapter({
           <header>
             {lesson && (
               <p className="lesson-module-name">
-                {chapter.title}, leçon {index + 1} sur {chapter.lessons.length}
+                {lesson.chapter}, leçon {lesson.index + 1} sur{" "}
+                {active?.lessons.length}
               </p>
             )}
             <h2 id="lesson-title" tabIndex={-1}>
@@ -122,7 +134,7 @@ export function PythonChapter({
             {lesson && <p>{inlineCode(lesson.next)}</p>}
             <nav
               className="lesson-navigation"
-              aria-label="Navigation du chapitre"
+              aria-label="Navigation des leçons"
             >
               {lesson && (
                 <Link
@@ -138,8 +150,12 @@ export function PythonChapter({
               )}
               {next ? (
                 <Link className="button" href={lessonUrl(next.id)}>
-                  {lesson ? "Leçon suivante" : "Commencer la leçon"} «{" "}
-                  {next.title} »
+                  {!lesson
+                    ? "Commencer la leçon"
+                    : next.chapter === lesson.chapter
+                      ? "Leçon suivante"
+                      : "Chapitre suivant · " + next.chapter}{" "}
+                  « {next.title} »
                 </Link>
               ) : (
                 <Link className="button" href="/dashboard">

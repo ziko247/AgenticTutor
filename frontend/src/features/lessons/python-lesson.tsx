@@ -1,7 +1,8 @@
 "use client";
 
 import { useLessonProgress } from "./use-lesson-progress";
-import type chapter from "../../../../content/curricula/python/level-1/premiers-programmes.json";
+import type { Lesson } from "./curriculum";
+import { useState } from "react";
 import type { LessonStyle } from "./styles";
 import type { Progress } from "./progress";
 import { inlineCode } from "./inline-code";
@@ -13,6 +14,46 @@ const feedbackLabels = {
   unsupported: "Réponse non évaluée",
 };
 
+function GuidedExample({ lesson }: { lesson: Lesson }) {
+  const { example } = lesson;
+  const [value, setValue] = useState(
+    "input" in example ? example.input : undefined,
+  );
+  let output = example.output;
+  if (value !== undefined) {
+    if (lesson.id === "input") output = "Cap sur " + value;
+    else
+      output = /^[+-]?[0-9]+$/.test(value.trim())
+        ? String(BigInt(value.trim()) + BigInt(1))
+        : "ValueError · La saisie doit représenter un entier.";
+  }
+  return (
+    <div className="lesson-code">
+      <p>Python</p>
+      <pre>
+        <code>{example.code}</code>
+      </pre>
+      {value !== undefined && (
+        <label className="lesson-demo">
+          {lesson.id === "input"
+            ? "Ville à essayer"
+            : "Nombre de voyageurs à essayer"}
+          <input
+            value={value}
+            maxLength={40}
+            autoComplete="off"
+            onChange={(event) => setValue(event.target.value)}
+          />
+        </label>
+      )}
+      <div className="lesson-output">
+        <span>{value !== undefined ? "Résultat simulé" : "Résultat"}</span>
+        <code aria-live="polite">{output}</code>
+      </div>
+    </div>
+  );
+}
+
 export function PythonLesson({
   lesson,
   style,
@@ -20,7 +61,7 @@ export function PythonLesson({
   initial,
   onComplete,
 }: {
-  lesson: (typeof chapter.lessons)[number];
+  lesson: Lesson;
   style: LessonStyle;
   owner: string;
   initial?: Progress;
@@ -53,16 +94,7 @@ export function PythonLesson({
       </section>
       <section id="example">
         <h3>Exemple guidé</h3>
-        <div className="lesson-code">
-          <p>Python</p>
-          <pre>
-            <code>{example.code}</code>
-          </pre>
-          <div className="lesson-output">
-            <span>Résultat</span>
-            <code>{example.output}</code>
-          </div>
-        </div>
+        <GuidedExample lesson={lesson} />
         <p>{inlineCode(example.explanation)}</p>
       </section>
       <section id="exercise">

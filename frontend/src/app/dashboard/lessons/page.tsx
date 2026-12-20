@@ -4,7 +4,7 @@ import { hasPythonLessons } from "@/features/lessons/access";
 import { PythonChapter } from "@/features/lessons/python-chapter";
 import { loadProgress } from "@/features/lessons/progress";
 import { diagnosticStyle } from "@/features/lessons/styles";
-import chapter from "../../../../../content/curricula/python/level-1/premiers-programmes.json";
+import { lessons } from "@/features/lessons/curriculum";
 import { redirect } from "next/navigation";
 import "@/styles/lessons.css";
 
@@ -26,7 +26,7 @@ export default async function LessonsPage({
   )
     redirect("/dashboard");
 
-  const index = chapter.lessons.findIndex(({ id }) => id === params.lesson);
+  const index = lessons.findIndex(({ id }) => id === params.lesson);
 
   const progress = await loadProgress();
   if (!progress)

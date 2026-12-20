@@ -6,16 +6,17 @@ from fastapi.testclient import TestClient
 
 from app.api.profile import identity
 from app.main import create_app
-from app.pedagogy.first_programs import QUIZ_ANSWERS, check_answer
+from app.pedagogy.python_lessons import QUIZ_ANSWERS, check_answer
 
 
 def test_published_solutions():
-    path = (
-        Path(__file__).resolve().parents[3]
-        / "content/curricula/python/level-1/premiers-programmes.json"
-    )
-    lessons = json.loads(path.read_text(encoding="utf-8"))["lessons"]
-    assert [lesson["id"] for lesson in lessons] == ["print", "assignment", "arithmetic"]
+    root = Path(__file__).resolve().parents[3] / "content/curricula/python/level-1"
+    lessons = [
+        lesson
+        for file in ("premiers-programmes.json", "texte-et-interaction.json")
+        for lesson in json.loads((root / file).read_text(encoding="utf-8"))["lessons"]
+    ]
+    assert [lesson["id"] for lesson in lessons] == list(QUIZ_ANSWERS)
     for lesson in lessons:
         assert QUIZ_ANSWERS[lesson["id"]] == lesson["check"]["correct"]
         assert set(lesson["explanations"]) == {"guided", "standard", "concise"}
@@ -43,6 +44,19 @@ def test_published_solutions():
         ("arithmetic", "pages=12\nprint(17)", "partial", "addition"),
         ("arithmetic", "pages=12\nprint(pages+4)", "partial", "deux termes"),
         ("arithmetic", "pages=12\nprint(12+5)", "partial", "deux termes"),
+        ("strings", "ville='Rabat'\nprint('Cap sur ' + ville)", "correct", "Rabat"),
+        ("strings", "ville=Rabat", "incorrect", "guillemets"),
+        ("strings", "ville='Rabat'\nprint('Cap sur'+ville)", "partial", "espace"),
+        ("input", "prenom='Salma'\nprint('Bonjour '+prenom)", "incorrect", "input"),
+        ("input", "prenom=input()\nprint('Bonjour '+'prenom')", "partial", "sans guillemets"),
+        ("input", "prenom=input()", "partial", "print"),
+        ("input", "prenom=input()\nprint('Bonjour '+prenom)\nprint(1)", "unsupported", "seul"),
+        ("conversion", "places=input()\nprint(places+2)", "partial", "int"),
+        ("conversion", "places=input()\nprint(int(places)+'2')", "partial", "guillemets"),
+        ("conversion", "places=input()\nprint(2+int(places))", "correct", "7"),
+        ("conversion", "places=int(input())\nprint(2+places)", "correct", "7"),
+        ("conversion", "places=int(5)\nprint(places+2)", "incorrect", "input"),
+        ("conversion", "places=input()\nprint(int(input())+2)", "partial", "places"),
     ],
 )
 def test_feedback(lesson, code, status, hint):

@@ -1,11 +1,18 @@
-"""F10: inspect the three introductory exercises without running student code."""
+"""F10: check introductory Python exercises without running student code."""
 
 import ast
 from dataclasses import dataclass
 from typing import Literal
 
-Lesson = Literal["print", "assignment", "arithmetic"]
-QUIZ_ANSWERS: dict[Lesson, int] = {"print": 0, "assignment": 1, "arithmetic": 2}
+Lesson = Literal["print", "assignment", "arithmetic", "strings", "input", "conversion"]
+QUIZ_ANSWERS: dict[Lesson, int] = {
+    "print": 0,
+    "assignment": 1,
+    "arithmetic": 2,
+    "strings": 1,
+    "input": 2,
+    "conversion": 0,
+}
 
 
 @dataclass(frozen=True)
@@ -30,6 +37,9 @@ def check_answer(lesson: Lesson, code: str) -> Feedback:
 
     if not statements:
         return Feedback("incorrect", "Écrivez une instruction Python avant de vérifier.")
+
+    if lesson in ("strings", "input", "conversion"):
+        return check_interaction(lesson, statements)
 
     if lesson != "print":
         name = "pages_lues" if lesson == "assignment" else "pages"
@@ -125,3 +135,79 @@ def check_answer(lesson: Lesson, code: str) -> Feedback:
             return Feedback(
                 "partial", "Placez l’addition dans `print` en utilisant `pages` et le signe `+`."
             )
+
+
+def is_input(node: ast.expr) -> bool:
+    match node:
+        case ast.Call(func=ast.Name(id="input"), args=[], keywords=[]):
+            return True
+        case _:
+            return False
+
+
+def check_interaction(lesson: Lesson, statements: list[ast.stmt]) -> Feedback:
+    name = {"strings": "ville", "input": "prenom", "conversion": "places"}[lesson]
+    match statements[0]:
+        case ast.Assign(targets=[ast.Name(id=target)], value=value) if target == name:
+            pass
+        case _:
+            return Feedback("incorrect", f"Commencez par affecter une valeur à `{name}` avec `=`.")
+
+    converted = False
+    if lesson == "strings":
+        if not isinstance(value, ast.Constant) or value.value != "Rabat":
+            return Feedback("incorrect", 'Écrivez `"Rabat"` entre guillemets, avec un R majuscule.')
+    else:
+        if lesson == "conversion":
+            match value:
+                case ast.Call(func=ast.Name(id="int"), args=[inner], keywords=[]):
+                    converted = True
+                    value = inner
+        if not is_input(value):
+            return Feedback(
+                "incorrect",
+                "Lisez la réponse avec `input()`, sans argument. La saisie doit pouvoir changer.",
+            )
+
+    if len(statements) == 1 or statements[0].end_lineno == statements[1].lineno:
+        return Feedback("partial", "Ajoutez une ligne avec `print` pour afficher le résultat.")
+    match statements[1:]:
+        case [ast.Expr(value=ast.Call(func=ast.Name(id="print"), args=[arg], keywords=[]))]:
+            pass
+        case _:
+            return Feedback(
+                "unsupported",
+                "Utilisez une affectation puis un seul appel à `print` avec une expression.",
+            )
+
+    if not isinstance(arg, ast.BinOp) or not isinstance(arg.op, ast.Add):
+        return Feedback("partial", f"Dans `print`, utilisez le signe `+` et la variable `{name}`.")
+    left, right = arg.left, arg.right
+    if lesson == "conversion":
+        if isinstance(left, ast.Constant):
+            left, right = right, left
+        if not isinstance(right, ast.Constant) or type(right.value) is not int or right.value != 2:
+            return Feedback("partial", "Ajoutez le nombre `2` sans guillemets.")
+        match left:
+            case ast.Call(func=ast.Name(id="int"), args=[inner], keywords=[]):
+                converted = True
+                left = inner
+        if not isinstance(left, ast.Name) or left.id != name:
+            return Feedback("partial", "Calculez le total avec la variable `places`.")
+        if not converted:
+            return Feedback(
+                "partial", "`input()` renvoie du texte. Utilisez `int` avant d’ajouter un nombre."
+            )
+        return Feedback("correct", "Exact ! Avec une saisie de `5`, le total est `7`.")
+
+    prefix = "Cap sur " if lesson == "strings" else "Bonjour "
+    if not isinstance(right, ast.Name) or right.id != name:
+        return Feedback("partial", f"Après le signe `+`, écrivez `{name}` sans guillemets.")
+    if not isinstance(left, ast.Constant) or left.value != prefix:
+        return Feedback(
+            "partial",
+            f'Vérifiez le début du message. Écrivez `"{prefix}"` avec un espace avant le dernier guillemet.',
+        )
+    if lesson == "strings":
+        return Feedback("correct", "Exact ! Les deux chaînes forment `Cap sur Rabat`.")
+    return Feedback("correct", "Exact ! Le message reprend le prénom saisi.")
