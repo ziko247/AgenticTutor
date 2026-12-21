@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "reviewed": "2026-12-21",
+  "scope": "Pilote local Python 1, chapitres 1 et 2",
+  "passages": {
+    "print": "print() affiche la valeur fournie. Les guillemets délimitent le texte.",
+    "assignment": "= associe une valeur à un nom. Sans guillemets, Python lit la valeur de la variable.",
+    "arithmetic": "+ additionne deux nombres. Afficher pages + 5 ne change pas la valeur de pages.",
+    "strings": "Avec deux chaînes, + assemble les caractères dans l’ordre, sans ajouter d’espace.",
+    "input": "input() lit une ligne et renvoie une chaîne de caractères.",
+    "conversion": "int() convertit un texte représentant un entier. Avec « trois » ou « 2.5 », la conversion échoue avec ValueError."
+  }
+}

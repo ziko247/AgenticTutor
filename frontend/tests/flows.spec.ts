@@ -94,6 +94,158 @@ for (const [difficulty, [label, phrase]] of [
   });
 }
 
+test("Python tutor changes the hint after a distinct conversion error", async ({
+  page,
+}) => {
+  test.setTimeout(140_000);
+  await completePythonBeginner(page, 0);
+  await page.goto("/dashboard/lessons?lesson=conversion");
+  const code = page.getByRole("textbox", { name: "Votre code Python" });
+  const hint = page.getByRole("button", { name: "Un indice", exact: true });
+  const response = page.getByRole("status", { name: "Réponse du tuteur" });
+  const verify = page.getByRole("button", { name: "Vérifier mon code" });
+  async function ask() {
+    const result = page.waitForResponse(
+      (r) => r.url().endsWith("/lessons/tutor"),
+      { timeout: 30000 },
+    );
+    await hint.click();
+    const answer = await result;
+    expect(answer.status()).toBe(200);
+    const payload = await answer.json();
+    await expect(response).toContainText(payload.question);
+    return payload;
+  }
+  async function submit(source: string) {
+    await code.fill(source);
+    await verify.click();
+    await expect(
+      page.getByRole("status", { name: "Résultat du code" }),
+    ).toContainText("À compléter");
+  }
+  await submit("places=input()\nprint(places+2)");
+  const first = await ask();
+  expect(first.action).toBe("hint");
+  expect(first.reason).toBe("missing_conversion");
+  if (process.env.TEST_OLLAMA === "1") expect(first.outcome).toBe("generated");
+  await response.getByText(/Sources du cours/).click();
+  await expect(
+    response.getByRole("link", { name: /Lire une réponse/ }),
+  ).toHaveAttribute("href", /lesson=input#explanation/);
+  await page.reload();
+  await submit("places = input()\nprint(places + 2)");
+  expect((await ask()).action).toBe("hint");
+  await submit("places = input()\nprint(2 + places)");
+  const second = await ask();
+  expect(second.action).toBe("example");
+  await expect(response).toContainText("trois billets");
+  await expect(response).not.toContainText("int(input())");
+  await page.setViewportSize({ width: 375, height: 820 });
+  expect(
+    await page.locator("body").evaluate((e) => e.scrollWidth),
+  ).toBeLessThanOrEqual(375);
+  await page.getByLabel("Votre question").fill("Comment trier une liste ?");
+  await page.getByRole("button", { name: "Envoyer", exact: true }).click();
+  await expect(response).toContainText("Hors du périmètre");
+  await page
+    .getByLabel("Votre question")
+    .fill("Pourquoi int échoue pour 2.5 ?");
+  await page.getByRole("button", { name: "Envoyer", exact: true }).click();
+  await expect(response).toContainText("ValueError", { timeout: 25000 });
+  await expect(code).toHaveValue("places = input()\nprint(2 + places)");
+  await expect(page.locator(".chapter-progress").last()).toContainText("0/3");
+});
+
+test("Python tutor supports six lessons, revision and independent practice", async ({
+  page,
+}) => {
+  test.setTimeout(200_000);
+  await completePythonBeginner(page, 1);
+  const ask = async (button: string) => {
+    const result = page.waitForResponse(
+      (r) => r.url().endsWith("/lessons/tutor"),
+      { timeout: 30000 },
+    );
+    await page.getByRole("button", { name: button, exact: true }).click();
+    const response = await result;
+    expect(response.status()).toBe(200);
+    const body = await response.json();
+    await expect(
+      page.getByRole("status", { name: "Réponse du tuteur" }),
+    ).toContainText(body.question);
+    return body;
+  };
+  await page.goto("/dashboard/lessons");
+  await page
+    .getByLabel("Votre question")
+    .fill("Que fait le signe = en Python ?");
+  expect((await ask("Envoyer")).sources[0].lesson).toBe("assignment");
+  for (const lesson of [
+    "assignment",
+    "arithmetic",
+    "strings",
+    "input",
+    "conversion",
+    "print",
+  ]) {
+    await page.goto("/dashboard/lessons?lesson=" + lesson);
+    const result = await ask("Reformuler");
+    expect(result.sources.map((s: { lesson: string }) => s.lesson)).toContain(
+      lesson,
+    );
+    await expect(page.locator(".lesson-practice")).toHaveCount(0);
+  }
+  const code = page.getByLabel("Votre code Python");
+  async function check(text: string) {
+    const result = page.waitForResponse(
+      (r) =>
+        r.url().endsWith("/lessons/progress") &&
+        r.request().postDataJSON()?.submit,
+    );
+    await code.fill(text);
+    await page.getByRole("button", { name: "Vérifier mon code" }).click();
+    expect((await result).status()).toBe(200);
+    await expect(page.getByText("Enregistré sur votre compte.")).toBeVisible();
+  }
+  await check("print(Bonjour)");
+  expect((await ask("Un indice")).reason).toBe("missing_quotes");
+  await check("print( Bonjour ) # autre présentation");
+  await expect(page.locator(".lesson-practice")).toHaveCount(0);
+  await check("print(BonJour)");
+  await expect(page.locator(".lesson-practice")).toContainText(
+    "Cette difficulté revient",
+  );
+  expect((await ask("Un indice")).action).toBe("example");
+  const task = page.locator(".lesson-practice");
+  const predict = async (answer: string) => {
+    await task.locator("input").fill(answer);
+    await task.getByRole("button").click();
+  };
+  await expect(task).toContainText("Lune");
+  await predict("Lune");
+  await expect(task).toContainText("Exact");
+  await check("print('Bonjour')");
+  await expect(task).toContainText("Bus 8");
+  await expect(page.getByText("Leçon terminée", { exact: true })).toHaveCount(
+    0,
+  );
+  await predict("Bus");
+  await expect(task).toContainText("incorrect");
+  await page.reload();
+  await expect(task).toContainText("Midi !");
+  await page.setViewportSize({ width: 375, height: 820 });
+  expect(
+    await page.locator("body").evaluate((e) => e.scrollWidth),
+  ).toBeLessThanOrEqual(375);
+  await predict("Midi !");
+  await expect(task).toContainText("Exact");
+  await page.getByRole("radio").first().check();
+  await expect(page.getByText("Leçon terminée", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(task).toContainText("Exact");
+  await expect(code).toHaveValue("print('Bonjour')");
+});
+
 test("Python lessons check typed code and navigate the chapter", async ({
   page,
 }) => {
@@ -303,7 +455,7 @@ test("Python lesson resumes a saved draft after sign-in and isolates accounts", 
   });
   const count = page.locator(".chapter-progress").first();
   const status = page.locator(".lesson-save");
-  const code = page.getByRole("textbox");
+  const code = page.getByRole("textbox", { name: "Votre code Python" });
   const quiz = page.getByRole("radio", { name: "3", exact: true });
   const verify = page.getByRole("button", { name: "Vérifier mon code" });
   const home = page.getByRole("link", { name: "Tableau de bord", exact: true });
@@ -351,7 +503,9 @@ test("Python lesson resumes a saved draft after sign-in and isolates accounts", 
       "0/3",
     );
     await other.goto("/dashboard/lessons?lesson=assignment");
-    await expect(other.getByRole("textbox")).toHaveValue("");
+    await expect(
+      other.getByRole("textbox", { name: "Votre code Python" }),
+    ).toHaveValue("");
     await expect(other.getByRole("radio", { checked: true })).toHaveCount(0);
   } finally {
     await other.close();
@@ -366,7 +520,7 @@ test("Python lesson retries a failed save before reporting completion", async ({
   await page.goto("/dashboard/lessons?lesson=print");
   const status = page.locator(".lesson-save");
   const count = page.locator(".chapter-progress").first();
-  const code = page.getByRole("textbox");
+  const code = page.getByRole("textbox", { name: "Votre code Python" });
   await code.fill("print('Bonjour')");
   await page.getByRole("button", { name: "Vérifier mon code" }).click();
   await expect(
@@ -470,7 +624,7 @@ test("Python beginner keeps level one after signing in again", async ({
     }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Conseils" })).toBeVisible();
-  await expect(page.getByText("Chat à venir")).toBeVisible();
+  await expect(page.getByLabel("Votre question")).toBeVisible();
   await page
     .getByRole("link", { name: "Donner un nom à une valeur", exact: true })
     .click();

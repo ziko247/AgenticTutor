@@ -3,6 +3,9 @@
 import { useLessonProgress } from "./use-lesson-progress";
 import type { Lesson } from "./curriculum";
 import { useState } from "react";
+import { createPortal } from "react-dom";
+import { PracticePanel } from "./practice-panel";
+import { TutorPanel } from "./tutor-panel";
 import type { LessonStyle } from "./styles";
 import type { Progress } from "./progress";
 import { inlineCode } from "./inline-code";
@@ -58,17 +61,23 @@ export function PythonLesson({
   lesson,
   style,
   owner,
+  tutorTarget,
   initial,
   onComplete,
 }: {
   lesson: Lesson;
   style: LessonStyle;
   owner: string;
+  tutorTarget: HTMLDivElement | null;
   initial?: Progress;
   onComplete: () => void;
 }) {
   const {
     editor,
+    practice,
+    setPractice,
+    openSolution,
+    revision,
     answer,
     feedback,
     completed,
@@ -80,9 +89,23 @@ export function PythonLesson({
     check: verify,
   } = useLessonProgress(owner, lesson.id, initial, onComplete);
   const { example, exercise, check } = lesson;
+  const [attempt, setAttempt] = useState(0);
 
   return (
     <>
+      {tutorTarget &&
+        createPortal(
+          <TutorPanel
+            key={attempt}
+            lesson={lesson.id}
+            onPractice={setPractice}
+            owner={owner}
+            revision={revision}
+            saved={state === "saved"}
+            feedback={feedback}
+          />,
+          tutorTarget,
+        )}
       <section className="lesson-objective">
         <h3>Objectif et prérequis</h3>
         <p>{lesson.objective}</p>
@@ -103,6 +126,7 @@ export function PythonLesson({
         <form
           onSubmit={(event) => {
             event.preventDefault();
+            setAttempt((n) => n + 1);
             verify();
           }}
         >
@@ -115,7 +139,10 @@ export function PythonLesson({
               defaultValue={initial?.code}
               onSelect={(event) => move(event.currentTarget)}
               aria-describedby="code-note"
-              onChange={(event) => edit(event.currentTarget)}
+              onChange={(event) => {
+                setAttempt((n) => n + 1);
+                edit(event.currentTarget);
+              }}
               rows={3}
               spellCheck={false}
               autoCapitalize="off"
@@ -129,6 +156,10 @@ export function PythonLesson({
           <button type="submit" className="button">
             Vérifier mon code
           </button>
+
+          <a className="text-link tutor-jump" href="#lesson-chat">
+            Demander de l’aide
+          </a>
           <div
             role="status"
             aria-label="Résultat du code"
@@ -143,7 +174,25 @@ export function PythonLesson({
             )}
           </div>
         </form>
-        <details className="lesson-disclosure">
+        <div aria-live="polite">
+          {practice && (
+            <PracticePanel
+              key={practice.item ?? practice.mode}
+              task={practice}
+              lesson={lesson.id}
+              owner={owner}
+              revision={revision}
+              saved={state === "saved"}
+              onChange={setPractice}
+            />
+          )}
+        </div>
+        <details
+          className="lesson-disclosure"
+          onToggle={(e) => {
+            if (e.currentTarget.open) openSolution();
+          }}
+        >
           <summary>Voir la correction</summary>
           <pre>
             <code>{exercise.solution}</code>

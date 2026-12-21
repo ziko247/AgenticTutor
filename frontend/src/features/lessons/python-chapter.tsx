@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import type { Progress } from "./progress";
 import type { LessonStyle } from "./styles";
 import { ChapterProgress } from "./chapter-progress";
+import { TutorPanel } from "./tutor-panel";
 import { PythonLesson } from "@/features/lessons/python-lesson";
 import { inlineCode } from "@/features/lessons/inline-code";
 
@@ -29,6 +30,7 @@ export function PythonChapter({
     progress.filter((row) => row.completed).map((row) => row.lesson),
   );
   const lesson = lessons[index];
+  const [tutorTarget, setTutorTarget] = useState<HTMLDivElement | null>(null);
   const active = chapters.find((c) => c.title === lesson?.chapter);
   const markComplete = useCallback(
     () =>
@@ -117,6 +119,7 @@ export function PythonChapter({
               key={lesson.id}
               lesson={lesson}
               owner={owner}
+              tutorTarget={tutorTarget}
               style={style}
               initial={progress.find((row) => row.lesson === lesson.id)}
               onComplete={markComplete}
@@ -179,7 +182,16 @@ export function PythonChapter({
               <MessageSquare size={17} aria-hidden="true" />
               Tuteur
             </h2>
-            <p>Chat à venir</p>
+            {lesson ? (
+              <div ref={setTutorTarget} />
+            ) : (
+              <TutorPanel
+                owner={owner}
+                lesson="introduction"
+                revision={1}
+                saved
+              />
+            )}
           </section>
         </aside>
       </div>

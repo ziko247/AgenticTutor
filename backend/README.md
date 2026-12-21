@@ -1,10 +1,22 @@
 # Backend — FastAPI et Supabase local
 
-FastAPI fournit les sondes de santé, les routes de profil et le diagnostic persistant. PostgreSQL local contient le schéma privé, les rôles limités et les questionnaires versionnés. Après envoi d’un diagnostic noté, FastAPI renvoie les bonnes réponses de la version passée et refuse toute modification des réponses soumises. Le tuteur IA reste à développer.
+FastAPI fournit les sondes de santé, les routes de profil et le diagnostic persistant. PostgreSQL local contient le schéma privé, les rôles limités et les questionnaires versionnés. Après envoi d’un diagnostic noté, FastAPI renvoie les bonnes réponses de la version passée et refuse toute modification des réponses soumises. Le tuteur Python utilise Ollama sur le même poste.
+
+## Tuteur des six leçons Python (F05 à F07, F09, F15)
+
+L’API appelle uniquement `http://127.0.0.1:11434/api/chat` avec `qwen3.5:4b`. Le modèle doit être installé dans Ollama. Vérifier avec `ollama list`. Si nécessaire, `ollama pull qwen3.5:4b` télécharge le modèle. Démarrer l’application Ollama ou lancer `ollama serve` si aucun service n’écoute. Sans modèle, le cours et les questions de secours restent disponibles.
+
+`POST /api/v1/me/lessons/tutor` accepte `lesson`, la révision du brouillon, une action (`hint`, `example` ou `explain`) et une question facultative de 300 caractères maximum. Le compte doit avoir accès au parcours Python 1. Une révision dépassée donne HTTP 409. Le serveur choisit le style du compte ou du diagnostic, puis l’aide et les sources. Le modèle reçoit une question et un contexte pédagogique limité, sans identifiant ni copie automatique du brouillon. La question libre reste sur le poste.
+
+Le corps de `PUT /api/v1/me/lessons/progress` accepte `submit: true` lors d’une vérification explicite. Pour chaque leçon, le serveur enregistre l’événement dans la transaction du brouillon. La table privée `lesson_events` isole les comptes par RLS. Une empreinte de la structure du code distingue deux vérifications différentes. Les traces d’aide gardent le motif, les sources, l’action, le modèle, l’issue, le délai et les jetons produits. Une aide renvoyée ne prouve pas que l’étudiant l’a lue. Les textes des échanges ne sont pas conservés dans ce journal.
+
+Les variables facultatives de `.env.example` contrôlent l’activation, le modèle et les quotas par minute. Le pilote autorise une génération simultanée, six par compte et vingt au total par minute, sur un seul processus. Le compteur repart à zéro au redémarrage. Pour tester l’aide sans IA, mettre `TUTOR_ENABLED=false` et redémarrer FastAPI. Voir [la comparaison locale](../evaluation/phase-1.md).
+
+`POST /api/v1/me/lessons/practice` vérifie la révision, la question proposée et la sortie prédite. Une question déjà traitée ne peut pas être validée deux fois. `GET` et `PUT` sur `/api/v1/me/lessons/progress` renvoient aussi la proposition en cours. La durée `response_ms` vient du navigateur et reste indicative. Les décisions et leurs tests figurent dans le [guide du code](../GUIDE_DU_CODE.md).
 
 ## Progression des leçons Python (F10, F13)
 
-Sur une base existante, appliquer `npx.cmd --no-install supabase migration up --local` à la racine puis redémarrer FastAPI. La sonde de disponibilité attend le schéma 10.
+Sur une base existante, appliquer `npx.cmd --no-install supabase migration up --local` à la racine puis redémarrer FastAPI. La sonde de disponibilité attend le schéma 12.
 
 `GET /api/v1/me/lessons/progress` renvoie les leçons visitées du compte, de la plus récente à la plus ancienne. `PUT` sur la même route reçoit `lesson`, `code`, `checked`, `answer` (indice ou `null`), `section`, `caret` et `revision`. Ces routes exigent une session et le niveau 1 de Python. Les lignes de `app_private.lesson_progress` sont isolées par RLS. Une révision inférieure ou égale à celle en base donne HTTP 409.
 

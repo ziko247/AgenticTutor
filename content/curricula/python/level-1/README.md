@@ -4,7 +4,7 @@ Le chapitre [Premiers programmes](premiers-programmes.json) suit la [fiche de pr
 
 ## Texte et interaction
 
-[Le chapitre 2](texte-et-interaction.json) est une création en français pour AgenticTutor, rédigée avec l’aide de l’IA. Les exemples, exercices, corrigés et QCM sont originaux. Les trois styles poursuivent les mêmes objectifs. Le référent pédagogique doit encore relire ces contenus avant publication.
+[Le chapitre 2](texte-et-interaction.json) est une création en français pour AgenticTutor, rédigée avec l’aide de l’IA. Les exemples, exercices, corrigés et QCM sont originaux. Les trois styles poursuivent les mêmes objectifs. Le porteur du projet a validé le 21 décembre 2026 les trois [passages du pilote](tutor-sources.json) sur les chaînes, la saisie et la conversion. La seconde revue du même jour ajoute l’affichage, l’affectation et l’addition du chapitre 1. Ces six passages alimentent le tuteur local. Les [18 prédictions](practice.json) ont été rédigées pour l’entraînement local. Chaque notion propose une question simple et deux cas de réexamen. Les sorties attendues restent côté serveur. Les autres contenus restent à relire avant publication.
 
 | Leçon | Prérequis | Critère de réussite |
 | --- | --- | --- |

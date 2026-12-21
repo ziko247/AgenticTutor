@@ -15,7 +15,16 @@ export type Draft = {
   caret: number;
   revision: number;
 };
+export type Practice = {
+  mode: "review" | "transfer" | "example" | "done" | "retry";
+  message: string;
+  item?: string;
+  code?: string;
+  input?: string | null;
+};
+
 export type Progress = Draft & {
+  practice: Practice | null;
   completed: boolean;
   feedback: Feedback | null;
 };

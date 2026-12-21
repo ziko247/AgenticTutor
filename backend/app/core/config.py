@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -17,3 +18,7 @@ class Settings(BaseSettings):
 
     supabase_url: str | None = None
     supabase_publishable_key: str | None = None
+    tutor_enabled: bool = True
+    tutor_model: Literal["qwen3.5:4b", "qwen3.5:9b"] = "qwen3.5:4b"
+    tutor_calls_per_minute: int = Field(default=20, ge=1, le=120)
+    tutor_user_per_minute: int = Field(default=6, ge=1, le=30)

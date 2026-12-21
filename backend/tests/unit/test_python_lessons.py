@@ -108,7 +108,10 @@ def test_progress_requires_both_answers_and_a_verified_account(monkeypatch):
     assert client.get(path).status_code == 403
     assert client.put(path, json=draft).status_code == 403
     monkeypatch.setattr("app.api.lessons.has_python_lessons", lambda database, user: True)
-    monkeypatch.setattr("app.api.lessons.save_progress", lambda db, user, body, passed: passed)
+    monkeypatch.setattr(
+        "app.api.lessons.save_progress",
+        lambda db, user, body, passed: {"completed": passed, "events": []},
+    )
     for invalid in (
         {"user_id": "other"},
         {"completed": True},

@@ -4,7 +4,9 @@
 
 <h1 align="center">AgenticTutor</h1>
 
-AgenticTutor est un projet de fin d’année. Le tuteur prévu adaptera ses explications et ses exercices aux acquis de l’étudiant, avec Python comme premier domaine. Aujourd’hui, on peut créer un compte, gérer son profil, passer un diagnostic et pratiquer avec dix exercices dans le langage choisi. Les exemples de la page d’accueil sont prédéfinis.
+AgenticTutor est un projet de fin d’année. Le tuteur local adapte ses indices et ses questions aux essais de l’étudiant dans six leçons Python. Aujourd’hui, on peut créer un compte, gérer son profil, passer un diagnostic et pratiquer avec dix exercices dans le langage choisi. Les exemples de la page d’accueil sont prédéfinis.
+
+[Guide du code par fonctionnalité](GUIDE_DU_CODE.md) · Écrans, API, décisions du tuteur, schéma et tests.
 
 ## Aperçu de l’application
 
@@ -127,9 +129,13 @@ Pour arrêter le projet, faites `Ctrl+C` dans les terminaux 2 et 3, puis exécut
 
 ## 4. Avancement du projet
 
-**Parcours disponible.** À son premier accès, l’étudiant choisit un langage dans le diagnostic et répond à six questions de contexte. En Python, le débutant complet peut commencer au niveau 1 sans note technique. Les autres profils passent cinq questions communes puis cinq adaptées. Le serveur attribue le niveau selon la note. Les neuf autres langages conservent leur questionnaire fixe et leur note sur 20. La pile locale `agentictutor-main` utilise le schéma 10, qui conserve la préférence de lecture et la progression des deux chapitres.
+**Parcours disponible.** À son premier accès, l’étudiant choisit un langage dans le diagnostic et répond à six questions de contexte. En Python, le débutant complet peut commencer au niveau 1 sans note technique. Les autres profils passent cinq questions communes puis cinq adaptées. Le serveur attribue le niveau selon la note. Les neuf autres langages conservent leur questionnaire fixe et leur note sur 20. La pile locale `agentictutor-main` utilise le schéma 12. Sur une base existante, lancer `npx.cmd --no-install supabase migration up --local` à la racine et redémarrer FastAPI et Next.js.
 
-**Parcours à construire.** Le diagnostic et les corrections utilisent des règles. La sauvegarde conserve le dernier brouillon de chaque leçon. Le suivi des tentatives, le choix de la prochaine activité selon la maîtrise de chaque notion et le tuteur IA restent à développer. Les chapitres suivants, les exercices progressifs et le test de passage restent à concevoir et à valider avec l’encadrant. L’étudiant pourra demander le test de passage ou suivre la recommandation du tuteur.
+**Parcours à construire.** Le diagnostic et les corrections utilisent des règles. La sauvegarde conserve le dernier brouillon de chaque leçon. L’estimation de maîtrise par notion et la sélection de la prochaine leçon selon les prérequis restent à développer. Les chapitres suivants, les exercices progressifs et le test de passage restent à concevoir et à valider avec l’encadrant. L’étudiant pourra demander le test de passage ou suivre la recommandation du tuteur.
+
+**Tuteur local en français.** Ouvrez [les leçons Python](http://127.0.0.1:3000/dashboard/lessons). L’introduction accepte les questions sur les deux chapitres. Dans chaque leçon, FastAPI adapte l’aide aux dernières vérifications et cite les extraits validés. Ollama propose une question de réflexion. À la deuxième erreur similaire sur un code modifié, demandez un indice pour obtenir un autre exemple. Une courte prédiction permet ensuite de retravailler la difficulté. Après une réussite avec aide, un nouveau cas permet de vérifier le raisonnement sans indice. Seuls le code et le QCM déterminent la fin de la leçon.
+
+Pour activer la génération, lancer Ollama sur ce poste au port 11434 et vérifier que `ollama list` contient `qwen3.5:4b`. Si besoin, télécharger le modèle avec `ollama pull qwen3.5:4b`. Sans Ollama, le panneau propose une aide issue du cours. Les autres commandes restent identiques. Voir [configuration du pilote](backend/README.md) et [comparaison des modèles](evaluation/phase-1.md).
 
 **Pilote Leçons Python.** Depuis la barre supérieure ou le calendrier du tableau de bord, les étudiants Python de niveau 1 peuvent lire l’introduction puis les six leçons de « Premiers programmes » et « Texte et interaction ». Dans le deuxième chapitre, les étudiants assemblent des chaînes, lisent une saisie et la convertissent en entier. Deux simulations permettent de changer la saisie et d’observer le résultat. Le bouton « Vérifier mon code » permet de corriger sa réponse et de réessayer. Le serveur analyse la structure des instructions sans les exécuter. Une leçon est terminée quand le code vérifié et la réponse au QCM sont justes. Le tableau de bord affiche le nombre de leçons terminées par chapitre. « Continuer mon apprentissage » rouvre la dernière leçon inachevée avec le brouillon, le curseur et la réponse au QCM. Après les six leçons, « Revoir les chapitres » ouvre le sommaire. Le diagnostic détermine le style de l’explication. Pour choisir un autre style, ouvrez **Paramètres → Leçons Python** et désactivez « Suivre le diagnostic ». Réactivez cette option pour retrouver le choix du diagnostic. [Sources des deux chapitres](content/curricula/python/level-1/README.md)
 
@@ -152,7 +158,9 @@ Les cases cochées correspondent au parcours vérifié en local. Le détail des 
 - [x] Proposer 100 exercices d’entraînement sur une page dédiée accessible depuis le défi du jour, avec indice, réponse et trois styles de correction.
 - [x] Suivre les exercices terminés, relever le défi du jour et consulter le calendrier des 365 derniers jours. Un exercice compte une fois par jour et par compte, à l’heure de Casablanca, dès que l’étudiant le marque comme terminé.
 - [ ] Valider le corpus et créer une banque d’au moins 50 exercices avec difficulté, indices et correction. Prévoir la publication et la provenance des contenus (F08 à F10, F14).
-- [ ] Construire le tuteur Python. Rechercher dans le corpus, citer les ressources, reformuler et adapter les activités au niveau de l’étudiant (F05 à F07).
+- [x] F05, F06, F09 et F15 — tester le tuteur local sur la conversion en entier, afficher les extraits du cours et changer d’exemple après deux essais distincts présentant la même erreur.
+- [x] F05 à F07, F09 et F15 — étendre le tuteur aux six leçons Python, proposer une étape plus simple puis un nouveau cas, conserver les réponses évaluées et vérifier la reprise.
+- [ ] F04, F07 et F11 — estimer la maîtrise par notion et sélectionner la prochaine leçon avec ses prérequis. Mesurer l’effet pédagogique sur des étudiants.
 - [ ] Enregistrer les séances et les observations, afficher les progrès et proposer la suite. Borner les appels au modèle et mesurer les erreurs, la latence et les coûts (F11 à F13, F15).
 - [ ] Ajouter les permissions de gestion, le signalement et les demandes d’accès ou de suppression des données. Vérifier la confirmation d’e-mail, les quotas, la résistance aux consignes malveillantes et la restauration avant déploiement (F01, F16, F17).
 - [ ] Après le MVP, étudier les variantes d’exercices, la révision espacée, l’espace enseignant, l’exécution isolée de code, d’autres domaines et le vocal (F18 à F20 et extensions).

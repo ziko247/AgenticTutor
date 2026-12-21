@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "scope": "Entraînement local AgenticTutor. Questions originales, hors évaluation finale. Chaque ligne contient le code, la sortie attendue et la saisie éventuelle.",
+  "items": {
+    "print": [
+      ["print('Lune')", "Lune"],
+      ["print('Bus 8')", "Bus 8"],
+      ["print('Midi !')", "Midi !"]
+    ],
+    "assignment": [
+      ["jour = 4\nprint(jour)", "4"],
+      ["fruit = 'kiwi'\nprint(fruit)", "kiwi"],
+      ["piste = 6\nprint('piste')", "piste"]
+    ],
+    "arithmetic": [
+      ["prix = 2\nprint(prix)", "2"],
+      ["score = 6\nprint(score + 8)", "14"],
+      ["points = 9\nprint(4 + points)", "13"]
+    ],
+    "strings": [
+      ["print('Bon' + 'soir')", "Bonsoir"],
+      ["nom = 'Lina'\nprint('Salut ' + nom)", "Salut Lina"],
+      ["fin = 'di'\nprint('lun' + fin)", "lundi"]
+    ],
+    "input": [
+      ["mot = input()\nprint(mot)", "bleu", "bleu"],
+      ["code = input()\nprint('Lot ' + code)", "Lot 04", "04"],
+      ["animal = input()\nprint(animal + ' noir')", "chat noir", "chat"]
+    ],
+    "conversion": [
+      ["n = input()\nprint(n + '1')", "41", "4"],
+      ["age = input()\nprint(int(age) + 3)", "11", "8"],
+      ["prix = int(input())\nprint(prix + 6)", "13", "7"]
+    ]
+  }
+}

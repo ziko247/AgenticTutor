@@ -1,6 +1,26 @@
 # Évaluation pédagogique et qualité de l'IA
 
-**Statut :** emplacements réservés ; aucun jeu ni résultat disponible.
+Le [bilan de la phase 1](phase-1.md) décrit les essais de développement. Les lots finaux restent à constituer.
+
+### Phase 2 · Adaptation en séance
+
+Dans `backend/`, utiliser l’environnement du projet et la pile Supabase locale de test. Lancer `python -m pytest tests/unit/test_adaptation.py tests/integration/test_lesson_events.py --run-integration -q`. Depuis `frontend/`, lancer `npm.cmd run test:e2e -- tests/flows.spec.ts -g "Python tutor"` avec les services démarrés et `CHROME_PATH` défini si nécessaire.
+
+[La requête de mesure](runners/lesson_outcomes.sql) compte, par leçon, les essais distincts après une erreur identifiable, avec ou sans intervention entre les deux vérifications. Elle distingue ensuite les prédictions simples et les nouveaux cas, ainsi que les aides enregistrées. Les soumissions identiques consécutives sont regroupées. La durée d’une réponse commence à la première modification du code ou à l’affichage de la prédiction. Elle inclut les pauses et plafonne à une heure.
+
+Le [test des compteurs](../backend/tests/integration/test_lesson_events.py) crée un exemple synthétique sous RLS. Une erreur, une aide, une répétition identique, une correction et une prédiction juste produisent une seule reprise assistée et une réussite sur un nouveau cas sans aide enregistrée. Ces compteurs décrivent le parcours. Ils ne permettent pas d’attribuer une progression au tuteur.
+
+### Reproduire les essais locaux de phase 1
+
+Utiliser la pile Supabase locale active et Ollama avec `qwen3.5:4b`, `qwen3.5:9b` et `qwen3-embedding:0.6b` installés. Fermer les autres usages de ces modèles pendant les mesures. Le script les décharge entre les séries. Depuis `backend/`, avec l’environnement Python du projet et `PYTHONPATH` incluant le répertoire courant, lancer les commandes suivantes.
+
+~~~powershell
+$env:PYTHONPATH = (Get-Location).Path
+uv run python ../evaluation/runners/compare_tutor.py
+uv run python ../evaluation/runners/compare_tutor.py --guided
+~~~
+
+Sur le poste où le Python du venv est bloqué, conserver le `PYTHONPATH` et le Python de base du guide backend. La première commande de comparaison utilise la réponse libre V1, la seconde la question guidée V3. La consigne intermédiaire V2 est archivée dans `backend/app/prompts/`. Le script imprime les classements puis écrit les appels synthétiques, la grille mélangée et sa clé dans `results/pilot-…/`. Le délai maximal de mesure est plus long que le délai d’attente du tuteur. Ne pas utiliser de texte d’étudiant pour ces mesures.
 
 | Dossier | Contenu prévu |
 |---|---|

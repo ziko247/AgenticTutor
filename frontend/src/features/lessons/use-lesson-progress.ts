@@ -19,6 +19,7 @@ export function useLessonProgress(
     section: initial?.section ?? "lesson-title",
     revision: initial?.revision ?? 0,
   });
+  const [practice, setPractice] = useState(initial?.practice ?? null);
   const [answer, setAnswer] = useState(initial?.answer ?? null);
   const [feedback, setFeedback] = useState(initial?.feedback);
   const [completed, setCompleted] = useState(initial?.completed ?? false);
@@ -29,6 +30,11 @@ export function useLessonProgress(
   const inFlight = useRef<Promise<boolean> | null>(null);
   const conflict = useRef(false);
   const dirty = useRef(false);
+  const submission = useRef(false);
+  const solution = useRef(false);
+  const quiz = useRef(false);
+  const started = useRef<number | null>(null);
+  const [revision, setRevision] = useState(initial?.revision ?? 0);
 
   const save = useCallback(() => {
     window.clearTimeout(timer.current);
@@ -36,12 +42,27 @@ export function useLessonProgress(
     if (!dirty.current) return inFlight.current ?? Promise.resolve(true);
     dirty.current = false;
     const revision = ++draft.current.revision;
+    const submit = submission.current;
+    const opened = solution.current;
+    const answered = quiz.current;
+    const response_ms =
+      submit && started.current !== null
+        ? Math.min(3600000, Math.round(performance.now() - started.current))
+        : null;
+    submission.current = solution.current = quiz.current = false;
+    if (submit) started.current = null;
     setState("saving");
     const pending = fetch("/dashboard/lessons/progress", {
       method: "PUT",
       keepalive: true,
       headers: { "Content-Type": "application/json", "X-Lesson-Owner": owner },
-      body: JSON.stringify(draft.current),
+      body: JSON.stringify({
+        ...draft.current,
+        submit,
+        solution: opened,
+        quiz: answered,
+        response_ms,
+      }),
     })
       .then(async (response) => {
         if (!response.ok) {
@@ -49,20 +70,25 @@ export function useLessonProgress(
             conflict.current = true;
           throw new Error();
         }
-        const result: Pick<Progress, "completed" | "feedback"> =
+        const result: Pick<Progress, "completed" | "feedback" | "practice"> =
           await response.json();
         if (result.completed) {
           setCompleted(true);
           onComplete();
         }
         if (revision === draft.current.revision && !dirty.current) {
+          setRevision(revision);
           setFeedback(result.feedback);
+          setPractice(result.practice);
           setState("saved");
         }
         return true;
       })
       .catch(() => {
         if (revision === draft.current.revision) {
+          if (submit && draft.current.checked) submission.current = true;
+          if (opened) solution.current = true;
+          if (answered) quiz.current = true;
           dirty.current = true;
           setState(conflict.current ? "conflict" : "error");
         }
@@ -207,13 +233,23 @@ export function useLessonProgress(
 
   return {
     editor,
+    practice,
+    setPractice,
+    openSolution() {
+      solution.current = true;
+      update({}, true);
+    },
+    revision,
     answer,
     feedback,
     completed,
     state,
     save,
     edit(input: HTMLTextAreaElement) {
+      submission.current = false;
+      started.current ??= performance.now();
       setFeedback(null);
+      setPractice(null);
       update({
         code: input.value,
         caret: input.selectionStart,
@@ -222,9 +258,11 @@ export function useLessonProgress(
       });
     },
     check() {
+      submission.current = true;
       update({ checked: true, section: "exercise" }, true);
     },
     choose(answer: number) {
+      quiz.current = true;
       setAnswer(answer);
       update({ answer, section: "quiz" }, true);
     },

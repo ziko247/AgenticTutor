@@ -3,6 +3,7 @@ from uuid import UUID
 from psycopg.rows import dict_row
 
 from app.core.database import Database
+from app.repositories.tutor import history
 
 
 def has_python_lessons(database: Database, user_id: UUID) -> bool:
@@ -24,15 +25,18 @@ def load_progress(database: Database, user_id: UUID) -> list[dict]:
         database.transaction_for(user_id) as connection,
         connection.cursor(row_factory=dict_row) as cursor,
     ):
-        return cursor.execute(
+        rows = cursor.execute(
             """SELECT lesson, code, checked, answer, section, caret, revision, completed
                    FROM app_private.lesson_progress WHERE user_id = %s
                    ORDER BY updated_at DESC""",
             (user_id,),
         ).fetchall()
+        for row in rows:
+            row["events"] = history(connection, user_id, row["lesson"]) if row["checked"] else []
+        return rows
 
 
-def save_progress(database: Database, user_id: UUID, draft: dict, completed: bool) -> bool | None:
+def save_progress(database: Database, user_id: UUID, draft: dict, completed: bool) -> dict | None:
     with database.transaction_for(user_id) as connection:
         row = connection.execute(
             """INSERT INTO app_private.lesson_progress AS current
@@ -48,4 +52,22 @@ def save_progress(database: Database, user_id: UUID, draft: dict, completed: boo
                RETURNING completed""",
             {**draft, "user_id": user_id, "completed": completed},
         ).fetchone()
-    return row[0] if row else None
+        if not row:
+            return None
+        for kind, reason in draft["events"]:
+            connection.execute(
+                """INSERT INTO app_private.lesson_events
+                   (user_id,lesson,revision,kind,reason,fingerprint,response_ms)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+                (
+                    user_id,
+                    draft["lesson"],
+                    draft["revision"],
+                    kind,
+                    reason,
+                    draft.get("fingerprint") if kind == "check" else None,
+                    draft.get("response_ms") if kind == "check" else None,
+                ),
+            )
+        events = history(connection, user_id, draft["lesson"]) if draft["checked"] else []
+        return {"completed": row[0], "events": events}

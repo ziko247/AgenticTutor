@@ -14,6 +14,7 @@ from app.api.lessons import router as lesson_router
 from app.api.profile import router
 from app.core.config import Settings
 from app.core.database import Database
+from app.services.tutor import Tutor
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,7 @@ def create_app(
 
     app = FastAPI(title="AgenticTutor API", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
+    app.state.tutor = Tutor(settings)
     app.include_router(router)
     app.include_router(diagnostic_router)
     app.include_router(exercise_router)
