@@ -20,6 +20,7 @@ export function useLessonProgress(
     revision: initial?.revision ?? 0,
   });
   const [practice, setPractice] = useState(initial?.practice ?? null);
+  const [mastery, setMastery] = useState(initial?.mastery ?? null);
   const [answer, setAnswer] = useState(initial?.answer ?? null);
   const [feedback, setFeedback] = useState(initial?.feedback);
   const [completed, setCompleted] = useState(initial?.completed ?? false);
@@ -70,8 +71,10 @@ export function useLessonProgress(
             conflict.current = true;
           throw new Error();
         }
-        const result: Pick<Progress, "completed" | "feedback" | "practice"> =
-          await response.json();
+        const result: Pick<
+          Progress,
+          "completed" | "feedback" | "practice" | "mastery"
+        > = await response.json();
         if (result.completed) {
           setCompleted(true);
           onComplete();
@@ -80,6 +83,7 @@ export function useLessonProgress(
           setRevision(revision);
           setFeedback(result.feedback);
           setPractice(result.practice);
+          if (result.mastery) setMastery(result.mastery);
           setState("saved");
         }
         return true;
@@ -233,6 +237,8 @@ export function useLessonProgress(
 
   return {
     editor,
+    mastery,
+    setMastery,
     practice,
     setPractice,
     openSolution() {

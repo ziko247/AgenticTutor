@@ -11,7 +11,7 @@ def history(conn, user_id, lesson):
         return cursor.execute(
             """SELECT * FROM (
                 (SELECT id,kind,reason,action,fingerprint,outcome,item FROM app_private.lesson_events
-                 WHERE user_id=%s AND lesson=%s AND kind IN ('check','help','solution')
+                 WHERE user_id=%s AND lesson=%s AND kind IN ('check','help','solution','quiz')
                  ORDER BY id DESC LIMIT 64)
                 UNION ALL
                 SELECT id,kind,reason,action,fingerprint,outcome,item FROM app_private.lesson_events

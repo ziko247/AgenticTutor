@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Practice } from "./progress";
+import type { Skill } from "./mastery";
 
 export function PracticePanel({
   owner,
@@ -16,7 +17,7 @@ export function PracticePanel({
   task: Practice;
   revision: number;
   saved: boolean;
-  onChange: (task: Practice | null) => void;
+  onChange: (task: Practice | null, skill: Skill) => void;
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -58,7 +59,7 @@ export function PracticePanel({
       }
       if (!result.ok) throw new Error();
       const data = await result.json();
-      if (active.current) onChange(data.practice);
+      if (active.current) onChange(data.practice, data.mastery);
     } catch {
       setError(
         "Impossible de vérifier votre réponse. Réessayez dans un instant.",

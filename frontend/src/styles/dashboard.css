@@ -542,3 +542,118 @@
   fill: var(--color-accent);
   background: var(--color-accent);
 }
+
+.mastery-overview {
+  margin-top: var(--space-xl);
+  scroll-margin-top: var(--space-2xl);
+  font-variant-numeric: tabular-nums;
+}
+.mastery-overview h2 {
+  font-size: 1.5rem;
+}
+.mastery-overview p {
+  max-width: 70ch;
+  margin-top: var(--space-2xs);
+  color: var(--color-ink-2);
+}
+.mastery-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  margin: var(--space-lg) 0 var(--space-sm);
+  background: var(--color-paper-2);
+  border-radius: var(--radius-input);
+}
+.mastery-next h3 {
+  font-size: 1.1rem;
+}
+.mastery-next a {
+  max-width: 34ch;
+}
+.mastery-row {
+  border-bottom: 1px solid var(--color-rule);
+}
+.mastery-overview summary {
+  padding-block: var(--space-md);
+  cursor: pointer;
+}
+.mastery-row summary {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(10rem, 1fr) 9rem 7rem 1rem;
+  align-items: center;
+  gap: var(--space-lg);
+}
+.mastery-row summary::after {
+  content: "";
+  width: var(--space-xs);
+  height: var(--space-xs);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.mastery-row[open] summary::after {
+  transform: rotate(225deg);
+}
+.mastery-overview summary:hover {
+  color: var(--color-success);
+}
+.mastery-overview summary:active {
+  background: var(--color-paper-2);
+}
+.mastery-overview summary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: var(--space-2xs);
+}
+.mastery-value {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: flex-end;
+  align-items: center;
+}
+.mastery-value meter {
+  flex: 1;
+  width: 100%;
+  height: 1rem;
+  accent-color: var(--color-success);
+}
+.mastery-value meter::-webkit-meter-bar {
+  background: var(--color-paper-3);
+  border: 0;
+}
+.mastery-value meter::-webkit-meter-optimum-value {
+  background: var(--color-success);
+}
+.mastery-count,
+.mastery-evidence {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+}
+.mastery-evidence {
+  padding-bottom: var(--space-md);
+}
+.mastery-method summary {
+  font-weight: 600;
+}
+@media (max-width: 54rem) {
+  .mastery-row summary {
+    grid-template-columns: minmax(0, 1fr) auto 1rem;
+    gap: var(--space-xs) var(--space-sm);
+  }
+  .mastery-row summary::after {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .mastery-value meter {
+    display: none;
+  }
+  .mastery-count {
+    text-align: right;
+  }
+  .mastery-next {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-md);
+  }
+}

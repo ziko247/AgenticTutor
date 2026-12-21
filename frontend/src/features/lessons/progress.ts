@@ -1,5 +1,6 @@
 import { accountRequest } from "@/features/auth/profile";
 import { lessons } from "./curriculum";
+import type { Skill, Mastery } from "./mastery";
 
 export type Feedback = {
   status: "correct" | "incorrect" | "partial" | "unsupported";
@@ -24,6 +25,7 @@ export type Practice = {
 };
 
 export type Progress = Draft & {
+  mastery: Skill | null;
   practice: Practice | null;
   completed: boolean;
   feedback: Feedback | null;
@@ -34,7 +36,12 @@ export async function loadProgress(): Promise<Progress[] | null> {
   return result.ok ? result.json() : null;
 }
 
-export function nextLesson(rows: Progress[]) {
+export async function loadMastery(): Promise<Mastery | null> {
+  const result = await accountRequest("lessons/mastery", "GET");
+  return result.ok ? result.json() : null;
+}
+
+export function nextLesson(rows: Mastery["progress"]) {
   const unfinished = lessons.filter(
     ({ id }) => !rows.some((row) => row.lesson === id && row.completed),
   );

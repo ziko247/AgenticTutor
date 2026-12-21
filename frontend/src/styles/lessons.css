@@ -160,6 +160,12 @@ body:has(.lessons-page) .dashboard-header-inner {
   color: var(--color-success);
   font-size: 1.125rem;
 }
+.lesson-reading section > .lesson-estimate {
+  margin-top: var(--space-md);
+  padding-block: var(--space-sm);
+  border-top: 1px solid var(--color-rule);
+  font-size: 0.95rem;
+}
 
 .lesson-reading section[id] {
   scroll-margin-top: 4rem;

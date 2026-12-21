@@ -74,6 +74,8 @@ export function PythonLesson({
 }) {
   const {
     editor,
+    mastery,
+    setMastery,
     practice,
     setPractice,
     openSolution,
@@ -183,7 +185,10 @@ export function PythonLesson({
               owner={owner}
               revision={revision}
               saved={state === "saved"}
-              onChange={setPractice}
+              onChange={(task, skill) => {
+                setPractice(task);
+                setMastery(skill);
+              }}
             />
           )}
         </div>
@@ -249,6 +254,25 @@ export function PythonLesson({
             "Enregistré sur votre compte."
           )}
         </div>
+        {mastery && (mastery.observations > 0 || mastery.assisted > 0) && (
+          <p className="lesson-estimate" aria-live="polite">
+            {mastery.estimate === null ? (
+              "Exercice réalisé avec aide. Essayez un nouveau cas sans indice."
+            ) : (
+              <>
+                Maîtrise estimée à <strong>{mastery.estimate} %</strong> sur{" "}
+                {mastery.observations}{" "}
+                {mastery.observations === 1
+                  ? "question distincte"
+                  : "questions distinctes"}
+                .
+              </>
+            )}{" "}
+            <a className="text-link" href="/dashboard#mastery">
+              Voir mon bilan
+            </a>
+          </p>
+        )}
       </section>
     </>
   );

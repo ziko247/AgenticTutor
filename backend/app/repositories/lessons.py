@@ -36,6 +36,17 @@ def load_progress(database: Database, user_id: UUID) -> list[dict]:
         return rows
 
 
+def load_evidence(database: Database, user_id: UUID, lesson: str | None = None) -> list[dict]:
+    # Replay independently of the short-term tutor window. Never fetch chat or code here.
+    with database.transaction_for(user_id) as conn, conn.cursor(row_factory=dict_row) as cursor:
+        return cursor.execute(
+            """SELECT lesson, kind, reason, action, outcome, item, created_at
+                 FROM app_private.lesson_events
+                WHERE user_id=%s AND (%s::text IS NULL OR lesson=%s) ORDER BY id""",
+            (user_id, lesson, lesson),
+        ).fetchall()
+
+
 def save_progress(database: Database, user_id: UUID, draft: dict, completed: bool) -> dict | None:
     with database.transaction_for(user_id) as connection:
         row = connection.execute(

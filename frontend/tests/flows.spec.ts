@@ -254,7 +254,7 @@ test("Python lessons check typed code and navigate the chapter", async ({
   await page.getByRole("link", { name: "Commencer les leçons" }).click();
   await page.getByRole("link", { name: /Commencer la leçon/ }).click();
   const article = page.getByRole("article");
-  const code = article.getByRole("textbox");
+  const code = article.getByRole("textbox", { name: "Votre code Python" });
   const result = article.getByRole("status", { name: "Résultat du code" });
   const quiz = article.getByRole("status", { name: "Réponse à la question" });
   const next = article.getByRole("link", { name: /Leçon suivante/ });

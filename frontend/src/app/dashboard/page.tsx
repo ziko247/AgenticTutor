@@ -4,7 +4,12 @@ import { loadExercises } from "@/features/exercises/exercise-section";
 import { loadActivity } from "@/features/exercises/activity";
 import { ActivityOverview } from "@/features/exercises/activity-overview";
 import { hasPythonLessons } from "@/features/lessons/access";
-import { loadProgress, nextLesson } from "@/features/lessons/progress";
+import {
+  loadMastery,
+  loadProgress,
+  nextLesson,
+} from "@/features/lessons/progress";
+import { MasteryOverview } from "@/features/lessons/mastery";
 import { ChapterProgress } from "@/features/lessons/chapter-progress";
 import { chapters } from "@/features/lessons/curriculum";
 import Link from "next/link";
@@ -21,10 +26,11 @@ export default async function Dashboard() {
     ? (profile.preferred_language ?? attempt.language)
     : null;
   const lessons = hasPythonLessons(attempt, profile.preferred_language);
-  const [bank, progress] = await Promise.all([
+  const [bank, mastery] = await Promise.all([
     language ? loadExercises(language) : [],
-    lessons ? loadProgress() : null,
+    lessons ? loadMastery() : null,
   ]);
+  const progress = mastery?.progress ?? (lessons ? await loadProgress() : null);
   const next = progress && nextLesson(progress);
   const challengeIndex =
     activity && bank.length
@@ -91,6 +97,12 @@ export default async function Dashboard() {
           </Link>
         </section>
       )}
+      {lessons &&
+        (mastery ? (
+          <MasteryOverview profile={mastery} />
+        ) : (
+          <p role="status">Bilan des notions indisponible pour le moment.</p>
+        ))}
     </main>
   );
 }

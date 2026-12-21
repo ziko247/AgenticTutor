@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.profile import db, identity
 from app.pedagogy.adaptation import assistance, grade, recommend, success_window
+from app.pedagogy.mastery import profile, summarize
 from app.pedagogy.python_lessons import (
     QUIZ_ANSWERS,
     Feedback,
@@ -13,7 +14,7 @@ from app.pedagogy.python_lessons import (
     check_answer,
     code_fingerprint,
 )
-from app.repositories.lessons import has_python_lessons, load_progress, save_progress
+from app.repositories.lessons import has_python_lessons, load_evidence, load_progress, save_progress
 from app.repositories.tutor import load_context, record_practice
 
 router = APIRouter(prefix="/api/v1/me/lessons")
@@ -89,6 +90,7 @@ def practice(body: PracticeRequest, request: Request, user_id: LessonUser):
         raise HTTPException(409, "Practice changed")
     return {
         "correct": correct,
+        "mastery": summarize(body.lesson, load_evidence(database, user_id, body.lesson)),
         "practice": recommend(row, [{"kind": "practice", "id": saved[0], **event}, *events]),
     }
 
@@ -111,11 +113,27 @@ def check_lesson(body: Answer, user_id: LessonUser) -> Feedback:
 
 @router.get("/progress")
 def get_progress(request: Request, user_id: LessonUser):
-    rows = load_progress(db(request), user_id)
+    database = db(request)
+    rows = load_progress(database, user_id)
+    events = load_evidence(database, user_id) if rows else []
     for row in rows:
+        row["mastery"] = summarize(
+            row["lesson"], (e for e in events if e["lesson"] == row["lesson"])
+        )
         row["practice"] = recommend(row, row.pop("events"))
         row["feedback"] = check_answer(row["lesson"], row["code"]) if row["checked"] else None
     return rows
+
+
+@router.get("/mastery")
+def get_mastery(request: Request, user_id: LessonUser):
+    rows = get_progress(request, user_id)
+    completed = {r["lesson"] for r in rows if r["completed"]}
+    pending = {r["lesson"] for r in rows if r["practice"] and r["practice"].get("item")}
+    return {
+        **profile({r["lesson"]: r["mastery"] for r in rows}, completed, pending),
+        "progress": [{key: r[key] for key in ("lesson", "section", "completed")} for r in rows],
+    }
 
 
 @router.put("/progress")
@@ -144,6 +162,9 @@ def put_progress(body: Draft, request: Request, user_id: LessonUser):
         raise HTTPException(409, "Stale lesson draft")
     return {
         "completed": saved["completed"],
+        "mastery": summarize(body.lesson, load_evidence(db(request), user_id, body.lesson))
+        if draft["events"]
+        else None,
         "feedback": feedback,
         "practice": recommend(draft, saved["events"]),
     }

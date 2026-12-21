@@ -31,6 +31,13 @@ def topic(lesson, reason):
     return TOPICS.get(reason, lesson)
 
 
+def identifiable(lesson, reason):
+    # Only a problem with the target skill can lower its estimated mastery.
+    return reason == "correct" or (
+        reason in {*TOPICS, "addition"} and topic(lesson, reason) == lesson
+    )
+
+
 def observed(row, events):
     checks = [e for e in events if e["kind"] == "check"]
     if (
@@ -78,14 +85,21 @@ def recommend(row, events):
     if not reason:
         return None
     lesson = row["lesson"]
+    supported = False
     checks = [e for e in events if e["kind"] == "check"]
     if reason == "correct":
         # Consecutive checks of a correct answer keep the same follow-up.
         first, previous = success_window(events)
-        if not any(
+        supported = any(
             previous < e["id"] < first and (assistance(e) or e["kind"] == "practice")
             for e in events
-        ):
+        )
+        initial_quiz = next((e for e in reversed(events) if e["kind"] == "quiz"), None)
+        corrected = any(
+            e["id"] < first and e["reason"] != "correct" and identifiable(lesson, e["reason"])
+            for e in checks
+        ) or (initial_quiz and initial_quiz["reason"] == "incorrect")
+        if not supported and not corrected:
             return None
         key = lesson
         indices = [1, 2]
@@ -117,7 +131,9 @@ def recommend(row, events):
                 "input": value[0] if value else None,
                 "message": [
                     "Reprenons une étape avant de revenir à votre code.",
-                    "Vous avez réussi avec de l’aide. Essayez ce nouveau cas sans indice.",
+                    "Vous avez réussi avec de l’aide. Essayez ce nouveau cas sans indice."
+                    if reason == "correct" and supported
+                    else "Vérifiez votre raisonnement sur un nouveau cas, sans indice.",
                     "Le premier résultat est incorrect. Essayez un autre cas.",
                 ][index],
             }
