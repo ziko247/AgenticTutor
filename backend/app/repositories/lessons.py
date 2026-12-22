@@ -3,7 +3,7 @@ from uuid import UUID
 from psycopg.rows import dict_row
 
 from app.core.database import Database
-from app.repositories.tutor import history
+from app.repositories.tutor import history, load_evidence
 
 
 def has_python_lessons(database: Database, user_id: UUID) -> bool:
@@ -31,20 +31,11 @@ def load_progress(database: Database, user_id: UUID) -> list[dict]:
                    ORDER BY updated_at DESC""",
             (user_id,),
         ).fetchall()
+        evidence = load_evidence(connection, user_id) if rows else []
         for row in rows:
+            row["evidence"] = [e for e in evidence if e["lesson"] == row["lesson"]]
             row["events"] = history(connection, user_id, row["lesson"]) if row["checked"] else []
         return rows
-
-
-def load_evidence(database: Database, user_id: UUID, lesson: str | None = None) -> list[dict]:
-    # Replay independently of the short-term tutor window. Never fetch chat or code here.
-    with database.transaction_for(user_id) as conn, conn.cursor(row_factory=dict_row) as cursor:
-        return cursor.execute(
-            """SELECT lesson, kind, reason, action, outcome, item, created_at
-                 FROM app_private.lesson_events
-                WHERE user_id=%s AND (%s::text IS NULL OR lesson=%s) ORDER BY id""",
-            (user_id, lesson, lesson),
-        ).fetchall()
 
 
 def save_progress(database: Database, user_id: UUID, draft: dict, completed: bool) -> dict | None:
@@ -81,4 +72,10 @@ def save_progress(database: Database, user_id: UUID, draft: dict, completed: boo
                 ),
             )
         events = history(connection, user_id, draft["lesson"]) if draft["checked"] else []
-        return {"completed": row[0], "events": events}
+        return {
+            "completed": row[0],
+            "events": events,
+            "evidence": load_evidence(connection, user_id, draft["lesson"])
+            if draft["events"]
+            else None,
+        }

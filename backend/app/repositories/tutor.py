@@ -57,9 +57,20 @@ def record_help(database: Database, user_id: UUID, revision: int, details: dict)
         return row[0] if row else None
 
 
+def load_evidence(conn, user_id: UUID, lesson: str | None = None):
+    # Replay independently of the short-term tutor window, in the same transaction.
+    with conn.cursor(row_factory=dict_row) as cursor:
+        return cursor.execute(
+            """SELECT lesson, kind, reason, action, outcome, item, created_at
+                 FROM app_private.lesson_events
+                WHERE user_id=%s AND (%s::text IS NULL OR lesson=%s) ORDER BY id""",
+            (user_id, lesson, lesson),
+        ).fetchall()
+
+
 def record_practice(database: Database, user_id: UUID, details: dict):
     with database.transaction_for(user_id) as conn:
-        return conn.execute(
+        row = conn.execute(
             """INSERT INTO app_private.lesson_events
                (user_id,lesson,revision,kind,reason,action,item,outcome,response_ms)
                SELECT user_id,lesson,revision,'practice',%(reason)s,%(action)s,%(item)s,
@@ -69,3 +80,5 @@ def record_practice(database: Database, user_id: UUID, details: dict):
                ON CONFLICT DO NOTHING RETURNING id""",
             {**details, "user_id": user_id},
         ).fetchone()
+        if row:
+            return {"id": row[0], "evidence": load_evidence(conn, user_id, details["lesson"])}

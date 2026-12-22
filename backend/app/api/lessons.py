@@ -14,7 +14,7 @@ from app.pedagogy.python_lessons import (
     check_answer,
     code_fingerprint,
 )
-from app.repositories.lessons import has_python_lessons, load_evidence, load_progress, save_progress
+from app.repositories.lessons import has_python_lessons, load_progress, save_progress
 from app.repositories.tutor import load_context, record_practice
 
 router = APIRouter(prefix="/api/v1/me/lessons")
@@ -90,8 +90,8 @@ def practice(body: PracticeRequest, request: Request, user_id: LessonUser):
         raise HTTPException(409, "Practice changed")
     return {
         "correct": correct,
-        "mastery": summarize(body.lesson, load_evidence(database, user_id, body.lesson)),
-        "practice": recommend(row, [{"kind": "practice", "id": saved[0], **event}, *events]),
+        "mastery": summarize(body.lesson, saved["evidence"]),
+        "practice": recommend(row, [{"kind": "practice", "id": saved["id"], **event}, *events]),
     }
 
 
@@ -115,11 +115,8 @@ def check_lesson(body: Answer, user_id: LessonUser) -> Feedback:
 def get_progress(request: Request, user_id: LessonUser):
     database = db(request)
     rows = load_progress(database, user_id)
-    events = load_evidence(database, user_id) if rows else []
     for row in rows:
-        row["mastery"] = summarize(
-            row["lesson"], (e for e in events if e["lesson"] == row["lesson"])
-        )
+        row["mastery"] = summarize(row["lesson"], row.pop("evidence"))
         row["practice"] = recommend(row, row.pop("events"))
         row["feedback"] = check_answer(row["lesson"], row["code"]) if row["checked"] else None
     return rows
@@ -162,9 +159,7 @@ def put_progress(body: Draft, request: Request, user_id: LessonUser):
         raise HTTPException(409, "Stale lesson draft")
     return {
         "completed": saved["completed"],
-        "mastery": summarize(body.lesson, load_evidence(db(request), user_id, body.lesson))
-        if draft["events"]
-        else None,
+        "mastery": summarize(body.lesson, saved["evidence"]) if draft["events"] else None,
         "feedback": feedback,
         "practice": recommend(draft, saved["events"]),
     }

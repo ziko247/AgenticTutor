@@ -3,8 +3,7 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from app.repositories.lessons import load_evidence
-from app.repositories.tutor import history
+from app.repositories.tutor import history, load_evidence
 
 pytestmark = pytest.mark.integration
 
@@ -18,12 +17,13 @@ def test_history_belongs_to_account_and_lesson(database, students):
         conn.execute(sql, (a, "assignment"))
         assert len(history(conn, a, "assignment")) == 1
         assert len(history(conn, a, "print")) == 1
+        assert len(load_evidence(conn, a, "print")) == 1
+        assert len(load_evidence(conn, a)) == 2
     with database.transaction_for(b) as conn:
         assert not history(conn, a, "print")
         assert not history(conn, b, "print")
-    assert len(load_evidence(database, a, "print")) == 1
-    assert len(load_evidence(database, a)) == 2
-    assert load_evidence(database, b) == []
+        assert load_evidence(conn, b) == []
+        assert load_evidence(conn, a) == []
     with pytest.raises(psycopg.errors.InsufficientPrivilege), database.transaction_for(b) as conn:
         conn.execute(sql, (a, "input"))
     with pytest.raises(psycopg.errors.UniqueViolation), database.transaction_for(a) as conn:

@@ -553,6 +553,7 @@
 }
 .mastery-overview p {
   max-width: 70ch;
+  padding-top: 0;
   margin-top: var(--space-2xs);
   color: var(--color-ink-2);
 }
@@ -572,10 +573,12 @@
 .mastery-next a {
   max-width: 34ch;
 }
-.mastery-row {
+.mastery-overview details {
+  padding-block: 0;
   border-bottom: 1px solid var(--color-rule);
 }
 .mastery-overview summary {
+  font-size: 1rem;
   padding-block: var(--space-md);
   cursor: pointer;
 }
@@ -635,6 +638,9 @@
 }
 .mastery-method summary {
   font-weight: 600;
+}
+.mastery-method p:last-child {
+  padding-bottom: var(--space-md);
 }
 @media (max-width: 54rem) {
   .mastery-row summary {

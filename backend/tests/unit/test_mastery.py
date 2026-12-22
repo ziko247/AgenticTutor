@@ -146,13 +146,11 @@ def test_mastery_endpoint_account_and_payload(monkeypatch):
                 "section": "quiz",
                 "completed": False,
                 "code": "private text",
+                "evidence": [event("quiz", "correct", lesson="print")],
                 "events": [],
                 "checked": False,
             }
         ],
-    )
-    monkeypatch.setattr(
-        "app.api.lessons.load_evidence", lambda db, user: [event("quiz", "correct", lesson="print")]
     )
     response = client.get(path + "?user_id=" + str(uuid4()))
     assert response.status_code == 200 and "private text" not in response.text

@@ -2,6 +2,10 @@
 
 FastAPI fournit les sondes de santé, les routes de profil et le diagnostic persistant. PostgreSQL local contient le schéma privé, les rôles limités et les questionnaires versionnés. Après envoi d’un diagnostic noté, FastAPI renvoie les bonnes réponses de la version passée et refuse toute modification des réponses soumises. Le tuteur Python utilise Ollama sur le même poste.
 
+## Suivi de maîtrise (F04, F07, F11, F13)
+
+`GET /api/v1/me/lessons/mastery` exige le même compte Python niveau 1 que les leçons. Le serveur renvoie six estimations, la suggestion et les données de reprise. Le code et les événements bruts restent côté serveur pour cette route. Les réponses de progression et de prédiction renvoient l’estimation de la leçon après une activité enregistrée. Le calcul reprend les événements du schéma 12 et ne demande ni migration ni modèle Ollama. Voir [les paramètres et le protocole](../evaluation/phase-3.md).
+
 ## Tuteur des six leçons Python (F05 à F07, F09, F15)
 
 L’API appelle uniquement `http://127.0.0.1:11434/api/chat` avec `qwen3.5:4b`. Le modèle doit être installé dans Ollama. Vérifier avec `ollama list`. Si nécessaire, `ollama pull qwen3.5:4b` télécharge le modèle. Démarrer l’application Ollama ou lancer `ollama serve` si aucun service n’écoute. Sans modèle, le cours et les questions de secours restent disponibles.

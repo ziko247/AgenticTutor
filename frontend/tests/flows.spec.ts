@@ -406,9 +406,11 @@ test("Python lessons check typed code and navigate the chapter", async ({
     await draft.fill(step.wrong);
     await article.getByRole("button", { name: "Vérifier mon code" }).click();
     await expect(result).toContainText(step.hint);
+    await expect(article.locator("#exercise")).toBeInViewport();
     await article
       .getByRole("radio", { name: step.wrongChoice, exact: true })
       .check();
+    await expect(quiz).not.toBeEmpty();
     await expect(quiz).not.toContainText("Exact.");
     await expect(second).toContainText(`${i}/3`);
     if (i === 1) {
@@ -1391,4 +1393,62 @@ test("Google sign-in starts the OAuth redirect", async ({ page }) => {
   await page.goto("/sign-in");
   await page.getByRole("button", { name: "Continuer avec Google" }).click();
   await expect(page).toHaveURL(new RegExp("^https://accounts[.]google[.]com/"));
+});
+
+test("Python mastery tracks fresh answers and an optional prerequisite", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await completePythonBeginner(page, 1);
+  const panel = page.locator("#mastery");
+  const first = panel.locator(".mastery-row").first();
+  const suggestion = panel.locator(".mastery-next a");
+  await expect(panel.getByText("Non évaluée", { exact: true })).toHaveCount(6);
+  await suggestion.click();
+  await expect(page).toHaveURL(/lesson=print/);
+  const code = page.getByLabel("Votre code Python");
+  const estimate = page.locator(".lesson-estimate");
+  const check = page.getByRole("button", { name: "Vérifier mon code" });
+  await code.fill("print(Bonjour)");
+  await check.click();
+  await expect(estimate).toContainText("15 %");
+  await code.fill("print( Bonjour )");
+  await check.click();
+  await expect(page.getByText("Enregistré sur votre compte.")).toBeVisible();
+  await expect(estimate).toContainText("1 question distincte");
+  await code.fill("print('Bonjour')");
+  await check.click();
+  await expect(page.locator(".lesson-practice")).toContainText("Bus 8");
+  await page.getByRole("radio").first().check();
+  await expect(estimate).toContainText("2 questions distinctes");
+  await page.getByText("Voir mon bilan").click();
+  await expect(first).toContainText("À retravailler");
+  await first.locator("summary").click();
+  await expect(first).toContainText("1 sur 2");
+  await expect(first.locator("time")).toBeVisible();
+  await expect(suggestion).toHaveAttribute("href", /lesson=print#exercise/);
+  await expect(
+    page.getByRole("link", { name: "Continuer mon apprentissage" }),
+  ).toHaveAttribute("href", /lesson=assignment/);
+  await suggestion.click();
+  await page.locator(".lesson-practice input").fill("Bus 8");
+  await page.getByRole("button", { name: "Vérifier ma prédiction" }).click();
+  await expect(estimate).toContainText("3 questions distinctes");
+  await page.getByText("Voir mon bilan").click();
+  await page.reload();
+  await expect(first).toContainText("3 questions");
+  await expect(suggestion).toHaveAttribute("href", /lesson=assignment/);
+  await first.locator("summary").click();
+  await expect(first).toContainText("2 sur 3");
+  for (const width of [1366, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(panel).toBeVisible();
+    expect(
+      await page.locator("body").evaluate((e) => e.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    if (process.env.CAPTURE_MASTERY)
+      await panel.screenshot({
+        path: "test-results/mastery-" + width + ".png",
+      });
+  }
 });

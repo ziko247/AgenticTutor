@@ -117,13 +117,16 @@ function SkillRow({ skill }: { skill: Skill }) {
             premier repère.
           </p>
         )}
-        <p>
-          {skill.assisted}{" "}
-          {skill.assisted === 1
-            ? "question avec aide écartée du calcul"
-            : "questions avec aide écartées du calcul"}{" "}
-          · {skill.hints} {skill.hints === 1 ? "indice reçu" : "indices reçus"}
-        </p>
+        {(skill.assisted > 0 || skill.hints > 0) && (
+          <p>
+            {skill.assisted}{" "}
+            {skill.assisted === 1
+              ? "question avec aide écartée du calcul"
+              : "questions avec aide écartées du calcul"}{" "}
+            · {skill.hints}{" "}
+            {skill.hints === 1 ? "indice reçu" : "indices reçus"}
+          </p>
+        )}
       </div>
     </details>
   );

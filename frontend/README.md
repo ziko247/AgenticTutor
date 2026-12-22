@@ -59,6 +59,10 @@ Sur le tableau de bord, « Continuer mon apprentissage » rouvre la dernière le
 
 Le texte de l’introduction est dans [le JSON du niveau 1](../content/curricula/python/level-1/introduction.json). La [fiche InseeFrLab](../content/sources/inseefrlab/README.md) indique le fichier d’origine, la révision et la licence du support.
 
+## Bilan par notion
+
+Sur `/dashboard#mastery`, [MasteryOverview](src/features/lessons/mastery.tsx) affiche les estimations renvoyées par FastAPI et conserve un accès séparé à la reprise. Une leçon met à jour son estimation après une réponse évaluée. Les ancres de navigation entre leçons sont gérées par Next.js pour éviter un défilement vers la leçon précédente. Lancer `npm.cmd run test:e2e -- tests/flows.spec.ts -g "Python mastery"` avec les services locaux démarrés.
+
 ## Organisation
 
 - `src/app/` : routes, metadata, layout et page introuvable.
@@ -94,6 +98,6 @@ Pour lancer la version optimisée : `npm run build`, puis `npm start`. Ne pas ut
 
 ## À développer
 
-Le tutorat des autres leçons, les exercices adaptatifs et le bilan par notion restent à construire. Les banques du diagnostic doivent être validées pédagogiquement. La confirmation obligatoire d’e-mail et le SMTP hébergé restent à valider avant déploiement.
+Le bilan et la recommandation restent à étendre au-delà des six leçons Python. Les banques du diagnostic doivent être validées pédagogiquement. La confirmation obligatoire d’e-mail et le SMTP hébergé restent à valider avant déploiement.
 
 La landing présente la vision du produit. Les exemples de code sont prédéfinis et ne sont pas exécutés. Lenis respecte la préférence de réduction des animations.

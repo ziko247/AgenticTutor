@@ -116,7 +116,6 @@ def test_practice_identity_revision_and_server_grading(monkeypatch):
     assert client.post(path, json=data).status_code == 401
     client.app.dependency_overrides[identity] = uuid4
     monkeypatch.setattr("app.api.lessons.db", lambda request: None)
-    monkeypatch.setattr("app.api.lessons.load_evidence", lambda *args: [])
     monkeypatch.setattr("app.api.lessons.has_python_lessons", lambda db, user: True)
     monkeypatch.setattr("app.api.lessons.load_context", lambda *args: None)
     assert client.post(path, json=data).status_code == 409
@@ -134,7 +133,8 @@ def test_practice_identity_revision_and_server_grading(monkeypatch):
     assert client.post(path, json={**data, "item": "v1-print-2"}).status_code == 409
     recorded = []
     monkeypatch.setattr(
-        "app.api.lessons.record_practice", lambda db, user, e: recorded.append(e) or (3,)
+        "app.api.lessons.record_practice",
+        lambda db, user, e: recorded.append(e) or {"id": 3, "evidence": []},
     )
     assert client.post(path, json=data).json()["correct"]
     assert recorded[0]["reason"] == "unassisted" and "answer" not in recorded[0]

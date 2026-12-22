@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
 export function SmoothScroll() {
+  const lessonPage = usePathname() === "/dashboard/lessons";
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let lenis: Lenis | undefined;
@@ -14,7 +16,8 @@ export function SmoothScroll() {
       if (!preference.matches) {
         lenis = new Lenis({
           autoRaf: true,
-          anchors: true,
+          // Lenis ignores ?lesson= and would scroll the old lesson during navigation.
+          anchors: !lessonPage,
           allowNestedScroll: true,
           stopInertiaOnNavigate: true,
         });
@@ -27,7 +30,7 @@ export function SmoothScroll() {
       preference.removeEventListener("change", update);
       lenis?.destroy();
     };
-  }, []);
+  }, [lessonPage]);
 
   return null;
 }
