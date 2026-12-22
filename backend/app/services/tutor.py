@@ -8,13 +8,9 @@ from uuid import UUID
 import httpx
 
 from app.core.config import Settings
-from app.core.database import Database
 from app.llm.ollama import Suggestion, generate
-from app.pedagogy.adaptation import observed, recommend
-from app.pedagogy.conversion_tutor import acceptable
-from app.pedagogy.lesson_tutor import intervention
+from app.pedagogy.conversion_tutor import Plan, acceptable
 from app.rag.conversion import PASSAGES
-from app.repositories.tutor import load_context, record_help
 
 
 class Tutor:
@@ -36,28 +32,7 @@ class Tutor:
         self.recent.append((now, user_id))
         return True
 
-    def help(
-        self,
-        database: Database,
-        user_id: UUID,
-        revision: int,
-        question: str,
-        action: str,
-        lesson: str = "conversion",
-    ):
-        intro = lesson == "introduction"
-        row = (
-            {"checked": False, "style": "standard", "events": []}
-            if intro
-            else load_context(database, user_id, revision, lesson)
-        )
-        if not row:
-            return None
-        events = row["events"]
-        reason, count = observed(row, events)
-        repeated = count >= 2 and reason != "correct"
-        style = "guided" if repeated else row["style"]
-        plan = intervention(lesson, question, action, style, reason, repeated)
+    def respond(self, user_id: UUID, lesson: str, plan: Plan, question: str, style: str):
         start = monotonic()
         model = None
         tokens = None
@@ -87,45 +62,20 @@ class Tutor:
             finally:
                 self.busy.release()
 
-        reason = (
-            f"repeated_{lesson}"
-            if repeated and action == "hint" and plan.action == "example"
-            else reason or "request"
-        )
-        logged = (
-            None
-            if intro
-            else record_help(
-                database,
-                user_id,
-                revision,
-                {
-                    "lesson": lesson,
-                    "reason": reason,
-                    "action": plan.action,
-                    "sources": plan.sources,
-                    "outcome": outcome,
-                    "model": model,
-                    "tokens": tokens,
-                    "elapsed_ms": round((monotonic() - start) * 1000),
-                },
-            )
-        )
-        if not intro and not logged:
-            return None
-        event = {
-            "id": logged,
-            "item": None,
-            "kind": "help",
-            "outcome": outcome,
+        reply = {
             "action": plan.action,
-        }
-        return {
-            "practice": recommend(row, [event, *events]),
-            "action": plan.action,
-            "reason": reason,
             "explanation": plan.explanation,
             "question": followup,
             "outcome": outcome,
             "sources": [{"lesson": key, "text": PASSAGES[key]} for key in plan.sources],
         }
+        trace = {
+            "lesson": lesson,
+            "action": plan.action,
+            "sources": plan.sources,
+            "outcome": outcome,
+            "model": model,
+            "tokens": tokens,
+            "elapsed_ms": round((monotonic() - start) * 1000),
+        }
+        return reply, trace

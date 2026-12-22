@@ -212,8 +212,12 @@ test("Python tutor supports six lessons, revision and independent practice", asy
   await check("print( Bonjour ) # autre présentation");
   await expect(page.locator(".lesson-practice")).toHaveCount(0);
   await check("print(BonJour)");
-  await expect(page.locator(".lesson-practice")).toContainText(
-    "Cette difficulté revient",
+  await expect(page.locator(".lesson-step")).toContainText(
+    "Deux programmes différents",
+  );
+  await expect(page.locator(".lesson-step a")).toHaveAttribute(
+    "href",
+    "#lesson-chat",
   );
   expect((await ask("Un indice")).action).toBe("example");
   const task = page.locator(".lesson-practice");
@@ -1451,4 +1455,51 @@ test("Python mastery tracks fresh answers and an optional prerequisite", async (
         path: "test-results/mastery-" + width + ".png",
       });
   }
+});
+
+test("Python orchestration explains a prerequisite and keeps the student in control", async ({
+  page,
+}) => {
+  await completePythonBeginner(page, 1);
+  const path = "/dashboard/lessons?lesson=conversion";
+  await page.goto(path);
+  const code = page.getByLabel("Votre code Python");
+  const step = page.getByRole("complementary", { name: "Étape proposée" });
+  const link = step.getByRole("link");
+  async function check(program: string) {
+    await code.fill(program);
+    await page.getByRole("button", { name: "Vérifier mon code" }).click();
+    await expect(step).toBeVisible();
+  }
+  const original = "places = 5\nprint(places + 2)";
+  await check(original);
+  await expect(link).toHaveAttribute(
+    "href",
+    "/dashboard/lessons?lesson=input#explanation",
+  );
+  for (const width of [1366, 375]) {
+    await page.setViewportSize({ width, height: 860 });
+    expect(
+      await page.locator("body").evaluate((e) => e.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    if (process.env.CAPTURE_STEPS)
+      await step.screenshot({ path: "test-results/step-" + width + ".png" });
+  }
+  await step.getByRole("button", { name: "Masquer la suggestion" }).click();
+  await expect(step).toHaveCount(0);
+  await page.reload();
+  await link.click();
+  await expect(page).toHaveURL(/lesson=input#explanation/);
+  await page.goto(path);
+  await expect(code).toHaveValue(original);
+  await check("places = input()\nprint(places + 2)");
+  await expect(link).toHaveAttribute("href", "#lesson-chat");
+  await check("places = input()\nprint(places + 2)\nprint(9)");
+  await expect(link).toHaveAttribute("href", "#exercise");
+  await page.goto("/dashboard/lessons?lesson=print");
+  await check('print("Bonjour")');
+  await expect(link).toHaveAttribute("href", "#quiz");
+  await link.click();
+  await page.getByRole("radio").first().check();
+  await expect(link).toHaveAttribute("href", "/dashboard#mastery");
 });

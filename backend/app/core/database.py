@@ -7,7 +7,7 @@ from psycopg_pool import ConnectionPool
 
 from app.core.config import Settings
 
-SCHEMA_VERSION = 12
+SCHEMA_VERSION = 13
 
 
 class Database:

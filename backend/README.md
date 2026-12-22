@@ -2,6 +2,10 @@
 
 FastAPI fournit les sondes de santé, les routes de profil et le diagnostic persistant. PostgreSQL local contient le schéma privé, les rôles limités et les questionnaires versionnés. Après envoi d’un diagnostic noté, FastAPI renvoie les bonnes réponses de la version passée et refuse toute modification des réponses soumises. Le tuteur Python utilise Ollama sur le même poste.
 
+## Orchestration des leçons (F04 à F07 et F15)
+
+La [phase 4](../evaluation/phase-4.md) ajoute la table privée `lesson_decisions` via `20261222000100_lesson_decisions.sql`. [L’orchestrateur](app/orchestration/lesson.py) renvoie avec la progression, l’aide et la prédiction un champ `step` qui contient `action`, `reason`, `target` et `explanation`, ou vaut `null`. Le serveur écrit la décision dans la transaction de l’événement. Si le contexte change pendant une génération, la réponse est écartée avec HTTP 409. Aucun service supplémentaire à installer.
+
 ## Suivi de maîtrise (F04, F07, F11, F13)
 
 `GET /api/v1/me/lessons/mastery` exige le même compte Python niveau 1 que les leçons. Le serveur renvoie six estimations, la suggestion et les données de reprise. Le code et les événements bruts restent côté serveur pour cette route. Les réponses de progression et de prédiction renvoient l’estimation de la leçon après une activité enregistrée. Le calcul reprend les événements du schéma 12 et ne demande ni migration ni modèle Ollama. Voir [les paramètres et le protocole](../evaluation/phase-3.md).
@@ -20,7 +24,7 @@ Les variables facultatives de `.env.example` contrôlent l’activation, le mod�
 
 ## Progression des leçons Python (F10, F13)
 
-Sur une base existante, appliquer `npx.cmd --no-install supabase migration up --local` à la racine puis redémarrer FastAPI. La sonde de disponibilité attend le schéma 12.
+Sur une base existante, appliquer `npx.cmd --no-install supabase migration up --local` à la racine puis redémarrer FastAPI et Next.js. La sonde de disponibilité attend le schéma 13.
 
 `GET /api/v1/me/lessons/progress` renvoie les leçons visitées du compte, de la plus récente à la plus ancienne. `PUT` sur la même route reçoit `lesson`, `code`, `checked`, `answer` (indice ou `null`), `section`, `caret` et `revision`. Ces routes exigent une session et le niveau 1 de Python. Les lignes de `app_private.lesson_progress` sont isolées par RLS. Une révision inférieure ou égale à celle en base donne HTTP 409.
 

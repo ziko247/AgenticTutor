@@ -73,6 +73,11 @@ La landing décrit désormais le produit cible au présent à la demande explici
 
 ## Pendant l’implémentation
 
+À chaque phase, livrer les deux documents suivants en français avant de déclarer la phase terminée.
+
+- Créer `evaluation/phase-N.md` sur le modèle de [la phase 3](evaluation/phase-3.md). Inclure l’objectif, un exemple à reproduire, les données et les choix techniques, les règles ou calculs, les tests réellement exécutés, leurs résultats et les limites. Distinguer scénarios synthétiques et mesures auprès d’étudiants. Ajouter le lien dans `evaluation/README.md`.
+- Actualiser [GUIDE_DU_CODE.md](GUIDE_DU_CODE.md) pour la soutenance. Pour chaque fonctionnalité et concept, indiquer le rôle, le fichier, le symbole et un lien vers sa définition avec `#L<numéro>`. Suivre le trajet interface, API, décision, données et tests quand il existe. Vérifier aussi les références des phases précédentes après formatage avec `python evaluation/runners/check_code_guide.py` depuis la racine. Corriger les références déplacées.
+
 - Réaliser une petite tranche fonctionnelle liée à un critère de recette.
 - Documenter les décisions retenues et les commandes réellement exécutables.
 - À chaque évolution du projet, vérifier si les instructions de lancement du README racine ou des guides concernés doivent changer ; les maintenir exactes et à jour, y compris prérequis, services, variables, ports et commandes.
@@ -127,6 +132,8 @@ Lenis est initialisé dans frontend/src/components/smooth-scroll.tsx depuis le l
 
 ## État actuel : diagnostic connecté
 
+Phase 4, F04 à F07 et F15. L’[orchestrateur](backend/app/orchestration/lesson.py) réunit le correcteur, le suivi bayésien et la sélection de l’activité. [La règle de décision](backend/app/pedagogy/routing.py) propose une seule suite facultative. Conserver l’écriture atomique des décisions et des événements, la vérification du contexte après génération et le choix de l’étudiant. Voir [le bilan](evaluation/phase-4.md).
+
 F02, F08–F10, Leçons Python : un diagnostic Python terminé au niveau 1 ouvre `/dashboard/lessons`. « Premiers programmes » propose « Afficher un message » (`?lesson=print`), « Donner un nom à une valeur » (`?lesson=assignment`) et « Calculer avec des variables » (`?lesson=arithmetic`). « Texte et interaction » poursuit avec `strings`, `input` et `conversion`. Contenus sous `content/curricula/python/level-1/`, sommaire dans `frontend/src/features/lessons/curriculum.ts` et correction dans `backend/app/pedagogy/python_lessons.py`. Les exemples de saisie sont simulés. F13, reprise du chapitre. La page appelle `PUT /dashboard/lessons/progress` qui transmet le brouillon à FastAPI (`GET` et `PUT /api/v1/me/lessons/progress`). L’API vérifie le code sans l’exécuter et contrôle le QCM. Une leçon terminée le reste en cas de révision. Le tableau de bord reprend la dernière leçon inachevée à la section enregistrée. Conserver les tests de cohérence du corrigé et du QCM. L’introduction accepte également les questions générales.
 
 F05 à F07, F09 et F15, phase 2. Lire `GUIDE_DU_CODE.md`. Le panneau `tutor-panel.tsx` utilise `POST /dashboard/lessons/tutor` relayé vers `/api/v1/me/lessons/tutor`. Les six extraits relus sont dans `tutor-sources.json`. `app/pedagogy/lesson_tutor.py` choisit l’aide et `adaptation.py` propose les prédictions de `practice.json`. Le serveur vérifie la réponse via `POST /api/v1/me/lessons/practice`. Ollama utilise `qwen3.5:4b` et `lessons_v4.txt` pour la question de réflexion. Préserver le repli sans génération et la séparation entre modèle et verdict. Les événements restent dans `app_private.lesson_events` sous RLS. Une sauvegarde seule ne compte pas comme essai. Conserver les essais du pilote de conversion dans `evaluation/phase-1.md`.
@@ -162,4 +169,4 @@ F02/F03, Python v1 : après six réponses de contexte, FastAPI et PostgreSQL peu
 
 Appliquer les migrations avec npx.cmd --no-install supabase migration up --local après db:start sur une base existante, puis redémarrer FastAPI et Next.js. Ne pas utiliser db:reset : il efface les données locales. Voir README.md pour le lancement complet.
 
-La récupération de mot de passe exige un échange PKCE de récupération et un cookie signé lié à la session. La commande tools.configure_auth crée AUTH_RECOVERY_SECRET en local. La sonde de disponibilité exige le schéma 12 (`20261221000200_lesson_adaptation.sql`).
+La récupération de mot de passe exige un échange PKCE de récupération et un cookie signé lié à la session. La commande tools.configure_auth crée AUTH_RECOVERY_SECRET en local. La sonde de disponibilité exige le schéma 13 (`20261222000100_lesson_decisions.sql`).

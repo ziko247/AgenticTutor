@@ -8,6 +8,8 @@ AgenticTutor est un projet de fin d’année. Le tuteur local adapte ses indices
 
 [Guide du code par fonctionnalité](GUIDE_DU_CODE.md) · Écrans, API, décisions du tuteur, schéma et tests.
 
+**Rapports** · [Phase 1 – Tuteur local](evaluation/phase-1.md) · [Phase 2 – Adaptation en séance](evaluation/phase-2.md) · [Phase 3 – Suivi bayésien](evaluation/phase-3.md) · [Phase 4 – Orchestration](evaluation/phase-4.md)
+
 ## Aperçu de l’application
 
 ### Accueil
@@ -129,9 +131,11 @@ Pour arrêter le projet, faites `Ctrl+C` dans les terminaux 2 et 3, puis exécut
 
 ## 4. Avancement du projet
 
-**Parcours disponible.** À son premier accès, l’étudiant choisit un langage dans le diagnostic et répond à six questions de contexte. En Python, le débutant complet peut commencer au niveau 1 sans note technique. Les autres profils passent cinq questions communes puis cinq adaptées. Le serveur attribue le niveau selon la note. Les neuf autres langages conservent leur questionnaire fixe et leur note sur 20. La pile locale `agentictutor-main` utilise le schéma 12. Sur une base existante, lancer `npx.cmd --no-install supabase migration up --local` à la racine et redémarrer FastAPI et Next.js.
+**Parcours disponible.** À son premier accès, l’étudiant choisit un langage dans le diagnostic et répond à six questions de contexte. En Python, le débutant complet peut commencer au niveau 1 sans note technique. Les autres profils passent cinq questions communes puis cinq adaptées. Le serveur attribue le niveau selon la note. Les neuf autres langages conservent leur questionnaire fixe et leur note sur 20. La pile locale `agentictutor-main` utilise le schéma 13 (`20261222000100_lesson_decisions.sql`). Sur une base existante, lancer `npx.cmd --no-install supabase migration up --local` à la racine et redémarrer FastAPI et Next.js.
 
 **Parcours à construire.** Le diagnostic et les corrections utilisent des règles. La sauvegarde conserve le dernier brouillon de chaque leçon. Les estimations du pilote devront être calibrées et évaluées avec des étudiants. Les chapitres suivants, les exercices progressifs et le test de passage restent à concevoir et à valider avec l’encadrant. L’étudiant pourra demander le test de passage ou suivre la recommandation du tuteur.
+
+**Quelle étape essayer ensuite ?** Dans les six leçons, le serveur associe l’erreur observée à la notion concernée, tient compte des premiers essais et propose une suite. L’étudiant peut suivre le conseil ou continuer librement. Le [rapport de phase 4](evaluation/phase-4.md) montre comment retrouver le motif d’une décision.
 
 **Mes acquis en Python.** Le [bilan du tableau de bord](http://127.0.0.1:3000/dashboard#mastery) estime la maîtrise de six notions par suivi bayésien (BKT). Il affiche les premières réponses autonomes, leur taux de réussite et la date de la dernière observation. Une suggestion tient compte des prérequis et des questions disponibles. La reprise de la leçon reste indépendante. Les paramètres sont expérimentaux. [Comprendre le calcul et comparer les prévisions](evaluation/phase-3.md).
 
@@ -163,6 +167,7 @@ Les cases cochées correspondent au parcours vérifié en local. Le détail des 
 - [x] F05, F06, F09 et F15 — tester le tuteur local sur la conversion en entier, afficher les extraits du cours et changer d’exemple après deux essais distincts présentant la même erreur.
 - [x] F05 à F07, F09 et F15 — étendre le tuteur aux six leçons Python, proposer une étape plus simple puis un nouveau cas, conserver les réponses évaluées et vérifier la reprise.
 - [x] F04, F07, F11 et F13 — afficher les estimations et les observations des six leçons Python, proposer une activité avec ses prérequis et comparer deux modèles sur des parcours synthétiques.
+- [x] F04 à F07 et F15 — relier les décisions des six leçons Python au correcteur, à la maîtrise et aux activités, expliquer la suite et enregistrer la décision avec son événement.
 - [ ] Calibrer les paramètres du suivi et mesurer l’effet pédagogique avec des étudiants.
 - [ ] Enregistrer les séances et les observations, afficher les progrès et proposer la suite. Borner les appels au modèle et mesurer les erreurs, la latence et les coûts (F11 à F13, F15).
 - [ ] Ajouter les permissions de gestion, le signalement et les demandes d’accès ou de suppression des données. Vérifier la confirmation d’e-mail, les quotas, la résistance aux consignes malveillantes et la restauration avant déploiement (F01, F16, F17).

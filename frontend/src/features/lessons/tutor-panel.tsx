@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import type { Feedback, Practice } from "./progress";
+import type { Feedback, Practice, Step } from "./progress";
 import { lessons } from "./curriculum";
 import { inlineCode } from "./inline-code";
 
@@ -21,6 +21,7 @@ type Reply = {
   sources: { lesson: string; text: string }[];
   outcome: string;
   practice: Practice | null;
+  step: Step | null;
 };
 
 export function TutorPanel({
@@ -32,7 +33,7 @@ export function TutorPanel({
   feedback,
 }: {
   lesson: string;
-  onPractice?: (task: Practice | null) => void;
+  onPractice?: (task: Practice | null, step: Step | null) => void;
   owner: string;
   revision: number;
   saved: boolean;
@@ -71,7 +72,7 @@ export function TutorPanel({
       const data: Reply = await result.json();
       if (!abort.signal.aborted) {
         setReply(data);
-        onPractice?.(data.practice);
+        onPractice?.(data.practice, data.step);
       }
     } catch {
       if (!abort.signal.aborted)

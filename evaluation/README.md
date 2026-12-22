@@ -2,11 +2,17 @@
 
 Le [bilan de la phase 1](phase-1.md) décrit les essais de développement. Les lots finaux restent à constituer.
 
+### Phase 4 · Orchestration pédagogique
+
+Le [rapport de phase 4](phase-4.md) suit une décision depuis l’erreur de code jusqu’à la suggestion affichée et à sa trace en base. Le [guide de soutenance](../GUIDE_DU_CODE.md) relie les concepts aux définitions. Après chaque phase, lancer `python evaluation/runners/check_code_guide.py` à la racine pour contrôler les liens et les numéros de ligne.
+
 ### Phase 3 · Suivi des connaissances
 
 Le [protocole de phase 3](phase-3.md) décrit les premières réponses retenues, les paramètres BKT et la comparaison avec le taux de réussite. Lancer `python ../evaluation/runners/compare_mastery.py` depuis `backend/` avec le `PYTHONPATH` du projet. Le script utilise uniquement des parcours synthétiques.
 
 ### Phase 2 · Adaptation en séance
+
+Le [rapport de phase 2](phase-2.md) reprend le cas des guillemets et les critères de passage à une question de transfert.
 
 Dans `backend/`, utiliser l’environnement du projet et la pile Supabase locale de test. Lancer `python -m pytest tests/unit/test_adaptation.py tests/integration/test_lesson_events.py --run-integration -q`. Depuis `frontend/`, lancer `npm.cmd run test:e2e -- tests/flows.spec.ts -g "Python tutor"` avec les services démarrés et `CHROME_PATH` défini si nécessaire.
 

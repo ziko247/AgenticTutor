@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Practice } from "./progress";
+import type { Practice, Step } from "./progress";
 import type { Skill } from "./mastery";
 
 export function PracticePanel({
@@ -17,7 +17,7 @@ export function PracticePanel({
   task: Practice;
   revision: number;
   saved: boolean;
-  onChange: (task: Practice | null, skill: Skill) => void;
+  onChange: (task: Practice | null, skill: Skill, step: Step | null) => void;
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -59,7 +59,7 @@ export function PracticePanel({
       }
       if (!result.ok) throw new Error();
       const data = await result.json();
-      if (active.current) onChange(data.practice, data.mastery);
+      if (active.current) onChange(data.practice, data.mastery, data.step);
     } catch {
       setError(
         "Impossible de vérifier votre réponse. Réessayez dans un instant.",
@@ -78,16 +78,6 @@ export function PracticePanel({
             : "Pour progresser"}
       </strong>
       <p>{task.message}</p>
-      {task.mode === "example" && (
-        <a className="text-link" href="#lesson-chat">
-          Voir le tuteur
-        </a>
-      )}
-      {task.mode === "retry" && (
-        <a className="text-link" href="#explanation">
-          Revoir l’explication
-        </a>
-      )}
       {task.item && (
         <form
           onSubmit={(e) => {

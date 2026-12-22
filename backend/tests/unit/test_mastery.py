@@ -139,7 +139,7 @@ def test_mastery_endpoint_account_and_payload(monkeypatch):
     assert client.get(path).status_code == 403
     monkeypatch.setattr("app.api.lessons.has_python_lessons", lambda db, user: user == uid)
     monkeypatch.setattr(
-        "app.api.lessons.load_progress",
+        "app.orchestration.lesson.load_progress",
         lambda db, user: [
             {
                 "lesson": "print",

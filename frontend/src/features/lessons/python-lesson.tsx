@@ -1,13 +1,13 @@
 "use client";
 
 import { useLessonProgress } from "./use-lesson-progress";
-import type { Lesson } from "./curriculum";
+import { lessons, type Lesson } from "./curriculum";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { PracticePanel } from "./practice-panel";
 import { TutorPanel } from "./tutor-panel";
 import type { LessonStyle } from "./styles";
-import type { Progress } from "./progress";
+import type { Progress, Step } from "./progress";
 import { inlineCode } from "./inline-code";
 
 const feedbackLabels = {
@@ -57,6 +57,45 @@ function GuidedExample({ lesson }: { lesson: Lesson }) {
   );
 }
 
+function SuggestedStep({ step }: { step: Step }) {
+  const [hidden, setHidden] = useState(false);
+  // Review and transfer already have an interactive prompt in PracticePanel.
+  if (hidden || step.action === "review" || step.action === "transfer")
+    return null;
+  const target = lessons.find(({ id }) => id === step.target);
+  if (!target) return null;
+  const [href, label] = {
+    hint: ["#lesson-chat", "Demander un indice au tuteur"],
+    example: ["#lesson-chat", "Demander un exemple au tuteur"],
+    clarify: ["#exercise", "Relire la consigne"],
+    prerequisite: [
+      `/dashboard/lessons?lesson=${target.id}#explanation`,
+      `Revoir « ${target.title} »`,
+    ],
+    retry: ["#lesson-code", "Reprendre mon code"],
+    quiz: ["#quiz", "Passer à la vérification"],
+    revisit: ["#example", "Revoir l’exemple guidé"],
+    advance: ["/dashboard#mastery", "Consulter la suite du parcours"],
+  }[step.action];
+  return (
+    <aside className="lesson-step" aria-label="Étape proposée">
+      <p>{step.explanation}</p>
+      <div>
+        <a href={href} className="text-link">
+          {label}
+        </a>
+        <button
+          type="button"
+          aria-label="Masquer la suggestion"
+          onClick={() => setHidden(true)}
+        >
+          Masquer
+        </button>
+      </div>
+    </aside>
+  );
+}
+
 export function PythonLesson({
   lesson,
   style,
@@ -78,6 +117,8 @@ export function PythonLesson({
     setMastery,
     practice,
     setPractice,
+    step,
+    setStep,
     openSolution,
     revision,
     answer,
@@ -100,7 +141,10 @@ export function PythonLesson({
           <TutorPanel
             key={attempt}
             lesson={lesson.id}
-            onPractice={setPractice}
+            onPractice={(task, next) => {
+              setPractice(task);
+              setStep(next);
+            }}
             owner={owner}
             revision={revision}
             saved={state === "saved"}
@@ -135,6 +179,7 @@ export function PythonLesson({
           <label className="lesson-draft">
             Votre code Python
             <textarea
+              id="lesson-code"
               name="code"
               maxLength={500}
               ref={editor}
@@ -177,7 +222,7 @@ export function PythonLesson({
           </div>
         </form>
         <div aria-live="polite">
-          {practice && (
+          {practice && practice.mode !== "example" && (
             <PracticePanel
               key={practice.item ?? practice.mode}
               task={practice}
@@ -185,10 +230,17 @@ export function PythonLesson({
               owner={owner}
               revision={revision}
               saved={state === "saved"}
-              onChange={(task, skill) => {
+              onChange={(task, skill, next) => {
                 setPractice(task);
+                setStep(next);
                 setMastery(skill);
               }}
+            />
+          )}
+          {step && (
+            <SuggestedStep
+              key={`${step.reason}-${step.target}-${attempt}`}
+              step={step}
             />
           )}
         </div>

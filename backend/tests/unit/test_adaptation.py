@@ -1,3 +1,4 @@
+from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
@@ -115,9 +116,9 @@ def test_practice_identity_revision_and_server_grading(monkeypatch):
     data = {"lesson": "print", "revision": 2, "item": "v1-print-1", "answer": "Bus 8"}
     assert client.post(path, json=data).status_code == 401
     client.app.dependency_overrides[identity] = uuid4
-    monkeypatch.setattr("app.api.lessons.db", lambda request: None)
+    monkeypatch.setattr("app.api.lessons.db", lambda request: MagicMock())
     monkeypatch.setattr("app.api.lessons.has_python_lessons", lambda db, user: True)
-    monkeypatch.setattr("app.api.lessons.load_context", lambda *args: None)
+    monkeypatch.setattr("app.orchestration.lesson.load_context", lambda *args: None)
     assert client.post(path, json=data).status_code == 409
     assert client.post(path, json={**data, "correct": True}).status_code == 422
     row = {
@@ -129,12 +130,15 @@ def test_practice_identity_revision_and_server_grading(monkeypatch):
             event(1, "help"),
         ],
     }
-    monkeypatch.setattr("app.api.lessons.load_context", lambda *args: row)
+    monkeypatch.setattr("app.orchestration.lesson.load_context", lambda *args: row)
     assert client.post(path, json={**data, "item": "v1-print-2"}).status_code == 409
+    monkeypatch.setattr("app.orchestration.lesson.still_current", lambda *args: True)
+    monkeypatch.setattr("app.orchestration.lesson.history", lambda *args: row["events"])
+    monkeypatch.setattr("app.orchestration.lesson.load_evidence", lambda *args: [])
     recorded = []
     monkeypatch.setattr(
-        "app.api.lessons.record_practice",
-        lambda db, user, e: recorded.append(e) or {"id": 3, "evidence": []},
+        "app.orchestration.lesson.record_practice",
+        lambda db, user, e: recorded.append(e) or 3,
     )
     assert client.post(path, json=data).json()["correct"]
     assert recorded[0]["reason"] == "unassisted" and "answer" not in recorded[0]

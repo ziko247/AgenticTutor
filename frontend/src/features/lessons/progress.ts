@@ -24,7 +24,25 @@ export type Practice = {
   input?: string | null;
 };
 
+export type Step = {
+  action:
+    | "clarify"
+    | "hint"
+    | "example"
+    | "prerequisite"
+    | "retry"
+    | "quiz"
+    | "revisit"
+    | "advance"
+    | "review"
+    | "transfer";
+  reason: string;
+  target: string;
+  explanation: string;
+};
+
 export type Progress = Draft & {
+  step: Step | null;
   mastery: Skill | null;
   practice: Practice | null;
   completed: boolean;

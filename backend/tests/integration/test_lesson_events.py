@@ -3,6 +3,8 @@ from pathlib import Path
 import psycopg
 import pytest
 
+from app.api.lessons import Draft, HelpRequest
+from app.orchestration import lesson
 from app.repositories.tutor import history, load_evidence
 
 pytestmark = pytest.mark.integration
@@ -55,3 +57,94 @@ def test_development_metrics(database, students):
             ("conversion", "retry_with_support", 1, 1),
             ("conversion", "transfer_unassisted", 1, 1),
         ]
+
+
+def test_decision_trace_and_late_reply(database, students, monkeypatch):
+    a, b = students
+    draft = Draft(
+        lesson="strings",
+        code='ville="Rabat"\nprint("Cap sur"+ville)',
+        checked=True,
+        section="exercise",
+        caret=0,
+        answer=None,
+        revision=1,
+        submit=True,
+    )
+    assert lesson.submit(database, a, draft)["step"].action == "hint"
+    draft.revision = 2
+    draft.code = 'ville="Rabat"\nprint("Cap  sur "+ville)'
+    assert lesson.submit(database, a, draft)["step"].action == "example"
+    draft.revision = 3
+    draft.submit = False
+    lesson.submit(database, a, draft)
+    row = next(r for r in lesson.progress(database, a) if r["lesson"] == "strings")
+    assert row["step"].action == "example"
+    with database.transaction_for(a) as conn:
+        row.update(
+            style="standard",
+            events=history(conn, a, "strings"),
+            evidence=load_evidence(conn, a, "strings"),
+        )
+    monkeypatch.setattr(lesson, "load_context", lambda *_: row)
+
+    class SlowTutor:
+        def respond(self, *args):
+            draft.revision = 4
+            draft.submit = True
+            draft.code = 'ville="Rabat"\nprint("Cap sur "+ville)'
+            assert lesson.submit(database, a, draft)["step"].action == "transfer"
+            return {}, {}
+
+    assert (
+        lesson.ask(
+            database, a, HelpRequest(lesson="strings", action="hint", revision=3), SlowTutor()
+        )
+        is None
+    )
+    query = """SELECT d.action,d.observations,d.item FROM app_private.lesson_decisions d
+             JOIN app_private.lesson_events e ON e.id=d.event_id WHERE e.lesson='strings'
+             ORDER BY event_id"""
+    with database.transaction_for(a) as conn:
+        assert conn.execute(query).fetchall() == [
+            ("hint", 1, None),
+            ("example", 1, None),
+            ("transfer", 1, "v1-strings-1"),
+        ]
+        assert len(history(conn, a, "strings")) == 3
+        other = conn.execute(
+            """INSERT INTO app_private.lesson_events (user_id,lesson,revision,kind,reason)
+            VALUES (%s,'strings',5,'solution','opened') RETURNING id""",
+            (a,),
+        ).fetchone()[0]
+    with database.transaction_for(b) as conn:
+        assert not conn.execute(query).fetchall()
+    with pytest.raises(psycopg.errors.InsufficientPrivilege), database.transaction_for(b) as conn:
+        conn.execute(
+            """INSERT INTO app_private.lesson_decisions
+        (event_id,policy_version,mastery_version,action,reason,target,observations)
+        VALUES (%s,'test','test','retry','test','strings',0)""",
+            (other,),
+        )
+
+
+def test_decision_failure_rolls_back_turn(database, students, monkeypatch):
+    def fail(*args):
+        raise RuntimeError("trace unavailable")
+
+    monkeypatch.setattr(lesson, "record_decision", fail)
+    draft = Draft(
+        lesson="arithmetic",
+        code="pages=12\nprint(17)",
+        checked=True,
+        section="exercise",
+        caret=0,
+        answer=None,
+        revision=1,
+        submit=True,
+    )
+    with pytest.raises(RuntimeError, match="trace unavailable"):
+        lesson.submit(database, students[1], draft)
+    with database.transaction_for(students[1]) as conn:
+        assert not history(conn, students[1], "arithmetic")
+    assert not any(r["lesson"] == "arithmetic" for r in lesson.progress(database, students[1]))

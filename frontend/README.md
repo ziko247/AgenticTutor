@@ -96,6 +96,10 @@ npm.cmd run test:e2e
 
 Pour lancer la version optimisée : `npm run build`, puis `npm start`. Ne pas utiliser un serveur dev et un build simultanément dans le même dossier lors d'un déploiement.
 
+## Suggestion dans la leçon (F06 et F07)
+
+Dans les six leçons, [PythonLesson](src/features/lessons/python-lesson.tsx) affiche la proposition de FastAPI sous le résultat du code. L’étudiant peut masquer le lien ou poursuivre librement. Une prédiction se présente directement dans [PracticePanel](src/features/lessons/practice-panel.tsx). Les règles restent côté serveur. Voir [la démonstration de phase 4](../evaluation/phase-4.md). Après passage au schéma 13 et démarrage des services, lancer `npm.cmd run test:e2e -- tests/flows.spec.ts -g "Python orchestration"`.
+
 ## À développer
 
 Le bilan et la recommandation restent à étendre au-delà des six leçons Python. Les banques du diagnostic doivent être validées pédagogiquement. La confirmation obligatoire d’e-mail et le SMTP hébergé restent à valider avant déploiement.
