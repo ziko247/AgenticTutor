@@ -8,7 +8,28 @@ const states = {
   developing: "À consolider",
   likely: "Acquis probable",
 };
-const formats = { check: "code", quiz: "QCM", transfer: "prédiction" };
+const formats = { check: "code", quiz: "QCM", transfer: "lecture de code" };
+const difficulties: Record<string, string> = {
+  missing_quotes: "Délimiter le texte avec des guillemets",
+  missing_print: "Afficher le résultat avec print",
+  literal: "Recopier le texte attendu",
+  assignment: "Affecter une valeur au bon nom",
+  variable: "Réutiliser le nom de la variable",
+  quoted_name: "Distinguer le nom de la variable de sa valeur",
+  initial_value: "Choisir la valeur de départ",
+  operands: "Choisir les termes du calcul",
+  prefix: "Vérifier le début du message et les espaces",
+  missing_input: "Lire une réponse avec input",
+  integer_operand: "Ajouter le bon entier",
+  missing_conversion: "Convertir la saisie en entier",
+  addition: "Combiner les deux termes avec +",
+};
+
+const sessionDate = new Intl.DateTimeFormat("fr-FR", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Africa/Casablanca",
+});
 export type Skill = {
   lesson: string;
   status: keyof typeof states;
@@ -20,8 +41,25 @@ export type Skill = {
   assisted: number;
   hints: number;
   updated_at: string | null;
+  timeline: {
+    form: keyof typeof formats;
+    correct: boolean;
+    estimate: number;
+    at: string;
+  }[];
 };
 export type Mastery = {
+  activity: {
+    sessions: number;
+    recent: {
+      start: string;
+      end: string;
+      lessons: string[];
+      attempts: number;
+      requests: number;
+    }[];
+    recurring: { lesson: string; reason: string; count: number }[];
+  };
   skills: Skill[];
   progress: { lesson: string; completed: boolean; section: string }[];
   recommendation: {
@@ -71,7 +109,41 @@ function Recommendation({
   );
 }
 
-function SkillRow({ skill }: { skill: Skill }) {
+function Sessions({ activity }: { activity: Mastery["activity"] }) {
+  if (!activity?.sessions) return null;
+  return (
+    <details className="mastery-method">
+      <summary>Mes séances ({activity.sessions})</summary>
+      <p>
+        Une nouvelle séance commence après 30 minutes sans activité enregistrée.
+        Voici les trois dernières au maximum, à l’heure de Casablanca.
+      </p>
+      <ol className="mastery-history">
+        {activity.recent.map((s) => (
+          <li key={s.start}>
+            <strong>
+              {sessionDate.formatRange(new Date(s.start), new Date(s.end))}
+            </strong>
+            <p>{s.lessons.map(title).join(" · ")}</p>
+            <p>
+              {s.attempts}{" "}
+              {s.attempts === 1 ? "réponse envoyée" : "réponses envoyées"} ·{" "}
+              {s.requests} {s.requests === 1 ? "demande" : "demandes"} d’aide
+            </p>
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
+function SkillRow({
+  skill,
+  recurring,
+}: {
+  skill: Skill;
+  recurring: Mastery["activity"]["recurring"];
+}) {
   const n = skill.observations;
   return (
     <details className="mastery-row">
@@ -94,12 +166,33 @@ function SkillRow({ skill }: { skill: Skill }) {
         </span>
       </summary>
       <div className="mastery-evidence">
+        {recurring.map(({ reason, count }) => (
+          <p key={reason}>
+            <strong>À revoir</strong> · {difficulties[reason]} ({count}{" "}
+            programmes distincts)
+          </p>
+        ))}
         {n > 0 && skill.updated_at ? (
           <>
             <p>
               {skill.successes} sur {n} au premier essai ({skill.success_rate}{" "}
               %). {skill.forms.map((f) => formats[f]).join(" · ")}
             </p>
+            {skill.timeline?.length > 0 && (
+              <ol
+                className="mastery-history"
+                aria-label="Évolution de la maîtrise"
+              >
+                {skill.timeline.map((point, i) => (
+                  <li key={i}>
+                    {sessionDate.format(new Date(point.at))} ·{" "}
+                    {formats[point.form]} ·{" "}
+                    {point.correct ? "réponse juste" : "erreur"} ·{" "}
+                    <strong>{point.estimate} %</strong>
+                  </li>
+                ))}
+              </ol>
+            )}
             <p>
               Dernière observation le{" "}
               <time dateTime={skill.updated_at}>
@@ -113,8 +206,8 @@ function SkillRow({ skill }: { skill: Skill }) {
           </>
         ) : (
           <p>
-            Une réponse autonome au code, au QCM ou à une prédiction donnera un
-            premier repère.
+            Pour obtenir un premier repère, essayez sans aide l’exercice de
+            programmation, le QCM ou la lecture de code.
           </p>
         )}
         {(skill.assisted > 0 || skill.hints > 0) && (
@@ -147,8 +240,17 @@ export function MasteryOverview({ profile }: { profile: Mastery }) {
       {profile.recommendation && (
         <Recommendation next={profile.recommendation} />
       )}
+      <Sessions activity={profile.activity} />
       {profile.skills.map((skill) => (
-        <SkillRow key={skill.lesson} skill={skill} />
+        <SkillRow
+          key={skill.lesson}
+          skill={skill}
+          recurring={
+            profile.activity?.recurring.filter(
+              (r) => r.lesson === skill.lesson,
+            ) ?? []
+          }
+        />
       ))}
       <details className="mastery-method">
         <summary>Comment lire ces estimations ?</summary>

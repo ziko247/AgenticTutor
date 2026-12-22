@@ -639,6 +639,17 @@
 .mastery-method summary {
   font-weight: 600;
 }
+.mastery-history {
+  list-style: decimal;
+  padding-inline-start: 1.5rem;
+  margin-block: 0.75rem;
+}
+.mastery-history li {
+  margin-block: 0.5rem;
+}
+.mastery-history li::marker {
+  color: var(--color-success);
+}
 .mastery-method p:last-child {
   padding-bottom: var(--space-md);
 }

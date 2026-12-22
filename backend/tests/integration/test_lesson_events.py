@@ -57,6 +57,8 @@ def test_development_metrics(database, students):
             ("conversion", "retry_with_support", 1, 1),
             ("conversion", "transfer_unassisted", 1, 1),
         ]
+        metrics = Path(__file__).resolve().parents[3] / "evaluation/runners/tutor_metrics.sql"
+        assert conn.execute(metrics.read_text()).fetchone()[2:4] == ("generated", 1)
 
 
 def test_decision_trace_and_late_reply(database, students, monkeypatch):
@@ -106,6 +108,12 @@ def test_decision_trace_and_late_reply(database, students, monkeypatch):
              JOIN app_private.lesson_events e ON e.id=d.event_id WHERE e.lesson='strings'
              ORDER BY event_id"""
     with database.transaction_for(a) as conn:
+        outcomes = Path(__file__).resolve().parents[3] / "evaluation/runners/decision_outcomes.sql"
+        assert [row[1:] for row in conn.execute(outcomes.read_text())] == [
+            ("example", 1, 1, 1),
+            ("hint", 1, 1, 0),
+            ("transfer", 1, 0, 0),
+        ]
         assert conn.execute(query).fetchall() == [
             ("hint", 1, None),
             ("example", 1, None),
@@ -119,6 +127,11 @@ def test_decision_trace_and_late_reply(database, students, monkeypatch):
         ).fetchone()[0]
     with database.transaction_for(b) as conn:
         assert not conn.execute(query).fetchall()
+        assert not conn.execute(outcomes.read_text()).fetchall()
+    assert lesson.overview(database, a)["activity"]["recurring"] == [
+        {"lesson": "strings", "reason": "prefix", "count": 2}
+    ]
+    assert lesson.overview(database, b)["activity"]["sessions"] == 0
     with pytest.raises(psycopg.errors.InsufficientPrivilege), database.transaction_for(b) as conn:
         conn.execute(
             """INSERT INTO app_private.lesson_decisions

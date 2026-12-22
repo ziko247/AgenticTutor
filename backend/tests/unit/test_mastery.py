@@ -86,6 +86,8 @@ def test_independent_evidence_can_recover_after_first_error():
     after = summarize("print", events + [extra, extra])
     assert after["observations"] == 3 and after["estimate"] > lower["estimate"]
     assert after["success_rate"] == 67
+    assert [p["estimate"] for p in after["timeline"]] == [15, 41, 83]
+    assert [p["form"] for p in after["timeline"]] == ["check", "quiz", "transfer"]
     assert summarize("print", [extra, *events])["estimate"] != after["estimate"]
 
 
@@ -158,3 +160,5 @@ def test_mastery_endpoint_account_and_payload(monkeypatch):
     assert len(data["skills"]) == 6 and data["skills"][0]["observations"] == 1
     assert all(s["estimate"] is None for s in data["skills"][1:])
     assert data["version"] == "python-bkt-v1"
+    assert data["activity"]["sessions"] == 1
+    assert "fingerprint" not in response.text

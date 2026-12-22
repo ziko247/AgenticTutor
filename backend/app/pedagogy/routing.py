@@ -75,7 +75,7 @@ def choose_step(row, events, feedback, task, skill):
             "revisit",
             "prediction_missed",
             lesson,
-            "La prédiction reste à revoir. Suivez chaque valeur dans l’exemple guidé.",
+            "Revoyez la lecture de code. Suivez chaque valeur dans l’exemple guidé.",
         )
     if feedback.status == "correct":
         if row.get("answer") != QUIZ_ANSWERS[lesson]:

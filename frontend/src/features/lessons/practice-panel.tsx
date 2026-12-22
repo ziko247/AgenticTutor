@@ -72,7 +72,7 @@ export function PracticePanel({
     <div className="lesson-practice">
       <strong>
         {task.mode === "transfer"
-          ? "À vous de prédire"
+          ? "Lecture de code"
           : task.mode === "review"
             ? "Une étape à la fois"
             : "Pour progresser"}
@@ -107,7 +107,7 @@ export function PracticePanel({
             />
           </label>
           <button className="button" disabled={!saved || pending}>
-            {pending ? "Vérification…" : "Vérifier ma prédiction"}
+            {pending ? "Vérification…" : "Vérifier ma réponse"}
           </button>
           {error && <p role="alert">{error}</p>}
         </form>

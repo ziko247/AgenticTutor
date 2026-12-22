@@ -8,7 +8,7 @@ AgenticTutor est un projet de fin d’année. Le tuteur local adapte ses indices
 
 [Guide du code par fonctionnalité](GUIDE_DU_CODE.md) · Écrans, API, décisions du tuteur, schéma et tests.
 
-**Rapports** · [Phase 1 – Tuteur local](evaluation/phase-1.md) · [Phase 2 – Adaptation en séance](evaluation/phase-2.md) · [Phase 3 – Suivi bayésien](evaluation/phase-3.md) · [Phase 4 – Orchestration](evaluation/phase-4.md)
+**Rapports** · [Phase 1 – Tuteur local](evaluation/phase-1.md) · [Phase 2 – Adaptation en séance](evaluation/phase-2.md) · [Phase 3 – Suivi bayésien](evaluation/phase-3.md) · [Phase 4 – Orchestration](evaluation/phase-4.md) · [Phase 5 – Séances et évaluation](evaluation/phase-5.md)
 
 ## Aperçu de l’application
 
@@ -137,7 +137,7 @@ Pour arrêter le projet, faites `Ctrl+C` dans les terminaux 2 et 3, puis exécut
 
 **Quelle étape essayer ensuite ?** Dans les six leçons, le serveur associe l’erreur observée à la notion concernée, tient compte des premiers essais et propose une suite. L’étudiant peut suivre le conseil ou continuer librement. Le [rapport de phase 4](evaluation/phase-4.md) montre comment retrouver le motif d’une décision.
 
-**Mes acquis en Python.** Le [bilan du tableau de bord](http://127.0.0.1:3000/dashboard#mastery) estime la maîtrise de six notions par suivi bayésien (BKT). Il affiche les premières réponses autonomes, leur taux de réussite et la date de la dernière observation. Une suggestion tient compte des prérequis et des questions disponibles. La reprise de la leçon reste indépendante. Les paramètres sont expérimentaux. [Comprendre le calcul et comparer les prévisions](evaluation/phase-3.md).
+**Mes acquis en Python.** Le [bilan du tableau de bord](http://127.0.0.1:3000/dashboard#mastery) estime la maîtrise de six notions par suivi bayésien (BKT). Ouvrez une notion pour voir comment chaque réponse autonome modifie son estimation et retrouver les erreurs répétées sur plusieurs programmes. « Mes séances » regroupe les activités du compte et détaille les trois dernières séances. Une pause de 30 minutes sépare deux séances. Une suggestion tient compte des prérequis et des questions disponibles. La reprise de la leçon reste indépendante. Les paramètres sont expérimentaux. [Comprendre le calcul et comparer les prévisions](evaluation/phase-3.md).
 
 **Tuteur local en français.** Ouvrez [les leçons Python](http://127.0.0.1:3000/dashboard/lessons). L’introduction accepte les questions sur les deux chapitres. Dans chaque leçon, FastAPI adapte l’aide aux dernières vérifications et cite les extraits validés. Ollama propose une question de réflexion. À la deuxième erreur similaire sur un code modifié, demandez un indice pour obtenir un autre exemple. Une courte prédiction permet ensuite de retravailler la difficulté. Après une réussite avec aide, un nouveau cas permet de vérifier le raisonnement sans indice. Seuls le code et le QCM déterminent la fin de la leçon.
 
@@ -169,7 +169,8 @@ Les cases cochées correspondent au parcours vérifié en local. Le détail des 
 - [x] F04, F07, F11 et F13 — afficher les estimations et les observations des six leçons Python, proposer une activité avec ses prérequis et comparer deux modèles sur des parcours synthétiques.
 - [x] F04 à F07 et F15 — relier les décisions des six leçons Python au correcteur, à la maîtrise et aux activités, expliquer la suite et enregistrer la décision avec son événement.
 - [ ] Calibrer les paramètres du suivi et mesurer l’effet pédagogique avec des étudiants.
-- [ ] Enregistrer les séances et les observations, afficher les progrès et proposer la suite. Borner les appels au modèle et mesurer les erreurs, la latence et les coûts (F11 à F13, F15).
+- [x] F11 à F13 et F15 — reconstituer les séances des six leçons, montrer les observations et les difficultés récurrentes, comparer les prévisions et mesurer les réponses du tuteur sur un lot synthétique.
+- [ ] Étendre les mesures à l’introduction, vérifier les quotas en charge et mesurer le coût complet par séance (F15, NF11).
 - [ ] Ajouter les permissions de gestion, le signalement et les demandes d’accès ou de suppression des données. Vérifier la confirmation d’e-mail, les quotas, la résistance aux consignes malveillantes et la restauration avant déploiement (F01, F16, F17).
 - [ ] Après le MVP, étudier les variantes d’exercices, la révision espacée, l’espace enseignant, l’exécution isolée de code, d’autres domaines et le vocal (F18 à F20 et extensions).
 

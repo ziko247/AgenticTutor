@@ -61,7 +61,7 @@ def load_evidence(conn, user_id: UUID, lesson: str | None = None):
     # Replay independently of the short-term tutor window, in the same transaction.
     with conn.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(
-            """SELECT lesson, kind, reason, action, outcome, item, created_at
+            """SELECT lesson, kind, reason, action, outcome, item, created_at, fingerprint
                  FROM app_private.lesson_events
                 WHERE user_id=%s AND (%s::text IS NULL OR lesson=%s) ORDER BY id""",
             (user_id, lesson, lesson),

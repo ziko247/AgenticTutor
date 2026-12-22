@@ -1,6 +1,7 @@
 """F05–F11, F15. One student action per turn. Never execute a suggested step automatically."""
 
 from app.pedagogy.adaptation import assistance, grade, observed, recommend, success_window
+from app.pedagogy.analytics import activity
 from app.pedagogy.conversion_tutor import Plan
 from app.pedagogy.lesson_tutor import intervention
 from app.pedagogy.mastery import VERSION, profile, summarize
@@ -40,7 +41,10 @@ def advance(conn, user_id, row, feedback, event_id):
 
 
 def progress(database, user_id):
-    rows = load_progress(database, user_id)
+    return evaluate_rows(load_progress(database, user_id))
+
+
+def evaluate_rows(rows):
     for row in rows:
         feedback = check_answer(row["lesson"], row["code"]) if row["checked"] else None
         row.update(evaluate(row, row.pop("events"), row.pop("evidence"), feedback))
@@ -49,11 +53,14 @@ def progress(database, user_id):
 
 
 def overview(database, user_id):
-    rows = progress(database, user_id)
+    rows = load_progress(database, user_id)
+    report = activity(rows)
+    evaluate_rows(rows)
     completed = {r["lesson"] for r in rows if r["completed"]}
     pending = {r["lesson"] for r in rows if r["practice"] and r["practice"].get("item")}
     return {
         **profile({r["lesson"]: r["mastery"] for r in rows}, completed, pending),
+        "activity": report,
         "progress": [{key: r[key] for key in ("lesson", "section", "completed")} for r in rows],
     }
 

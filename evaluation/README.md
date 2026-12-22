@@ -2,6 +2,10 @@
 
 Le [bilan de la phase 1](phase-1.md) décrit les essais de développement. Les lots finaux restent à constituer.
 
+### Phase 5 · Séances et évaluation
+
+Le [protocole et les résultats](phase-5.md) couvrent le regroupement des événements, la comparaison des prévisions, deux parcours rejoués et un audit du tuteur sur huit questions synthétiques.
+
 ### Phase 4 · Orchestration pédagogique
 
 Le [rapport de phase 4](phase-4.md) suit une décision depuis l’erreur de code jusqu’à la suggestion affichée et à sa trace en base. Le [guide de soutenance](../GUIDE_DU_CODE.md) relie les concepts aux définitions. Après chaque phase, lancer `python evaluation/runners/check_code_guide.py` à la racine pour contrôler les liens et les numéros de ligne.

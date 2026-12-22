@@ -1436,7 +1436,7 @@ test("Python mastery tracks fresh answers and an optional prerequisite", async (
   ).toHaveAttribute("href", /lesson=assignment/);
   await suggestion.click();
   await page.locator(".lesson-practice input").fill("Bus 8");
-  await page.getByRole("button", { name: "Vérifier ma prédiction" }).click();
+  await page.getByRole("button", { name: "Vérifier ma réponse" }).click();
   await expect(estimate).toContainText("3 questions distinctes");
   await page.getByText("Voir mon bilan").click();
   await page.reload();
@@ -1444,6 +1444,20 @@ test("Python mastery tracks fresh answers and an optional prerequisite", async (
   await expect(suggestion).toHaveAttribute("href", /lesson=assignment/);
   await first.locator("summary").click();
   await expect(first).toContainText("2 sur 3");
+  await expect(first).toContainText("lecture de code");
+  const evolution = first.getByRole("list", {
+    name: "Évolution de la maîtrise",
+  });
+  await expect(evolution.getByRole("listitem")).toContainText([
+    "15 %",
+    "41 %",
+    "83 %",
+  ]);
+  await expect(first).not.toContainText("programmes distincts");
+  await panel.getByText("Mes séances (1)").click();
+  await expect(
+    panel.getByText("5 réponses envoyées", { exact: false }),
+  ).toBeVisible();
   for (const width of [1366, 375]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(panel).toBeVisible();

@@ -31,6 +31,7 @@ def update(prior: float, form: str, correct: bool) -> float:
 
 def summarize(lesson, events):
     probability = INITIAL
+    timeline = []
     seen, assisted, forms = set(), set(), set()
     successes = hints = 0
     helped = False
@@ -69,6 +70,9 @@ def summarize(lesson, events):
         successes += correct
         forms.add(form)
         updated = event["created_at"]
+        timeline.append(
+            {"form": form, "correct": correct, "estimate": round(100 * probability), "at": updated}
+        )
 
     count = len(seen) - len(assisted)
     if not count:
@@ -92,6 +96,7 @@ def summarize(lesson, events):
         "assisted": len(assisted),
         "hints": hints,
         "updated_at": updated,
+        "timeline": timeline,
     }
 
 
