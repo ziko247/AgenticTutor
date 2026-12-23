@@ -1517,3 +1517,78 @@ test("Python orchestration explains a prerequisite and keeps the student in cont
   await page.getByRole("radio").first().check();
   await expect(link).toHaveAttribute("href", "/dashboard#mastery");
 });
+
+test("Local latency across the Python journey", async ({ page, baseURL }) => {
+  test.skip(
+    process.env.PERF_LOCAL !== "1" || baseURL !== "http://127.0.0.1:3000",
+  );
+  test.setTimeout(180_000);
+  const samples = new Map<string, number[]>();
+  function record(key: string, value: number) {
+    if (!samples.has(key)) samples.set(key, []);
+    samples.get(key)!.push(value);
+  }
+  await completePythonBeginner(page, 1);
+  for (const path of [
+    "/",
+    "/dashboard",
+    "/dashboard/exercises",
+    "/dashboard/lessons?lesson=conversion",
+  ]) {
+    for (let i = 0; i <= 10; i++) {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(200);
+      expect(new URL(page.url()).pathname).toBe(path.split("?")[0]);
+      const [ttfb, load] = await page.evaluate(() => {
+        const nav = performance.getEntriesByType(
+          "navigation",
+        )[0] as PerformanceNavigationTiming;
+        return [nav.responseStart, nav.loadEventEnd];
+      });
+      if (i) {
+        record(path + " TTFB", ttfb);
+        record(path + " load", load);
+      }
+    }
+  }
+  const code = page.getByLabel("Votre code Python");
+  for (let i = 0; i < 10; i++) {
+    await code.fill("places=input()\nprint(places+2)" + " ".repeat(i));
+    const saved = page.waitForResponse(
+      (r) =>
+        r.url().endsWith("/lessons/progress") &&
+        r.request().postDataJSON()?.submit,
+    );
+    await page.getByRole("button", { name: "Vérifier mon code" }).click();
+    const result = await saved;
+    expect(result.ok()).toBeTruthy();
+    expect((await result.json()).feedback.reason).toBe("missing_conversion");
+    record("PUT check", result.request().timing().responseEnd);
+  }
+  for (let i = 0; i < 4; i++) {
+    const reply = page.waitForResponse((r) =>
+      r.url().endsWith("/lessons/tutor"),
+    );
+    await page.getByRole("button", { name: "Un indice", exact: true }).click();
+    const result = await reply;
+    expect(result.ok()).toBeTruthy();
+    const payload = await result.json();
+    console.log(
+      "Tutor",
+      i,
+      payload.outcome,
+      Math.round(result.request().timing().responseEnd),
+    );
+    expect(["generated", "rejected"]).toContain(payload.outcome);
+  }
+  for (const [key, values] of samples) {
+    values.sort((a, b) => a - b);
+    expect(values[0]).toBeGreaterThan(0);
+    console.log(
+      key,
+      "median / max (ms)",
+      Math.round((values[4] + values[5]) / 2),
+      Math.round(values[9]),
+    );
+  }
+});
