@@ -8,7 +8,7 @@ AgenticTutor est un projet de fin d’année. Le tuteur local adapte ses indices
 
 [Guide du code par fonctionnalité](GUIDE_DU_CODE.md) · Écrans, API, décisions du tuteur, schéma et tests.
 
-**Rapports** · [Phase 1 – Tuteur local](evaluation/phase-1.md) · [Phase 2 – Adaptation en séance](evaluation/phase-2.md) · [Phase 3 – Suivi bayésien](evaluation/phase-3.md) · [Phase 4 – Orchestration](evaluation/phase-4.md) · [Phase 5 – Séances et évaluation](evaluation/phase-5.md)
+**Rapports** · [Phase 1 – Tuteur local](evaluation/phase-1.md) · [Phase 2 – Adaptation en séance](evaluation/phase-2.md) · [Phase 3 – Suivi bayésien](evaluation/phase-3.md) · [Phase 4 – Orchestration](evaluation/phase-4.md) · [Phase 5 – Séances et évaluation](evaluation/phase-5.md) · [Phase 6 – Banque pilote](evaluation/phase-6.md)
 
 ## Aperçu de l’application
 
@@ -133,7 +133,7 @@ Pour arrêter le projet, faites `Ctrl+C` dans les terminaux 2 et 3, puis exécut
 
 **Parcours disponible.** À son premier accès, l’étudiant choisit un langage dans le diagnostic et répond à six questions de contexte. En Python, le débutant complet peut commencer au niveau 1 sans note technique. Les autres profils passent cinq questions communes puis cinq adaptées. Le serveur attribue le niveau selon la note. Les neuf autres langages conservent leur questionnaire fixe et leur note sur 20. La pile locale `agentictutor-main` utilise le schéma 13 (`20261222000100_lesson_decisions.sql`). Sur une base existante, lancer `npx.cmd --no-install supabase migration up --local` à la racine et redémarrer FastAPI et Next.js.
 
-**Parcours à construire.** Le diagnostic et les corrections utilisent des règles. La sauvegarde conserve le dernier brouillon de chaque leçon. Les estimations du pilote devront être calibrées et évaluées avec des étudiants. Les chapitres suivants, les exercices progressifs et le test de passage restent à concevoir et à valider avec l’encadrant. L’étudiant pourra demander le test de passage ou suivre la recommandation du tuteur.
+**Parcours à construire.** Le diagnostic et les corrections utilisent des règles. La sauvegarde conserve le dernier brouillon de chaque leçon. Les estimations du pilote devront être calibrées et évaluées avec des étudiants. Pour « Afficher un message », une [banque de 50 exercices](content/exercises/python/level-1/print.json) et deux séries de cinq questions attendent la relecture pédagogique. Cette préparation hors ligne ne change ni le lancement ni le parcours étudiant. Les chapitres suivants et le test de passage restent à concevoir et à valider avec l’encadrante.
 
 **Quelle étape essayer ensuite ?** Dans les six leçons, le serveur associe l’erreur observée à la notion concernée, tient compte des premiers essais et propose une suite. L’étudiant peut suivre le conseil ou continuer librement. Le [rapport de phase 4](evaluation/phase-4.md) montre comment retrouver le motif d’une décision.
 
@@ -163,7 +163,8 @@ Les cases cochées correspondent au parcours vérifié en local. Le détail des 
 - [x] F13, Python niveau 1 — enregistrer les brouillons et les leçons terminées, afficher la progression du chapitre et reprendre depuis le tableau de bord.
 - [x] Proposer 100 exercices d’entraînement sur une page dédiée accessible depuis le défi du jour, avec indice, réponse et trois styles de correction.
 - [x] Suivre les exercices terminés, relever le défi du jour et consulter le calendrier des 365 derniers jours. Un exercice compte une fois par jour et par compte, à l’heure de Casablanca, dès que l’étudiant le marque comme terminé.
-- [ ] Valider le corpus et créer une banque d’au moins 50 exercices avec difficulté, indices et correction. Prévoir la publication et la provenance des contenus (F08 à F10, F14).
+- [x] F08 à F10, F14 — préparer et vérifier hors ligne 50 exercices et 10 questions d’évaluation pour la première leçon Python. [Contrôles et fiche de relecture](evaluation/phase-6.md).
+- [ ] Relire et publier le pilote, intégrer les trois essais et le délai du QCM, la sélection adaptative et la progression stricte. Étendre ensuite la banque aux cinq autres leçons.
 - [x] F05, F06, F09 et F15 — tester le tuteur local sur la conversion en entier, afficher les extraits du cours et changer d’exemple après deux essais distincts présentant la même erreur.
 - [x] F05 à F07, F09 et F15 — étendre le tuteur aux six leçons Python, proposer une étape plus simple puis un nouveau cas, conserver les réponses évaluées et vérifier la reprise.
 - [x] F04, F07, F11 et F13 — afficher les estimations et les observations des six leçons Python, proposer une activité avec ses prérequis et comparer deux modèles sur des parcours synthétiques.

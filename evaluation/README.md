@@ -2,6 +2,10 @@
 
 Le [bilan de la phase 1](phase-1.md) décrit les essais de développement. Les lots finaux restent à constituer.
 
+### Phase 6 · Banque pilote Python
+
+La [fiche de relecture et les contrôles](phase-6.md) portent sur 50 exercices et deux séries de cinq questions réservées à la validation de la première leçon. Les lots attendent la revue pédagogique. Les corrigés restent hors du parcours étudiant et du corpus du tuteur.
+
 ### Phase 5 · Séances et évaluation
 
 Le [protocole et les résultats](phase-5.md) couvrent le regroupement des événements, la comparaison des prévisions, deux parcours rejoués et un audit du tuteur sur huit questions synthétiques.

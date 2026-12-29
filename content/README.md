@@ -1,11 +1,13 @@
 # Contenus pédagogiques versionnés
 
+**Phase 6.** La [banque pilote Python](exercises/python/level-1/print.json) pour « Afficher un message » est distincte du fichier de démonstration `exercises/python.json`. Elle contient les solutions et attend une revue humaine. Aucun import côté navigateur. Les séries réservées restent sous `evaluation/datasets/lesson-assessments/`. Voir [la fiche et les commandes de contrôle](../evaluation/phase-6.md).
+
 - `sources/` conserve les originaux et leurs licences. La [fiche InseeFrLab](sources/inseefrlab/README.md) réunit les trois versions du TP Python et les points à relire.
 - `adaptations/` contient les variantes françaises proposées pour la revue pédagogique.
 - `curricula/` : notions, objectifs, liens de prérequis et parcours du domaine pilote.
 - `resources/` : ressources dont l'utilisation et la publication sont autorisées.
 - `exercises/` : exercices avec notions, difficultés, indices et corrections de référence.
-- `schemas/` : futurs schémas de validation des formats de contenus.
+- Le [contrat de validation du pilote](../backend/app/pedagogy/exercise_bank.py) décrit les champs et les corrigés de la première leçon.
 
 La banque de démonstration regroupe dix fichiers JSON dans `exercises/`, un par langage. Chaque exercice original possède un identifiant stable, un extrait à lire, une question, un indice, une réponse et trois explications. Git conserve les versions. Ces contenus de développement attendent une validation pédagogique.
 

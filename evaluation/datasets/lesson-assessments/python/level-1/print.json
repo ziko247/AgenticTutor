@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "lesson": "print",
+  "language": "python",
+  "level": 1,
+  "locale": "fr",
+  "prerequisites": [],
+  "purpose": "assessment",
+  "review": "pending",
+  "source": {
+    "author": "Projet AgenticTutor, propositions générées avec assistance IA",
+    "origin": "original",
+    "license": "non publiée",
+    "reference": "content/curricula/python/level-1/premiers-programmes.json#v2/print"
+  },
+  "items": [
+    {
+      "id": "print-exam-001",
+      "format": "quiz",
+      "difficulty": "easy",
+      "focus": "delimiters",
+      "seconds": 35,
+      "prompt": "Quelle ligne apparaît à l’écran ?",
+      "starter": "print('Grenade')",
+      "options": [
+        "'Grenade'",
+        "Grenade",
+        "grenade",
+        "print"
+      ],
+      "output": "Grenade",
+      "answer": 1,
+      "explanation": "Les apostrophes délimitent le mot et ne sont pas affichées."
+    },
+    {
+      "id": "print-exam-002",
+      "format": "read",
+      "difficulty": "medium",
+      "focus": "spacing",
+      "seconds": 50,
+      "prompt": "Écrivez la ligne affichée, sans ajouter de délimiteurs.",
+      "starter": "print(\"Rang  6\")",
+      "output": "Rang  6",
+      "answer": "Rang  6",
+      "explanation": "Deux espaces séparent le mot du numéro."
+    },
+    {
+      "id": "print-exam-003",
+      "format": "complete",
+      "difficulty": "medium",
+      "focus": "literal",
+      "seconds": 65,
+      "prompt": "Remplacez ___ pour afficher `Code 009`. Écrivez uniquement la partie manquante.",
+      "starter": "print(\"Code ___\")",
+      "output": "Code 009",
+      "answer": "009",
+      "explanation": "Les deux zéros du code appartiennent au texte."
+    },
+    {
+      "id": "print-exam-004",
+      "format": "debug",
+      "difficulty": "medium",
+      "focus": "call",
+      "seconds": 85,
+      "prompt": "Corrigez cette ligne pour afficher exactement `En ligne`. Renvoyez la ligne complète.",
+      "starter": "PRINT(\"En ligne\")",
+      "output": "En ligne",
+      "answer": "print(\"En ligne\")",
+      "explanation": "Le nom de la fonction doit être en minuscules."
+    },
+    {
+      "id": "print-exam-005",
+      "format": "write",
+      "difficulty": "hard",
+      "focus": "inner",
+      "seconds": 100,
+      "prompt": "Écrivez une instruction print qui affiche exactement `Bouton \"Retour\"`.",
+      "output": "Bouton \"Retour\"",
+      "answer": "print('Bouton \"Retour\"')",
+      "explanation": "Les apostrophes extérieures permettent de conserver les guillemets autour de Retour."
+    },
+    {
+      "id": "print-exam-006",
+      "format": "quiz",
+      "difficulty": "easy",
+      "focus": "delimiters",
+      "seconds": 35,
+      "prompt": "Quelle ligne apparaît à l’écran ?",
+      "starter": "print(\"Sable\")",
+      "options": [
+        "\"Sable\"",
+        "sable",
+        "Sable",
+        "Sable."
+      ],
+      "output": "Sable",
+      "answer": 2,
+      "explanation": "Les délimiteurs disparaissent, la majuscule reste."
+    },
+    {
+      "id": "print-exam-007",
+      "format": "read",
+      "difficulty": "medium",
+      "focus": "spacing",
+      "seconds": 50,
+      "prompt": "Écrivez la ligne affichée, sans ajouter de délimiteurs.",
+      "starter": "print('Zone  5')",
+      "output": "Zone  5",
+      "answer": "Zone  5",
+      "explanation": "La chaîne contient deux espaces après Zone."
+    },
+    {
+      "id": "print-exam-008",
+      "format": "complete",
+      "difficulty": "medium",
+      "focus": "literal",
+      "seconds": 65,
+      "prompt": "Remplacez ___ pour afficher `Lot 016`. Écrivez uniquement la partie manquante.",
+      "starter": "print('Lot ___')",
+      "output": "Lot 016",
+      "answer": "016",
+      "explanation": "Le zéro de tête est un caractère du lot."
+    },
+    {
+      "id": "print-exam-009",
+      "format": "debug",
+      "difficulty": "medium",
+      "focus": "call",
+      "seconds": 85,
+      "prompt": "Corrigez cette ligne pour afficher exactement `Hors ligne`. Renvoyez la ligne complète.",
+      "starter": "prInt(\"Hors ligne\")",
+      "output": "Hors ligne",
+      "answer": "print(\"Hors ligne\")",
+      "explanation": "La lettre au milieu du nom de la fonction doit être un i minuscule."
+    },
+    {
+      "id": "print-exam-010",
+      "format": "write",
+      "difficulty": "hard",
+      "focus": "inner",
+      "seconds": 100,
+      "prompt": "Écrivez une instruction print qui affiche exactement `Menu \"Options\"`.",
+      "output": "Menu \"Options\"",
+      "answer": "print('Menu \"Options\"')",
+      "explanation": "Des apostrophes peuvent entourer le message entier, qui contient deux guillemets doubles."
+    }
+  ]
+}

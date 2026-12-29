@@ -1,10 +1,24 @@
 # AgenticTutor · Guide du code
 
-**Version locale du 22 décembre 2026** · Python niveau 1 · Schéma 13
+**Version locale du 29 décembre 2026** · Python niveau 1 · Schéma 13
 
 Pour comprendre l’adaptation, ouvrez d’abord [`choose_step` · L32](backend/app/pedagogy/routing.py#L32). Pour voir où intervient le modèle, ouvrez [`Tutor.respond` · L35](backend/app/services/tutor.py#L35). Pour retrouver le verdict donné au code de l’étudiant, ouvrez [`check_answer` · L34](backend/app/pedagogy/python_lessons.py#L34). Ces trois fonctions répondent à trois questions différentes.
 
 Les liens pointent vers la définition et sa ligne dans cette version. Si le fichier change, recherchez le nom indiqué. Dans VS Code, `Ctrl+P` ouvre un fichier et `Ctrl+G` permet de saisir un numéro de ligne. Les identifiants F01 à F20 renvoient au [cahier des charges](CAHIER_DES_CHARGES_AGENTICTUTOR.md#L132).
+
+## Phase 6 · Comment contrôler les exercices avant publication ?
+
+La [phase 6](evaluation/phase-6.md) prépare les contenus hors ligne. Pour la soutenance, ouvrir le cas de l’apostrophe [print-035](content/exercises/python/level-1/print.json#L653), puis la [variante print-044](content/exercises/python/level-1/print.json#L799). Le contrôle appelle les modèles Python et les tests. Il ne traverse aucune route HTTP et n’écrit aucune donnée de compte. Les règles des trois essais et le format de trace sont spécifiés dans le bilan pour les phases suivantes.
+
+| Question | Fichier et définition | À montrer |
+| --- | --- | --- |
+| Où sont les contenus ? | [`TRAINING` · L10](backend/tools/review_print.py#L10) et [`ASSESSMENT` · L11](backend/tools/review_print.py#L11) | [50 exercices](content/exercises/python/level-1/print.json#L18), [série A](evaluation/datasets/lesson-assessments/python/level-1/print.json#L18), [série B](evaluation/datasets/lesson-assessments/python/level-1/print.json#L83). |
+| Comment décrire une tâche ? | [`Exercise` · L43](backend/app/pedagogy/exercise_bank.py#L43), [`MISTAKES` · L31](backend/tools/review_print.py#L31) | Format, difficulté, erreur visée, durée estimée, aides et réponse de référence. |
+| Comment vérifier un corrigé sans le lancer ? | [`Exercise.check_reference` · L59](backend/app/pedagogy/exercise_bank.py#L59), [`printed_text` · L25](backend/app/pedagogy/exercise_bank.py#L25), [`Exercise.check_choices` · L85](backend/app/pedagogy/exercise_bank.py#L85) | Lire une chaîne constante dans l’arbre syntaxique. Vérifier la sortie exacte et l’unicité de la bonne option. |
+| Comment séparer aide et évaluation ? | [`PrintBank` · L99](backend/app/pedagogy/exercise_bank.py#L99), [`PrintBank.check_items` · L112](backend/app/pedagogy/exercise_bank.py#L112) | Version et revue communes. Deux indices et une variante de même difficulté en entraînement. Aucune aide en évaluation. |
+| Comment vérifier le volume et les doublons ? | [`PLAN` · L14](backend/tools/review_print.py#L14), [`check_lots` · L41](backend/tools/review_print.py#L41) | Les quotas par format, les cibles distinctes et les paires de questions des deux séries. |
+| Comment reproduire la revue ? | [`main` · L108](backend/tools/review_print.py#L108), [`review_sheet` · L68](backend/tools/review_print.py#L68) | `python -m tools.review_print --sheet` depuis backend avec son environnement. La fiche générée contient les solutions. |
+| Quelles régressions sont testées ? | [`test_pilot_banks` · L16](backend/tests/test_exercise_bank.py#L16), [`test_reject_bad_training_item` · L54](backend/tests/test_exercise_bank.py#L54), [`test_no_exam_assistance` · L62](backend/tests/test_exercise_bank.py#L62), [`test_no_reused_training_item` · L69](backend/tests/test_exercise_bank.py#L69) | Les fichiers réels doivent passer. Les cas volontairement altérés doivent échouer. |
 
 ## Phase 5 · Comment vérifier que le conseil est utile ?
 

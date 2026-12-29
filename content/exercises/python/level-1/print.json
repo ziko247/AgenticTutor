@@ -1,0 +1,911 @@
+{
+  "version": 1,
+  "lesson": "print",
+  "language": "python",
+  "level": 1,
+  "locale": "fr",
+  "prerequisites": [],
+  "purpose": "training",
+  "review": "pending",
+  "source": {
+    "author": "Projet AgenticTutor, propositions générées avec assistance IA",
+    "origin": "original",
+    "license": "non publiée",
+    "reference": "content/curricula/python/level-1/premiers-programmes.json#v2/print"
+  },
+  "items": [
+    {
+      "id": "print-001",
+      "format": "quiz",
+      "difficulty": "easy",
+      "focus": "delimiters",
+      "seconds": 35,
+      "prompt": "Quelle ligne apparaît à l’écran ?",
+      "starter": "print(\"Olive\")",
+      "options": [
+        "\"Olive\"",
+        "Olive",
+        "print",
+        "olive"
+      ],
+      "hints": [
+        "Distinguez la commande du message.",
+        "Repérez les deux signes qui encadrent le mot."
+      ],
+      "output": "Olive",
+      "answer": 1,
+      "explanation": "Les guillemets doubles délimitent Olive. Ils disparaissent à l’affichage.",
+      "equivalent": "print-011"
+    },
+    {
+      "id": "print-002",
+      "format": "quiz",
+      "difficulty": "easy",
+      "focus": "call",
+      "seconds": 35,
+      "prompt": "Quelle instruction affiche exactement `Départ` ?",
+      "options": [
+        "Print(\"Départ\")",
+        "print Départ",
+        "\"Départ\"",
+        "print(\"Départ\")"
+      ],
+      "hints": [
+        "Cherchez une fonction appelée avec des parenthèses.",
+        "Le nom de la fonction commence par une minuscule."
+      ],
+      "output": "Départ",
+      "answer": 3,
+      "explanation": "Le nom print reste en minuscules. Les parenthèses contiennent le texte délimité.",
+      "equivalent": "print-004"
+    },
+    {
+      "id": "print-003",
+      "format": "quiz",
+      "difficulty": "easy",
+      "focus": "exact",
+      "seconds": 35,
+      "prompt": "Quelle ligne apparaît à l’écran ?",
+      "starter": "print('OUI')",
+      "options": [
+        "OUI",
+        "Oui",
+        "oui",
+        "'OUI'"
+      ],
+      "hints": [
+        "Observez la taille des lettres.",
+        "Comparez le U et le I avec les propositions."
+      ],
+      "output": "OUI",
+      "answer": 0,
+      "explanation": "Les trois lettres restent en majuscules.",
+      "equivalent": "print-012"
+    },
+    {
+      "id": "print-004",
+      "format": "quiz",
+      "difficulty": "easy",
+      "focus": "call",
+      "seconds": 35,
+      "prompt": "Quelle instruction affiche exactement `Matin` ?",
+      "options": [
+        "print(Matin)",
+        "print[\"Matin\"]",
+        "print(\"Matin\")",
+        "\"print(Matin)\""
+      ],
+      "hints": [
+        "Le texte doit être délimité.",
+        "Cherchez des parenthèses autour du texte délimité."
+      ],
+      "output": "Matin",
+      "answer": 2,
+      "explanation": "Sans guillemets, Matin serait un nom. Les crochets ne servent pas à appeler la fonction.",
+      "equivalent": "print-021"
+    },
+    {
+      "id": "print-005",
+      "format": "quiz",
+      "difficulty": "medium",
+      "focus": "spacing",
+      "seconds": 55,
+      "prompt": "Quelle ligne apparaît à l’écran ?",
+      "starter": "print(\"Voie  3\")",
+      "options": [
+        "Voie3",
+        "Voie  3",
+        "Voie 3",
+        "Voie   3"
+      ],
+      "hints": [
+        "Comptez les caractères entre le mot et le chiffre.",
+        "Deux espaces voisins ne se confondent pas en Python."
+      ],
+      "output": "Voie  3",
+      "answer": 1,
+      "explanation": "Les deux espaces intérieurs sont conservés.",
+      "equivalent": "print-017"
+    },
+    {
+      "id": "print-006",
+      "format": "quiz",
+      "difficulty": "medium",
+      "focus": "literal",
+      "seconds": 55,
+      "prompt": "Quelle ligne apparaît à l’écran ?",
+      "starter": "print('7 + 2')",
+      "options": [
+        "9",
+        "72",
+        "7+2",
+        "7 + 2"
+      ],
+      "hints": [
+        "Le signe plus est-il dans le texte ?",
+        "Une expression entourée de guillemets se lit comme une inscription."
+      ],
+      "output": "7 + 2",
+      "answer": 3,
+      "explanation": "Python affiche les signes et les espaces sans faire le calcul.",
+      "equivalent": "print-015"
+    },
+    {
+      "id": "print-007",
+      "format": "quiz",
+      "difficulty": "medium",
+      "focus": "inner",
+      "seconds": 55,
+      "prompt": "Quelle ligne apparaît à l’écran ?",
+      "starter": "print(\"Lundi, c'est ici.\")",
+      "options": [
+        "Lundi cest ici.",
+        "Lundi, cest ici.",
+        "Lundi, c'est ici.",
+        "Lundi, c'est ici"
+      ],
+      "hints": [
+        "Quels signes commencent et terminent la chaîne ?",
+        "L’apostrophe au milieu est différente des guillemets doubles."
+      ],
+      "output": "Lundi, c'est ici.",
+      "answer": 2,
+      "explanation": "L’apostrophe, la virgule et le point font partie du message.",
+      "equivalent": "print-016"
+    },
+    {
+      "id": "print-008",
+      "format": "quiz",
+      "difficulty": "medium",
+      "focus": "exact",
+      "seconds": 55,
+      "prompt": "Quelle instruction affiche exactement `Prêt ?` ?",
+      "options": [
+        "print(\"Prêt ?\")",
+        "print(\"Pret ?\")",
+        "print(\"Prêt?\")",
+        "print(\"prêt ?\")"
+      ],
+      "hints": [
+        "Cherchez une différence sur le mot.",
+        "Vérifiez aussi la place du point d’interrogation."
+      ],
+      "output": "Prêt ?",
+      "answer": 0,
+      "explanation": "Le P est majuscule, le ê porte un accent et une espace précède le point d’interrogation.",
+      "equivalent": "print-018"
+    },
+    {
+      "id": "print-009",
+      "format": "quiz",
+      "difficulty": "hard",
+      "focus": "inner",
+      "seconds": 75,
+      "prompt": "Quelle ligne apparaît à l’écran ?",
+      "starter": "print('Tapez \"OK\".')",
+      "options": [
+        "Tapez OK.",
+        "'Tapez \"OK\".'",
+        "Tapez \"OK\".",
+        "Tapez \"OK.\""
+      ],
+      "hints": [
+        "Identifiez les deux caractères qui délimitent le message entier.",
+        "Vérifiez la position du point par rapport au second guillemet double."
+      ],
+      "output": "Tapez \"OK\".",
+      "answer": 2,
+      "explanation": "Les apostrophes extérieures disparaissent. Le point vient après le mot entre guillemets.",
+      "equivalent": "print-027"
+    },
+    {
+      "id": "print-010",
+      "format": "quiz",
+      "difficulty": "hard",
+      "focus": "literal",
+      "seconds": 75,
+      "prompt": "Quelle ligne apparaît à l’écran ?",
+      "starter": "print(\"print('Fin')\")",
+      "options": [
+        "Fin",
+        "print('Fin')",
+        "'Fin'",
+        "print(Fin)"
+      ],
+      "hints": [
+        "Repérez où commence la chaîne extérieure.",
+        "Un nom de fonction placé dans le message fait partie du texte."
+      ],
+      "output": "print('Fin')",
+      "answer": 1,
+      "explanation": "Seul le premier print est appelé. Les apostrophes et les parenthèses intérieures sont affichées.",
+      "equivalent": "print-020"
+    },
+    {
+      "id": "print-011",
+      "format": "read",
+      "difficulty": "easy",
+      "focus": "delimiters",
+      "seconds": 30,
+      "prompt": "Écrivez la ligne affichée, sans ajouter de délimiteurs.",
+      "starter": "print('Soleil')",
+      "hints": [
+        "Trouvez le début et la fin de la chaîne.",
+        "Les deux apostrophes servent à écrire le programme."
+      ],
+      "output": "Soleil",
+      "answer": "Soleil",
+      "explanation": "Seules les six lettres comprises entre les apostrophes sont affichées.",
+      "equivalent": "print-022"
+    },
+    {
+      "id": "print-012",
+      "format": "read",
+      "difficulty": "easy",
+      "focus": "exact",
+      "seconds": 30,
+      "prompt": "Écrivez la ligne affichée, sans ajouter de délimiteurs.",
+      "starter": "print(\"STOP!\")",
+      "hints": [
+        "Relisez le dernier caractère.",
+        "La ponctuation placée avant le guillemet final compte."
+      ],
+      "output": "STOP!",
+      "answer": "STOP!",
+      "explanation": "Le point d’exclamation termine le message en majuscules.",
+      "equivalent": "print-003"
+    },
+    {
+      "id": "print-013",
+      "format": "read",
+      "difficulty": "easy",
+      "focus": "spacing",
+      "seconds": 30,
+      "prompt": "Écrivez la ligne affichée, sans ajouter de délimiteurs.",
+      "starter": "print(  \"Bus 5\"  )",
+      "hints": [
+        "Séparez les espaces du programme de ceux du texte.",
+        "Les espaces autour des guillemets ne font pas partie de la chaîne."
+      ],
+      "output": "Bus 5",
+      "answer": "Bus 5",
+      "explanation": "Seul l’espace entre Bus et 5 apparaît.",
+      "equivalent": "print-038"
+    },
+    {
+      "id": "print-014",
+      "format": "read",
+      "difficulty": "easy",
+      "focus": "literal",
+      "seconds": 30,
+      "prompt": "Écrivez la ligne affichée, sans ajouter de délimiteurs.",
+      "starter": "print('007')",
+      "hints": [
+        "S’agit-il de chiffres écrits comme du texte ?",
+        "Observez le début de la chaîne."
+      ],
+      "output": "007",
+      "answer": "007",
+      "explanation": "Les deux zéros sont des caractères du message.",
+      "equivalent": "print-047"
+    },
+    {
+      "id": "print-015",
+      "format": "read",
+      "difficulty": "medium",
+      "focus": "literal",
+      "seconds": 50,
+      "prompt": "Écrivez la ligne affichée, sans ajouter de délimiteurs.",
+      "starter": "print(\"2 < 5\")",
+      "hints": [
+        "Où se trouve le signe de comparaison ?",
+        "Le message contient aussi des espaces."
+      ],
+      "output": "2 < 5",
+      "answer": "2 < 5",
+      "explanation": "La comparaison reste du texte, avec un espace de chaque côté du signe.",
+      "equivalent": "print-041"
+    },
+    {
+      "id": "print-016",
+      "format": "read",
+      "difficulty": "medium",
+      "focus": "inner",
+      "seconds": 50,
+      "prompt": "Écrivez la ligne affichée, sans ajouter de délimiteurs.",
+      "starter": "print(\"J'arrive !\")",
+      "hints": [
+        "Quels guillemets entourent la phrase ?",
+        "Repérez le signe juste après le J."
+      ],
+      "output": "J'arrive !",
+      "answer": "J'arrive !",
+      "explanation": "L’apostrophe reste visible entre J et arrive.",
+      "equivalent": "print-042"
+    },
+    {
+      "id": "print-017",
+      "format": "read",
+      "difficulty": "medium",
+      "focus": "spacing",
+      "seconds": 50,
+      "prompt": "Écrivez la ligne affichée, sans ajouter de délimiteurs.",
+      "starter": "print('A  B C')",
+      "hints": [
+        "Comparez les deux intervalles.",
+        "Le premier intervalle est plus long que le second."
+      ],
+      "output": "A  B C",
+      "answer": "A  B C",
+      "explanation": "Deux espaces séparent A et B, un seul sépare B et C.",
+      "equivalent": "print-025"
+    },
+    {
+      "id": "print-018",
+      "format": "read",
+      "difficulty": "medium",
+      "focus": "exact",
+      "seconds": 50,
+      "prompt": "Écrivez la ligne affichée, sans ajouter de délimiteurs.",
+      "starter": "print(\"Été, été.\")",
+      "hints": [
+        "Comparez les débuts des deux mots.",
+        "Gardez la virgule, la casse et le signe final."
+      ],
+      "output": "Été, été.",
+      "answer": "Été, été.",
+      "explanation": "Le premier É est majuscule, le deuxième é minuscule.",
+      "equivalent": "print-024"
+    },
+    {
+      "id": "print-019",
+      "format": "read",
+      "difficulty": "hard",
+      "focus": "spacing",
+      "seconds": 70,
+      "prompt": "Écrivez la ligne affichée, sans ajouter de délimiteurs.",
+      "starter": "print('\"Nord\"  ou   \"Sud\" ?')",
+      "hints": [
+        "Vérifiez les espaces de chaque côté du mot ou.",
+        "Le premier intervalle a deux espaces et le second en a trois. Gardez les guillemets doubles."
+      ],
+      "output": "\"Nord\"  ou   \"Sud\" ?",
+      "answer": "\"Nord\"  ou   \"Sud\" ?",
+      "explanation": "Deux espaces précèdent ou, trois le suivent. Les apostrophes délimitent le texte, les guillemets doubles restent visibles.",
+      "equivalent": "print-046"
+    },
+    {
+      "id": "print-020",
+      "format": "read",
+      "difficulty": "hard",
+      "focus": "literal",
+      "seconds": 70,
+      "prompt": "Écrivez la ligne affichée, sans ajouter de délimiteurs.",
+      "starter": "print('print(\"A + B\")')",
+      "hints": [
+        "Combien d’appels sont réellement en dehors du texte ?",
+        "Le dernier caractère à afficher se trouve juste avant l’apostrophe finale."
+      ],
+      "output": "print(\"A + B\")",
+      "answer": "print(\"A + B\")",
+      "explanation": "Les parenthèses intérieures et les guillemets doubles sont imprimés comme du texte.",
+      "equivalent": "print-028"
+    },
+    {
+      "id": "print-021",
+      "format": "complete",
+      "difficulty": "easy",
+      "focus": "call",
+      "seconds": 45,
+      "prompt": "Remplacez ___ pour afficher `Café`. Écrivez uniquement la partie manquante.",
+      "starter": "___(\"Café\")",
+      "hints": [
+        "Les parenthèses sont déjà présentes.",
+        "Il manque le nom de la fonction d’affichage en minuscules."
+      ],
+      "output": "Café",
+      "answer": "print",
+      "explanation": "Le nom print précède la parenthèse ouvrante.",
+      "equivalent": "print-023"
+    },
+    {
+      "id": "print-022",
+      "format": "complete",
+      "difficulty": "easy",
+      "focus": "delimiters",
+      "seconds": 45,
+      "prompt": "Remplacez ___ pour afficher `Pluie`. Écrivez uniquement la partie manquante.",
+      "starter": "print(___)",
+      "hints": [
+        "Complétez uniquement l’intérieur des parenthèses.",
+        "Le mot doit être un texte, avec ses deux délimiteurs."
+      ],
+      "output": "Pluie",
+      "answer": "\"Pluie\"",
+      "explanation": "On place la chaîne entière entre les parenthèses. Une paire d’apostrophes convient aussi.",
+      "equivalent": "print-030"
+    },
+    {
+      "id": "print-023",
+      "format": "complete",
+      "difficulty": "easy",
+      "focus": "call",
+      "seconds": 45,
+      "prompt": "Remplacez ___ pour afficher `Ici`. Écrivez uniquement la partie manquante.",
+      "starter": "print('Ici'___",
+      "hints": [
+        "Le texte est déjà fermé.",
+        "Quel signe correspond à celui qui suit print ?"
+      ],
+      "output": "Ici",
+      "answer": ")",
+      "explanation": "La parenthèse fermante termine l’appel après la seconde apostrophe.",
+      "equivalent": "print-029"
+    },
+    {
+      "id": "print-024",
+      "format": "complete",
+      "difficulty": "medium",
+      "focus": "exact",
+      "seconds": 65,
+      "prompt": "Remplacez ___ pour afficher `Réussi !`. Écrivez uniquement la partie manquante.",
+      "starter": "print(\"___ !\")",
+      "hints": [
+        "Repérez ce qui figure déjà à droite du trou.",
+        "Gardez la majuscule et l’accent, sans répéter la ponctuation."
+      ],
+      "output": "Réussi !",
+      "answer": "Réussi",
+      "explanation": "Seul le mot manquait. L’espace et le point d’exclamation étaient fournis.",
+      "equivalent": "print-034"
+    },
+    {
+      "id": "print-025",
+      "format": "complete",
+      "difficulty": "medium",
+      "focus": "spacing",
+      "seconds": 65,
+      "prompt": "Remplacez ___ pour afficher `Salle 12 B`. Écrivez uniquement la partie manquante.",
+      "starter": "print('Salle___B')",
+      "hints": [
+        "Vérifiez les deux côtés du trou.",
+        "Les espaces autour du numéro doivent faire partie de la réponse."
+      ],
+      "output": "Salle 12 B",
+      "answer": " 12 ",
+      "explanation": "Le numéro est précédé et suivi d’un espace. Le correcteur conserve les deux.",
+      "equivalent": "print-032"
+    },
+    {
+      "id": "print-026",
+      "format": "complete",
+      "difficulty": "medium",
+      "focus": "delimiters",
+      "seconds": 65,
+      "prompt": "Remplacez ___ pour afficher `L'eau`. Écrivez uniquement la partie manquante.",
+      "starter": "print(___L'eau\")",
+      "hints": [
+        "L’apostrophe du mot doit rester visible.",
+        "Cherchez le délimiteur qui correspond à celui de droite."
+      ],
+      "output": "L'eau",
+      "answer": "\"",
+      "explanation": "Un guillemet double ouvre ici la chaîne et préserve son apostrophe.",
+      "equivalent": "print-033"
+    },
+    {
+      "id": "print-027",
+      "format": "complete",
+      "difficulty": "hard",
+      "focus": "inner",
+      "seconds": 85,
+      "prompt": "Remplacez ___ pour afficher `Choix \"A\" validé`. Écrivez uniquement la partie manquante.",
+      "starter": "print('Choix ___ validé')",
+      "hints": [
+        "Les espaces sont déjà placés.",
+        "Le caractère A doit rester entouré de deux signes visibles."
+      ],
+      "output": "Choix \"A\" validé",
+      "answer": "\"A\"",
+      "explanation": "Les guillemets doubles sont à l’intérieur des apostrophes et apparaissent dans la sortie.",
+      "equivalent": "print-035"
+    },
+    {
+      "id": "print-028",
+      "format": "complete",
+      "difficulty": "hard",
+      "focus": "literal",
+      "seconds": 85,
+      "prompt": "Remplacez ___ pour afficher `print('Oui')`. Écrivez uniquement la partie manquante.",
+      "starter": "print(\"___\")",
+      "hints": [
+        "Le modèle contient déjà l’appel extérieur.",
+        "Insérez le texte de l’appel intérieur avec ses apostrophes."
+      ],
+      "output": "print('Oui')",
+      "answer": "print('Oui')",
+      "explanation": "La chaîne extérieure englobe une instruction écrite comme du texte.",
+      "equivalent": "print-036"
+    },
+    {
+      "id": "print-029",
+      "format": "debug",
+      "difficulty": "easy",
+      "focus": "call",
+      "seconds": 65,
+      "prompt": "Corrigez cette ligne pour afficher exactement `Bravo`. Renvoyez la ligne complète.",
+      "starter": "Print(\"Bravo\")",
+      "hints": [
+        "Regardez le nom avant les parenthèses.",
+        "Python distingue les majuscules des minuscules."
+      ],
+      "output": "Bravo",
+      "answer": "print(\"Bravo\")",
+      "explanation": "La fonction print s’écrit entièrement en minuscules.",
+      "equivalent": "print-031"
+    },
+    {
+      "id": "print-030",
+      "format": "debug",
+      "difficulty": "easy",
+      "focus": "delimiters",
+      "seconds": 65,
+      "prompt": "Corrigez cette ligne pour afficher exactement `Train`. Renvoyez la ligne complète.",
+      "starter": "print(Train)",
+      "hints": [
+        "Le mot doit apparaître tel quel.",
+        "Sans délimiteurs, Python cherchera une valeur nommée Train."
+      ],
+      "output": "Train",
+      "answer": "print(\"Train\")",
+      "explanation": "Une paire de guillemets indique que Train est du texte.",
+      "equivalent": "print-039"
+    },
+    {
+      "id": "print-031",
+      "format": "debug",
+      "difficulty": "easy",
+      "focus": "call",
+      "seconds": 65,
+      "prompt": "Corrigez cette ligne pour afficher exactement `Ouvert`. Renvoyez la ligne complète.",
+      "starter": "print(\"Ouvert\"",
+      "hints": [
+        "Vérifiez les signes par paires.",
+        "La chaîne est fermée, mais l’appel est-il terminé ?"
+      ],
+      "output": "Ouvert",
+      "answer": "print(\"Ouvert\")",
+      "explanation": "La parenthèse manquante se place après les guillemets.",
+      "equivalent": "print-037"
+    },
+    {
+      "id": "print-032",
+      "format": "debug",
+      "difficulty": "medium",
+      "focus": "spacing",
+      "seconds": 85,
+      "prompt": "Corrigez cette ligne pour afficher exactement `Porte 4`. Renvoyez la ligne complète.",
+      "starter": "print(\"Porte4\")",
+      "hints": [
+        "Le texte affiché est trop court d’un caractère.",
+        "Observez la séparation entre le mot et le numéro."
+      ],
+      "output": "Porte 4",
+      "answer": "print(\"Porte 4\")",
+      "explanation": "Le caractère manquant est un espace à l’intérieur de la chaîne.",
+      "equivalent": "print-040"
+    },
+    {
+      "id": "print-033",
+      "format": "debug",
+      "difficulty": "medium",
+      "focus": "delimiters",
+      "seconds": 85,
+      "prompt": "Corrigez cette ligne pour afficher exactement `Repos`. Renvoyez la ligne complète.",
+      "starter": "print(\"Repos')",
+      "hints": [
+        "Examinez les deux extrémités du mot.",
+        "Le même type de signe doit ouvrir et fermer la chaîne."
+      ],
+      "output": "Repos",
+      "answer": "print(\"Repos\")",
+      "explanation": "Remplacez l’apostrophe finale par un guillemet double ou changez les deux délimiteurs.",
+      "equivalent": "print-026"
+    },
+    {
+      "id": "print-034",
+      "format": "debug",
+      "difficulty": "medium",
+      "focus": "exact",
+      "seconds": 85,
+      "prompt": "Corrigez cette ligne pour afficher exactement `Ticket 9 !`. Renvoyez la ligne complète.",
+      "starter": "print(\"ticket 9.\")",
+      "hints": [
+        "Deux endroits du message sont à revoir.",
+        "Vérifiez la première lettre puis la ponctuation et son espacement."
+      ],
+      "output": "Ticket 9 !",
+      "answer": "print(\"Ticket 9 !\")",
+      "explanation": "Le T est majuscule et le numéro est suivi d’un espace puis d’un point d’exclamation.",
+      "equivalent": "print-043"
+    },
+    {
+      "id": "print-035",
+      "format": "debug",
+      "difficulty": "hard",
+      "focus": "inner",
+      "seconds": 105,
+      "prompt": "Corrigez cette ligne pour afficher exactement `C'est prêt.`. Renvoyez la ligne complète.",
+      "starter": "print('C'est prêt.')",
+      "hints": [
+        "Repérez les trois apostrophes.",
+        "Utilisez une autre paire de signes pour délimiter la phrase."
+      ],
+      "output": "C'est prêt.",
+      "answer": "print(\"C'est prêt.\")",
+      "explanation": "Les guillemets doubles laissent l’apostrophe de C’est dans le message.",
+      "equivalent": "print-044"
+    },
+    {
+      "id": "print-036",
+      "format": "debug",
+      "difficulty": "hard",
+      "focus": "literal",
+      "seconds": 105,
+      "prompt": "Corrigez cette ligne pour afficher exactement `print(\"A\")`. Renvoyez la ligne complète.",
+      "starter": "print(print(\"A\"))",
+      "hints": [
+        "Le second print doit être lu comme du texte.",
+        "Entourez l’appel intérieur avec des délimiteurs différents de ceux autour du A."
+      ],
+      "output": "print(\"A\")",
+      "answer": "print('print(\"A\")')",
+      "explanation": "Les apostrophes extérieures empêchent Python d’appeler le second print.",
+      "equivalent": "print-045"
+    },
+    {
+      "id": "print-037",
+      "format": "write",
+      "difficulty": "easy",
+      "focus": "call",
+      "seconds": 60,
+      "prompt": "Écrivez une instruction print qui affiche exactement `Bienvenue`.",
+      "hints": [
+        "Une seule instruction suffit.",
+        "Placez le message délimité dans les parenthèses de la fonction d’affichage."
+      ],
+      "output": "Bienvenue",
+      "answer": "print(\"Bienvenue\")",
+      "explanation": "La fonction reçoit le mot entier avec un B majuscule.",
+      "equivalent": "print-002"
+    },
+    {
+      "id": "print-038",
+      "format": "write",
+      "difficulty": "easy",
+      "focus": "spacing",
+      "seconds": 60,
+      "prompt": "Écrivez une instruction print qui affiche exactement `Cap Ouest.`.",
+      "hints": [
+        "Les deux mots doivent rester séparés.",
+        "Placez un espace entre les mots à l’intérieur de la chaîne."
+      ],
+      "output": "Cap Ouest.",
+      "answer": "print(\"Cap Ouest.\")",
+      "explanation": "Un espace sépare les deux mots et le point termine le message.",
+      "equivalent": "print-013"
+    },
+    {
+      "id": "print-039",
+      "format": "write",
+      "difficulty": "easy",
+      "focus": "delimiters",
+      "seconds": 60,
+      "prompt": "Écrivez une instruction print qui affiche exactement `Paris`.",
+      "hints": [
+        "Un nom de ville est ici du texte.",
+        "Encadrez le nom avant de l’insérer entre les parenthèses."
+      ],
+      "output": "Paris",
+      "answer": "print(\"Paris\")",
+      "explanation": "Sans guillemets, Paris serait interprété comme un nom de variable.",
+      "equivalent": "print-001"
+    },
+    {
+      "id": "print-040",
+      "format": "write",
+      "difficulty": "medium",
+      "focus": "spacing",
+      "seconds": 80,
+      "prompt": "Écrivez une instruction print qui affiche exactement `Quai  8`.",
+      "hints": [
+        "Le numéro ne touche pas le mot.",
+        "Comptez les espaces après la lettre i."
+      ],
+      "output": "Quai  8",
+      "answer": "print(\"Quai  8\")",
+      "explanation": "Deux espaces sont nécessaires avant le chiffre.",
+      "equivalent": "print-005"
+    },
+    {
+      "id": "print-041",
+      "format": "write",
+      "difficulty": "medium",
+      "focus": "literal",
+      "seconds": 80,
+      "prompt": "Écrivez une instruction print qui affiche exactement `1 + 1 = 2`.",
+      "hints": [
+        "Il suffit de reproduire la ligne.",
+        "Les chiffres et les opérateurs doivent rester dans une seule chaîne."
+      ],
+      "output": "1 + 1 = 2",
+      "answer": "print(\"1 + 1 = 2\")",
+      "explanation": "Le signe égal est un caractère du texte. Aucun calcul n’est nécessaire.",
+      "equivalent": "print-048"
+    },
+    {
+      "id": "print-042",
+      "format": "write",
+      "difficulty": "medium",
+      "focus": "inner",
+      "seconds": 80,
+      "prompt": "Écrivez une instruction print qui affiche exactement `Aujourd'hui`.",
+      "hints": [
+        "Le mot contient un signe qui pourrait fermer la chaîne.",
+        "Choisissez des délimiteurs différents de l’apostrophe intérieure."
+      ],
+      "output": "Aujourd'hui",
+      "answer": "print(\"Aujourd'hui\")",
+      "explanation": "Les guillemets doubles permettent de garder l’apostrophe.",
+      "equivalent": "print-007"
+    },
+    {
+      "id": "print-043",
+      "format": "write",
+      "difficulty": "medium",
+      "focus": "exact",
+      "seconds": 80,
+      "prompt": "Écrivez une instruction print qui affiche exactement `Écran n° 2`.",
+      "hints": [
+        "Observez le premier caractère et le symbole du numéro.",
+        "Reprenez exactement le signe après le n et laissez un espace avant le chiffre."
+      ],
+      "output": "Écran n° 2",
+      "answer": "print(\"Écran n° 2\")",
+      "explanation": "Le symbole ° se distingue de la lettre o. Le texte conserve aussi la majuscule accentuée.",
+      "equivalent": "print-049"
+    },
+    {
+      "id": "print-044",
+      "format": "write",
+      "difficulty": "hard",
+      "focus": "inner",
+      "seconds": 100,
+      "prompt": "Écrivez une instruction print qui affiche exactement `Il dit \"oui\".`.",
+      "hints": [
+        "Les guillemets autour du mot doivent apparaître.",
+        "Essayez des apostrophes comme délimiteurs extérieurs."
+      ],
+      "output": "Il dit \"oui\".",
+      "answer": "print('Il dit \"oui\".')",
+      "explanation": "Le point est situé après les guillemets doubles et avant l’apostrophe finale.",
+      "equivalent": "print-050"
+    },
+    {
+      "id": "print-045",
+      "format": "write",
+      "difficulty": "hard",
+      "focus": "literal",
+      "seconds": 100,
+      "prompt": "Écrivez une instruction print qui affiche exactement `print('Test !')`.",
+      "hints": [
+        "Votre sortie ressemble à une commande.",
+        "Délimitez toute la commande intérieure comme un seul message."
+      ],
+      "output": "print('Test !')",
+      "answer": "print(\"print('Test !')\")",
+      "explanation": "Les apostrophes autour de Test ! et les parenthèses doivent toutes apparaître.",
+      "equivalent": "print-010"
+    },
+    {
+      "id": "print-046",
+      "format": "write",
+      "difficulty": "hard",
+      "focus": "spacing",
+      "seconds": 100,
+      "prompt": "Écrivez une instruction print qui affiche exactement `A  B   C.`.",
+      "hints": [
+        "Les intervalles sont différents.",
+        "Le second intervalle contient un espace de plus que le premier."
+      ],
+      "output": "A  B   C.",
+      "answer": "print(\"A  B   C.\")",
+      "explanation": "Il y a deux espaces après A, trois après B et un point après C.",
+      "equivalent": "print-019"
+    },
+    {
+      "id": "print-047",
+      "format": "scenario",
+      "difficulty": "easy",
+      "focus": "literal",
+      "seconds": 80,
+      "prompt": "Une borne affiche le numéro du guichet sur deux chiffres. Affichez `03` en une instruction.",
+      "hints": [
+        "Le premier chiffre doit rester visible.",
+        "Écrivez les deux chiffres comme du texte."
+      ],
+      "output": "03",
+      "answer": "print(\"03\")",
+      "explanation": "La chaîne conserve le zéro du numéro de guichet.",
+      "equivalent": "print-014"
+    },
+    {
+      "id": "print-048",
+      "format": "scenario",
+      "difficulty": "medium",
+      "focus": "literal",
+      "seconds": 100,
+      "prompt": "Une borne doit conserver les zéros d’un billet. Affichez `Ticket 004` en une instruction.",
+      "hints": [
+        "Le numéro est un identifiant.",
+        "Placez le libellé et tous les chiffres dans la même chaîne."
+      ],
+      "output": "Ticket 004",
+      "answer": "print(\"Ticket 004\")",
+      "explanation": "Le numéro conserve ses deux zéros car il fait partie du message.",
+      "equivalent": "print-006"
+    },
+    {
+      "id": "print-049",
+      "format": "scenario",
+      "difficulty": "medium",
+      "focus": "exact",
+      "seconds": 100,
+      "prompt": "Un ascenseur annonce l’étage. Affichez exactement `Étage -1` en une ligne.",
+      "hints": [
+        "Le panneau indique un sous-sol.",
+        "Gardez le signe collé au chiffre et l’accent sur la majuscule."
+      ],
+      "output": "Étage -1",
+      "answer": "print(\"Étage -1\")",
+      "explanation": "Le tiret fait partie du texte. Un espace le sépare du mot Étage.",
+      "equivalent": "print-008"
+    },
+    {
+      "id": "print-050",
+      "format": "scenario",
+      "difficulty": "hard",
+      "focus": "inner",
+      "seconds": 120,
+      "prompt": "Un musée affiche le titre d’une œuvre entre guillemets. Produisez `Salle 2 : \"La mer\"` en une instruction.",
+      "hints": [
+        "Les guillemets du titre doivent être visibles sur le panneau.",
+        "Encadrez le message complet avec des apostrophes et conservez les espaces autour des deux-points."
+      ],
+      "output": "Salle 2 : \"La mer\"",
+      "answer": "print('Salle 2 : \"La mer\"')",
+      "explanation": "Les apostrophes délimitent le panneau. Les guillemets doubles délimitent le titre à l’écran.",
+      "equivalent": "print-009"
+    }
+  ]
+}
