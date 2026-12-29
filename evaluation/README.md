@@ -2,6 +2,10 @@
 
 Le [bilan de la phase 1](phase-1.md) décrit les essais de développement. Les lots finaux restent à constituer.
 
+### Phase 8 · Sélection adaptative
+
+Le [protocole de phase 8](phase-8.md) compare deux élèves fictifs face aux mêmes questions. Il explique ce qui change après un indice, une erreur répétée ou une réussite autonome et quand le tuteur recommande la validation.
+
 ### Phase 7 · Entraînement guidé et délai du QCM
 
 Le [protocole de phase 7](phase-7.md) reproduit les trois essais, la reprise des indices et le délai serveur de quinze minutes. Le pilote utilise les 50 exercices. Les dix questions réservées ne sont pas servies.

@@ -10,14 +10,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.config import BACKEND_DIR
 from app.pedagogy.exercise_bank import Exercise, PrintBank, printed_text
+from app.pedagogy.training_selection import select
 
 BANK = PrintBank.model_validate_json(
     (BACKEND_DIR.parent / "content/exercises/python/level-1/print.json").read_bytes()
 )
 if BANK.purpose != "training" or BANK.review not in {"pilot", "approved"}:
     raise ValueError("Only the selected training pilot may be served")
-ITEMS = {item.id: item for item in BANK.items}
-# Fixed rotation until phase 8. Start with a program, then a quiz, across all six formats.
+# Stable tie-breaker only. The student's history determines the difficulty and format.
 FORMATS = ("write", "quiz", "read", "complete", "debug", "scenario")
 
 
@@ -26,12 +26,12 @@ def rotation():
         groups = {kind: [] for kind in FORMATS}
         for item in BANK.items:
             if item.difficulty == difficulty:
-                groups[item.format].append(item.id)
+                groups[item.format].append(item)
         for group in zip_longest(*groups.values()):
-            yield from (key for key in group if key is not None)
+            yield from (item for item in group if item is not None)
 
 
-ORDER = tuple(rotation())
+ITEMS = {item.id: item for item in rotation()}
 COOLDOWN = timedelta(minutes=15)
 
 
@@ -93,30 +93,11 @@ def remaining(history: list[dict], now: datetime) -> int:
     return 0
 
 
-def choose(history: list[dict], wait: int) -> Exercise | None:
-    if history and history[-1]["assistance"] in ("hint_1", "hint_2"):
-        return ITEMS[history[-1]["item"]]
-    seen = {row["item"] for row in history}
-    available = {key for key in ORDER if key not in seen}
-    for row in reversed(history):
-        if row["assistance"] != "solution":
-            continue
-        failed = ITEMS[row["item"]]
-        variant = failed.equivalent
-        if wait and failed.format == "quiz":
-            # Reserve the replacement for after the timeout, even if it is free text.
-            available.discard(variant)
-            continue
-        if variant in available and not (wait and ITEMS[variant].format == "quiz"):
-            return ITEMS[variant]
-    return next(
-        (ITEMS[k] for k in ORDER if k in available and not (wait and ITEMS[k].format == "quiz")),
-        None,
-    )
-
-
-def view(item: Exercise | None, history: list[dict], now: datetime) -> dict:
+def view(history: list[dict], now: datetime, submitted: Exercise | None = None) -> dict:
     """Explicit allowlist. Never serialize an Exercise or send future hints to the browser."""
+    wait = remaining(history, now)
+    recommended, plan = select(ITEMS, history, wait)
+    item = submitted or recommended
     closed = [r for r in history if r["correct"] or r["assistance"] == "solution"]
     result = {
         "version": BANK.version,
@@ -124,7 +105,8 @@ def view(item: Exercise | None, history: list[dict], now: datetime) -> dict:
         "completed": len(closed),
         "solved": sum(r["correct"] for r in closed),
         "total": len(ITEMS),
-        "wait": remaining(history, now),
+        "wait": wait,
+        "plan": plan,
         "item": None,
     }
     if item is None:

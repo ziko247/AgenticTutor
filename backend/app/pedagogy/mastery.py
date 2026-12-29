@@ -7,7 +7,7 @@ VERSION = "python-bkt-v1"
 INITIAL = 0.25
 LEARN = 0.12
 SLIP = 0.10
-GUESS = {"check": 0.10, "quiz": 1 / 3, "transfer": 0.15}
+GUESS = {"check": 0.10, "quiz": 1 / 3, "transfer": 0.15, "training_quiz": 1 / 4}
 PREREQUISITES = {
     "print": (),
     "assignment": ("print",),

@@ -34,6 +34,15 @@ type Session = {
   solved: number;
   total: number;
   wait: number;
+  plan: {
+    minimum: number;
+    formats: number;
+    min_formats: number;
+    message: string;
+    ready: boolean;
+    review: boolean;
+    reason: string;
+  };
   item: Item | null;
   unsupported?: boolean;
 };
@@ -146,16 +155,32 @@ export function TrainingPanel({ owner }: { owner: string }) {
         Entraînement guidé
       </h3>
       <p>
-        Trois essais par question. Vos réponses sont enregistrées après chaque
-        envoi. L’exercice de validation se trouve plus bas.
+        Vous avez trois essais par question. Vos réponses sont enregistrées et
+        déterminent la suite de votre entraînement.
       </p>
       {!session && !error && <p role="status">Chargement de votre série…</p>}
       {session && (
         <>
           <p className="training-count">
-            {session.completed} sur {session.total} terminés · {session.solved}{" "}
-            {session.solved === 1 ? "réussite" : "réussites"}
+            {session.completed}{" "}
+            {session.completed === 1
+              ? "exercice terminé"
+              : "exercices terminés"}{" "}
+            (minimum {session.plan.minimum}) · {session.plan.formats}{" "}
+            {session.plan.formats === 1 ? "format" : "formats"} (minimum{" "}
+            {session.plan.min_formats})
           </p>
+          <progress
+            className="training-progress"
+            aria-label="Minimum d’exercices terminés"
+            value={Math.min(session.completed, session.plan.minimum)}
+            max={session.plan.minimum}
+          />
+          <p>
+            {session.solved} {session.solved === 1 ? "réussite" : "réussites"} ·{" "}
+            {session.completed - session.solved} avec correction
+          </p>
+          {!item?.done && <Guidance session={session} />}
           {session.wait > 0 && (
             <Timer
               key={session.wait}
@@ -163,14 +188,6 @@ export function TrainingPanel({ owner }: { owner: string }) {
               resume={() => void send()}
             />
           )}
-          {!item &&
-            (session.wait ? (
-              <p>Les autres exercices disponibles sont terminés.</p>
-            ) : (
-              <p role="status">
-                Série terminée. Passez à la validation de la leçon.
-              </p>
-            ))}
         </>
       )}
       {item && (
@@ -283,16 +300,22 @@ export function TrainingPanel({ owner }: { owner: string }) {
               </>
             )}
           </div>
-          {item.done && (
-            <button
-              type="button"
-              className="button"
-              disabled={busy}
-              onClick={() => void send()}
-            >
-              Continuer l’entraînement
-            </button>
-          )}
+          {item.done && session && <Guidance session={session} />}
+          {item.done &&
+            session &&
+            session.completed < session.total &&
+            session.plan.reason !== "pause" && (
+              <button
+                type="button"
+                className="button"
+                disabled={busy}
+                onClick={() => void send()}
+              >
+                {session.plan.ready
+                  ? "Continuer pour pratiquer"
+                  : "Continuer l’entraînement"}
+              </button>
+            )}
         </>
       )}
       {error && (
@@ -306,6 +329,29 @@ export function TrainingPanel({ owner }: { owner: string }) {
           >
             Actualiser
           </button>
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Guidance({ session }: { session: Session }) {
+  const { plan, item } = session;
+  return (
+    <div className="training-guidance" role="status">
+      {plan.ready && (
+        <p>
+          <strong>Vous êtes prêt pour la validation.</strong>{" "}
+          <a href="#lesson-validation">Passer à l’exercice de validation</a>
+        </p>
+      )}
+      {(!plan.ready || !item?.done) && (
+        <p>
+          {item?.done && plan.reason !== "exhausted" && (
+            <strong>Pour la suite. </strong>
+          )}
+          {plan.message}{" "}
+          {plan.review && <a href="#explanation">Relire l’explication</a>}
         </p>
       )}
     </div>

@@ -28,7 +28,11 @@ Dans **Afficher un message**, arrête-toi après l’exemple guidé. Sur un comp
 3. `print('Bienvenue')` réussit. Clique sur **Continuer l’entraînement**.
 4. Pour le QCM sur `print("Olive")`, choisis exprès A, C puis D, en validant à chaque fois. La solution apparaît et les QCM entrent en pause pour quinze minutes. Poursuis avec une complétion et montre que le délai persiste après actualisation.
 
-Le journal de cet entraînement est distinct du bilan du rapport. Descends jusqu’à **Exercice de validation** pour l’étape 3. Les anciens comptes reprennent leur propre série. Voir [le protocole détaillé](evaluation/phase-7.md).
+Montre la mention des guillemets et le lien **Relire l’explication**. L’élève a commis la même erreur au premier essai de deux exercices différents. La question sur `Pluie` l’invite à compléter `print(___)` pendant la pause du QCM.
+
+**Pour comparer deux élèves**, ouvre un second compte Python de niveau 1 sans historique d’entraînement dans une fenêtre privée. Réponds directement `print("Bienvenue")`, puis choisis `Olive` sans guillemets. Le troisième exercice passe au niveau intermédiaire avec `print("2 < 5")`. Montre la justification au-dessus de la question. Le [protocole de phase 8](evaluation/phase-8.md) donne les six réponses suivantes.
+
+Le journal de cet entraînement reste distinct du bilan. Descends jusqu’à **Exercice de validation** pour l’étape 3. La phase 8 recommande la validation sans en bloquer l’accès.
 
 ## 3. Faire une erreur et montrer comment le tuteur réagit (2 min)
 

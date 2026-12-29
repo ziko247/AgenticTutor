@@ -169,7 +169,9 @@ export function PythonLesson({
       </section>
       <section id="exercise">
         {lesson.id === "print" && <TrainingPanel key={owner} owner={owner} />}
-        <h3>{lesson.id === "print" ? "Exercice de validation" : "Exercice"}</h3>
+        <h3 id="lesson-validation">
+          {lesson.id === "print" ? "Exercice de validation" : "Exercice"}
+        </h3>
         <p>{inlineCode(exercise.prompt)}</p>
         <form
           onSubmit={(event) => {

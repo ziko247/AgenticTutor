@@ -59,7 +59,11 @@ test("print training keeps hints across reload and locks quizzes after three fai
   await expect(panel.getByRole("timer")).toBeVisible();
   // The reading variant is reserved until the cooldown expires.
   await expect(panel).toContainText("Compléter le code");
-  await expect(panel).toContainText('___("Café")');
+  await expect(panel).toContainText("print(___)");
+  await expect(panel).toContainText("les guillemets");
+  await expect(
+    panel.getByRole("link", { name: "Relire l’explication" }),
+  ).toHaveAttribute("href", "#explanation");
   await page.setViewportSize({ width: 375, height: 800 });
   expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
@@ -1488,7 +1492,10 @@ test("Python mastery tracks fresh answers and an optional prerequisite", async (
   ).toHaveAttribute("href", /lesson=assignment/);
   await suggestion.click();
   await page.locator(".lesson-practice input").fill("Bus 8");
-  await page.getByRole("button", { name: "Vérifier ma réponse" }).click();
+  await page
+    .locator(".lesson-practice")
+    .getByRole("button", { name: "Vérifier ma réponse" })
+    .click();
   await expect(estimate).toContainText("3 questions distinctes");
   await page.getByText("Voir mon bilan").click();
   await page.reload();
@@ -1643,4 +1650,48 @@ test("Local latency across the Python journey", async ({ page, baseURL }) => {
       Math.round(values[9]),
     );
   }
+});
+
+test("adaptive training recommends validation after eight independent answers", async ({
+  page,
+}) => {
+  test.setTimeout(140_000);
+  await completePythonBeginner(page, 1);
+  await page.goto("/dashboard/lessons?lesson=print");
+  const panel = page.getByRole("region", { name: "Entraînement guidé" });
+  const validation = panel.getByRole("link", {
+    name: "Passer à l’exercice de validation",
+  });
+  const answers = [
+    'print("Bienvenue")',
+    1,
+    "2 < 5",
+    "Réussi",
+    'print("C\'est prêt.")',
+    `print('Salle 2 : "La mer"')`,
+    `print('Il dit "oui".')`,
+    2,
+  ];
+  for (const [i, answer] of answers.entries()) {
+    await expect(panel).toContainText("3 essais restants");
+    await expect(validation).toHaveCount(0);
+    await expect(panel.getByRole("heading", { level: 4 })).toContainText(
+      i < 2 ? "Facile" : i < 4 ? "Intermédiaire" : "Difficile",
+    );
+    if (typeof answer === "number")
+      await panel.getByRole("radio").nth(answer).check();
+    else await panel.getByRole("textbox").fill(answer);
+    await panel.getByRole("button", { name: "Vérifier ma réponse" }).click();
+    await expect(panel).toContainText("Bonne réponse");
+    if (i < 7)
+      await panel
+        .getByRole("button", { name: "Continuer l’entraînement" })
+        .click();
+  }
+  await expect(panel).toContainText("8 exercices terminés");
+  await expect(panel).toContainText("6 formats");
+  await expect(validation).toBeVisible();
+  await page.reload();
+  await validation.click();
+  await expect(page.locator("#lesson-validation")).toBeInViewport();
 });

@@ -2,6 +2,8 @@
 
 ## Entraînement de la première leçon (F08 à F10, F13)
 
+En [phase 8](../evaluation/phase-8.md), le serveur rejoue les essais enregistrés et renvoie dans `plan` le motif du choix, les objectifs et un avis de préparation à la validation. La [sélection](app/pedagogy/training_selection.py) utilise le schéma 14 existant. Redémarrer FastAPI pour charger la nouvelle règle. Le bilan des leçons conserve son historique distinct.
+
 La migration `20261229000100_print_training.sql` passe au schéma 14. Appliquer `npx.cmd --no-install supabase migration up --local` à la racine du projet, puis redémarrer les services. La [phase 7](../evaluation/phase-7.md) utilise `POST /api/v1/me/lessons/training`. Un objet vide reprend la série. Une soumission contient la version de banque, le numéro de séquence, l’identifiant d’exercice et la réponse. Le serveur lit uniquement le lot d’entraînement du pilote Python. Le modèle local n’est pas requis pour les indices préparés.
 
 ## Services locaux

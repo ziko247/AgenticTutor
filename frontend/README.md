@@ -1,5 +1,7 @@
 # Frontend AgenticTutor
 
+**Phase 8.** Le panneau indique combien d’exercices et de formats l’étudiant a terminés. Il explique pourquoi la difficulté change et propose de relire le cours si une erreur se répète. Relancer FastAPI avant de tester la nouvelle interface. Les deux scénarios se lancent avec `npm.cmd run test:e2e -- tests/flows.spec.ts -g "print training|adaptive training"`. Voir [la comparaison des parcours](../evaluation/phase-8.md).
+
 **Phase 7.** Après migration au schéma 14, ouvrir `/dashboard/lessons?lesson=print`. Le [panneau guidé](src/features/lessons/training-panel.tsx) utilise le relais `POST /dashboard/lessons/training` et les données du compte actif. Pour tester avec les services lancés, exécuter `npm.cmd run test:e2e -- tests/flows.spec.ts -g "print training"` depuis frontend. Voir [le protocole](../evaluation/phase-7.md).
 
 Le frontend utilise Next.js App Router, TypeScript et Tailwind CSS. Les dépendances exactes sont verrouillées dans `package-lock.json`. Les polices Rethink Sans et Hanken Grotesk sont distribuées localement par les paquets Fontsource.

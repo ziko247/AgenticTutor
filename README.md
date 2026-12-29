@@ -8,7 +8,7 @@ AgenticTutor est un projet de fin d’année. Le tuteur local adapte ses indices
 
 [Guide du code par fonctionnalité](GUIDE_DU_CODE.md) · Écrans, API, décisions du tuteur, schéma et tests.
 
-**Rapports** · [Phase 1 – Tuteur local](evaluation/phase-1.md) · [Phase 2 – Adaptation en séance](evaluation/phase-2.md) · [Phase 3 – Suivi bayésien](evaluation/phase-3.md) · [Phase 4 – Orchestration](evaluation/phase-4.md) · [Phase 5 – Séances et évaluation](evaluation/phase-5.md) · [Phase 6 – Banque pilote](evaluation/phase-6.md) · [Phase 7 – Trois essais](evaluation/phase-7.md)
+**Rapports** · [Phase 1 – Tuteur local](evaluation/phase-1.md) · [Phase 2 – Adaptation en séance](evaluation/phase-2.md) · [Phase 3 – Suivi bayésien](evaluation/phase-3.md) · [Phase 4 – Orchestration](evaluation/phase-4.md) · [Phase 5 – Séances et évaluation](evaluation/phase-5.md) · [Phase 6 – Banque pilote](evaluation/phase-6.md) · [Phase 7 – Trois essais](evaluation/phase-7.md) · [Phase 8 – Sélection adaptative](evaluation/phase-8.md)
 
 ## Aperçu de l’application
 
@@ -165,7 +165,8 @@ Les cases cochées correspondent au parcours vérifié en local. Le détail des 
 - [x] Suivre les exercices terminés, relever le défi du jour et consulter le calendrier des 365 derniers jours. Un exercice compte une fois par jour et par compte, à l’heure de Casablanca, dès que l’étudiant le marque comme terminé.
 - [x] F08 à F10, F14 — préparer et vérifier hors ligne 50 exercices et 10 questions d’évaluation pour la première leçon Python. [Contrôles et fiche de relecture](evaluation/phase-6.md).
 - [x] F08 à F10, F13 — intégrer les trois essais, les deux indices, la correction différée et le délai QCM de quinze minutes au pilote « Afficher un message ».
-- [ ] Faire valider la publication du corpus, intégrer la sélection adaptative et la progression stricte. Étendre ensuite la banque aux cinq autres leçons.
+- [x] F04, F07, F08 et F13 — adapter l’entraînement « Afficher un message » aux premiers essais, expliquer chaque choix et recommander la validation à partir de huit exercices distincts. [Comparer deux parcours](evaluation/phase-8.md).
+- [ ] Faire valider la publication du corpus et appliquer la progression stricte côté serveur. Étendre ensuite la banque aux cinq autres leçons.
 - [x] F05, F06, F09 et F15 — tester le tuteur local sur la conversion en entier, afficher les extraits du cours et changer d’exemple après deux essais distincts présentant la même erreur.
 - [x] F05 à F07, F09 et F15 — étendre le tuteur aux six leçons Python, proposer une étape plus simple puis un nouveau cas, conserver les réponses évaluées et vérifier la reprise.
 - [x] F04, F07, F11 et F13 — afficher les estimations et les observations des six leçons Python, proposer une activité avec ses prérequis et comparer deux modèles sur des parcours synthétiques.
