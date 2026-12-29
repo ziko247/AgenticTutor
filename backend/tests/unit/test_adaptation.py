@@ -118,6 +118,7 @@ def test_practice_identity_revision_and_server_grading(monkeypatch):
     client.app.dependency_overrides[identity] = uuid4
     monkeypatch.setattr("app.api.lessons.db", lambda request: MagicMock())
     monkeypatch.setattr("app.api.lessons.has_python_lessons", lambda db, user: True)
+    monkeypatch.setattr("app.api.lessons.can_access", lambda *args, **kwargs: True)
     monkeypatch.setattr("app.orchestration.lesson.load_context", lambda *args: None)
     assert client.post(path, json=data).status_code == 409
     assert client.post(path, json={**data, "correct": True}).status_code == 422

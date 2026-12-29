@@ -2,7 +2,7 @@
 
 import { useLessonProgress } from "./use-lesson-progress";
 import { lessons, type Lesson } from "./curriculum";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { PracticePanel } from "./practice-panel";
 import { TrainingPanel } from "./training-panel";
@@ -132,12 +132,24 @@ export function PythonLesson({
     choose,
     check: verify,
   } = useLessonProgress(owner, lesson.id, initial, onComplete);
+  const [examStatus, setExamStatus] = useState<string>("");
+  const inExam = examStatus === "active";
+  useEffect(() => {
+    if (examStatus === "passed") onComplete();
+  }, [examStatus, onComplete]);
   const { example, exercise, check } = lesson;
   const [attempt, setAttempt] = useState(0);
 
   return (
     <>
       {tutorTarget &&
+        inExam &&
+        createPortal(
+          <p>Le tuteur sera disponible à la fin de l’épreuve.</p>,
+          tutorTarget,
+        )}
+      {tutorTarget &&
+        !inExam &&
         createPortal(
           <TutorPanel
             key={attempt}
@@ -168,101 +180,107 @@ export function PythonLesson({
         <p>{inlineCode(example.explanation)}</p>
       </section>
       <section id="exercise">
-        {lesson.id === "print" && <TrainingPanel key={owner} owner={owner} />}
-        <h3 id="lesson-validation">
-          {lesson.id === "print" ? "Exercice de validation" : "Exercice"}
-        </h3>
-        <p>{inlineCode(exercise.prompt)}</p>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            setAttempt((n) => n + 1);
-            verify();
-          }}
-        >
-          <label className="lesson-draft">
-            Votre code Python
-            <textarea
-              id="lesson-code"
-              name="code"
-              maxLength={500}
-              ref={editor}
-              defaultValue={initial?.code}
-              onSelect={(event) => move(event.currentTarget)}
-              aria-describedby="code-note"
-              onChange={(event) => {
-                setAttempt((n) => n + 1);
-                edit(event.currentTarget);
-              }}
-              rows={3}
-              spellCheck={false}
-              autoCapitalize="off"
-              autoCorrect="off"
-            />
-          </label>
-          <p id="code-note">
-            Le correcteur lit le code sans l’exécuter. Votre brouillon se
-            sauvegarde automatiquement.
-          </p>
-          <button type="submit" className="button">
-            Vérifier mon code
-          </button>
-
-          <a className="text-link tutor-jump" href="#lesson-chat">
-            Demander de l’aide
-          </a>
-          <div
-            role="status"
-            aria-label="Résultat du code"
-            className="lesson-feedback"
-            data-status={feedback?.status}
+        {lesson.id === "print" && (
+          <TrainingPanel key={owner} owner={owner} onStatus={setExamStatus} />
+        )}
+        <div hidden={inExam}>
+          <h3 id="lesson-validation">
+            {lesson.id === "print"
+              ? "Exercice libre avec le tuteur"
+              : "Exercice"}
+          </h3>
+          <p>{inlineCode(exercise.prompt)}</p>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              setAttempt((n) => n + 1);
+              verify();
+            }}
           >
-            {feedback && (
-              <>
-                <strong>{feedbackLabels[feedback.status]}</strong>
-                <p>{inlineCode(feedback.message)}</p>
-              </>
+            <label className="lesson-draft">
+              Votre code Python
+              <textarea
+                id="lesson-code"
+                name="code"
+                maxLength={500}
+                ref={editor}
+                defaultValue={initial?.code}
+                onSelect={(event) => move(event.currentTarget)}
+                aria-describedby="code-note"
+                onChange={(event) => {
+                  setAttempt((n) => n + 1);
+                  edit(event.currentTarget);
+                }}
+                rows={3}
+                spellCheck={false}
+                autoCapitalize="off"
+                autoCorrect="off"
+              />
+            </label>
+            <p id="code-note">
+              Le correcteur lit le code sans l’exécuter. Votre brouillon se
+              sauvegarde automatiquement.
+            </p>
+            <button type="submit" className="button">
+              Vérifier mon code
+            </button>
+
+            <a className="text-link tutor-jump" href="#lesson-chat">
+              Demander de l’aide
+            </a>
+            <div
+              role="status"
+              aria-label="Résultat du code"
+              className="lesson-feedback"
+              data-status={feedback?.status}
+            >
+              {feedback && (
+                <>
+                  <strong>{feedbackLabels[feedback.status]}</strong>
+                  <p>{inlineCode(feedback.message)}</p>
+                </>
+              )}
+            </div>
+          </form>
+          <div aria-live="polite">
+            {practice && practice.mode !== "example" && (
+              <PracticePanel
+                key={practice.item ?? practice.mode}
+                task={practice}
+                lesson={lesson.id}
+                owner={owner}
+                revision={revision}
+                saved={state === "saved"}
+                onChange={(task, skill, next) => {
+                  setPractice(task);
+                  setStep(next);
+                  setMastery(skill);
+                }}
+              />
+            )}
+            {step && (
+              <SuggestedStep
+                key={`${step.reason}-${step.target}-${attempt}`}
+                step={step}
+              />
             )}
           </div>
-        </form>
-        <div aria-live="polite">
-          {practice && practice.mode !== "example" && (
-            <PracticePanel
-              key={practice.item ?? practice.mode}
-              task={practice}
-              lesson={lesson.id}
-              owner={owner}
-              revision={revision}
-              saved={state === "saved"}
-              onChange={(task, skill, next) => {
-                setPractice(task);
-                setStep(next);
-                setMastery(skill);
-              }}
-            />
-          )}
-          {step && (
-            <SuggestedStep
-              key={`${step.reason}-${step.target}-${attempt}`}
-              step={step}
-            />
-          )}
+          <details
+            className="lesson-disclosure"
+            onToggle={(e) => {
+              if (e.currentTarget.open) openSolution();
+            }}
+          >
+            <summary>Voir la correction</summary>
+            <pre>
+              <code>{exercise.solution}</code>
+            </pre>
+            <p>{inlineCode(exercise.explanation)}</p>
+          </details>
         </div>
-        <details
-          className="lesson-disclosure"
-          onToggle={(e) => {
-            if (e.currentTarget.open) openSolution();
-          }}
-        >
-          <summary>Voir la correction</summary>
-          <pre>
-            <code>{exercise.solution}</code>
-          </pre>
-          <p>{inlineCode(exercise.explanation)}</p>
-        </details>
       </section>
-      <section id="quiz" className="lesson-check">
-        <h3>Vérification</h3>
+      <section id="quiz" className="lesson-check" hidden={inExam}>
+        <h3>{lesson.id === "print" ? "Vérification libre" : "Vérification"}</h3>
         <fieldset>
           <legend>{check.question}</legend>
           <pre className="lesson-question-code">
@@ -291,7 +309,9 @@ export function PythonLesson({
           {answer !== null && inlineCode(check.choices[answer].feedback)}
         </p>
         <div className="lesson-save" role="status">
-          {completed && <strong>Leçon terminée</strong>}
+          {(completed || examStatus === "passed") && (
+            <strong>Leçon terminée</strong>
+          )}
           {state === "conflict" ? (
             <p>
               Une autre version existe. Copiez votre code avant de recharger la

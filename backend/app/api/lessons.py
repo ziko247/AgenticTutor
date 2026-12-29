@@ -9,7 +9,7 @@ from app.orchestration import lesson
 from app.orchestration.training import train
 from app.pedagogy.python_lessons import Feedback, Lesson, check_answer
 from app.pedagogy.training import Submission
-from app.repositories.lessons import has_python_lessons
+from app.repositories.lessons import can_access, has_python_lessons
 
 router = APIRouter(prefix="/api/v1/me/lessons")
 
@@ -58,8 +58,14 @@ def lesson_user(request: Request, user_id: Annotated[UUID, Depends(identity)]) -
 LessonUser = Annotated[UUID, Depends(lesson_user)]
 
 
+def require_access(request, user_id, target, assistance=False):
+    if not can_access(db(request), user_id, target, assistance=assistance):
+        raise HTTPException(403, "Lesson locked or assessment in progress")
+
+
 @router.post("/practice")
 def practice(body: PracticeRequest, request: Request, user_id: LessonUser):
+    require_access(request, user_id, body.lesson, True)
     result = lesson.practice(db(request), user_id, body)
     if result is None:
         raise HTTPException(409, "Practice changed")
@@ -69,11 +75,12 @@ def practice(body: PracticeRequest, request: Request, user_id: LessonUser):
 class TrainingRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     submission: Submission | None = None
+    start: int | None = Field(default=None, strict=True, gt=0)
 
 
 @router.post("/training")
 def training(body: TrainingRequest, request: Request, user_id: LessonUser):
-    result = train(db(request), user_id, body.submission)
+    result = train(db(request), user_id, body.submission, body.start)
     if result is None:
         raise HTTPException(409, "Training changed")
     return result
@@ -82,6 +89,7 @@ def training(body: TrainingRequest, request: Request, user_id: LessonUser):
 @router.post("/tutor")
 @router.post("/conversion/tutor", include_in_schema=False)
 def tutor(body: HelpRequest, request: Request, user_id: LessonUser):
+    require_access(request, user_id, body.lesson, True)
     response = lesson.ask(db(request), user_id, body, request.app.state.tutor)
     if response is None:
         raise HTTPException(409, "Lesson changed")
@@ -89,7 +97,8 @@ def tutor(body: HelpRequest, request: Request, user_id: LessonUser):
 
 
 @router.post("/check")
-def check_lesson(body: Answer, user_id: LessonUser) -> Feedback:
+def check_lesson(body: Answer, request: Request, user_id: LessonUser) -> Feedback:
+    require_access(request, user_id, body.lesson, True)
     return check_answer(body.lesson, body.code)
 
 
@@ -105,6 +114,7 @@ def get_mastery(request: Request, user_id: LessonUser):
 
 @router.put("/progress")
 def put_progress(body: Draft, request: Request, user_id: LessonUser):
+    require_access(request, user_id, body.lesson, body.submit or body.quiz or body.solution)
     if body.submit and not body.checked:
         raise HTTPException(422, "Verification required")
     result = lesson.submit(db(request), user_id, body)

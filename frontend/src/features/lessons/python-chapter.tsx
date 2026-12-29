@@ -9,7 +9,12 @@ import { inlineCode } from "@/features/lessons/inline-code";
 
 import { chapters, lessons } from "./curriculum";
 import introduction from "../../../../content/curricula/python/level-1/introduction.json";
-import { ArrowLeft, MessageSquare, CircleCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  MessageSquare,
+  CircleCheck,
+  LockKeyhole,
+} from "lucide-react";
 import Link from "next/link";
 function lessonUrl(id: string) {
   return `/dashboard/lessons?lesson=${id}#lesson-title`;
@@ -41,6 +46,9 @@ export function PythonChapter({
   );
   const previous = lessons[index - 1];
   const next = lessons[index + 1];
+  const firstOpen = lessons.findIndex(({ id }) => !completed.includes(id));
+  const locked = (id: string) =>
+    firstOpen >= 0 && lessons.findIndex((l) => l.id === id) > firstOpen;
 
   return (
     <main id="main" className="container lessons-page">
@@ -77,18 +85,27 @@ export function PythonChapter({
                 <ol>
                   {chapter.lessons.map(({ id, title }) => (
                     <li key={id}>
-                      <Link
-                        href={lessonUrl(id)}
-                        aria-current={lesson?.id === id ? "page" : undefined}
-                      >
-                        {title}
-                        {completed.includes(id) && (
-                          <>
-                            <CircleCheck size={17} aria-hidden="true" />
-                            <span className="sr-only"> (terminée)</span>
-                          </>
-                        )}
-                      </Link>
+                      {locked(id) ? (
+                        <span className="lesson-locked">
+                          <LockKeyhole size={15} aria-hidden="true" />
+                          {title}
+                          <span className="sr-only"> (verrouillée)</span>
+                        </span>
+                      ) : (
+                        <Link
+                          prefetch={false}
+                          href={lessonUrl(id)}
+                          aria-current={lesson?.id === id ? "page" : undefined}
+                        >
+                          {title}
+                          {completed.includes(id) && (
+                            <>
+                              <CircleCheck size={17} aria-hidden="true" />
+                              <span className="sr-only"> (terminée)</span>
+                            </>
+                          )}
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ol>
@@ -151,8 +168,14 @@ export function PythonChapter({
                   {previous ? "Leçon précédente" : "Revoir l’introduction"}
                 </Link>
               )}
-              {next ? (
-                <Link className="button" href={lessonUrl(next.id)}>
+              {next && locked(next.id) ? (
+                <p>Terminez cette leçon pour débloquer « {next.title} ».</p>
+              ) : next ? (
+                <Link
+                  prefetch={false}
+                  className="button"
+                  href={lessonUrl(next.id)}
+                >
                   {!lesson
                     ? "Commencer la leçon"
                     : next.chapter === lesson.chapter

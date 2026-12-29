@@ -32,7 +32,17 @@ type Session = {
   sequence: number;
   completed: number;
   solved: number;
-  total: number;
+  first_count: number;
+  first_correct: number;
+  has_next: boolean;
+  exam: {
+    status: "locked" | "ready" | "active" | "review" | "passed";
+    series: number;
+    position?: number;
+    question?: Pick<Item, "id" | "format" | "prompt" | "starter" | "options">;
+    score?: number;
+    topics?: string[];
+  };
   wait: number;
   plan: {
     minimum: number;
@@ -40,6 +50,7 @@ type Session = {
     min_formats: number;
     message: string;
     ready: boolean;
+    estimate: number | null;
     review: boolean;
     reason: string;
   };
@@ -49,13 +60,15 @@ type Session = {
 
 async function request(
   owner: string,
-  submission?: object,
+  submission?: object | number,
   signal?: AbortSignal,
 ): Promise<Session> {
   const response = await fetch("/dashboard/lessons/training", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Lesson-Owner": owner },
-    body: JSON.stringify({ submission }),
+    body: JSON.stringify(
+      typeof submission === "number" ? { start: submission } : { submission },
+    ),
     signal,
   });
   if (response.status === 409)
@@ -100,13 +113,34 @@ function Timer({ seconds, resume }: { seconds: number; resume: () => void }) {
   );
 }
 
-export function TrainingPanel({ owner }: { owner: string }) {
+export function TrainingPanel({
+  owner,
+  onStatus,
+}: {
+  owner: string;
+  onStatus: (status: Session["exam"]["status"]) => void;
+}) {
   const [session, setSession] = useState<Session | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [answer, setAnswer] = useState<string | number>("");
   const title = useRef<HTMLHeadingElement>(null);
-  const item = session?.item;
+  const exam = session?.exam;
+  const active = exam?.status === "active";
+  const item: Item | null | undefined = exam?.question
+    ? {
+        ...exam.question,
+        difficulty: "easy",
+        tries: 0,
+        previous: null,
+        done: false,
+        correct: null,
+        hints: [],
+      }
+    : session?.item;
+  useEffect(() => {
+    if (exam) onStatus(exam.status);
+  }, [exam, onStatus]);
   function display(data: Session) {
     setSession(data);
     if (!data.unsupported) setAnswer(data.item?.previous ?? "");
@@ -121,24 +155,26 @@ export function TrainingPanel({ owner }: { owner: string }) {
       });
     return () => controller.abort();
   }, [owner]);
-  async function send(submit = false) {
+  async function send(submit = false, start = false) {
     if (busy) return;
     setBusy(true);
     setError("");
     try {
       const data = await request(
         owner,
-        submit && item && session
-          ? {
-              version: session.version,
-              sequence: session.sequence,
-              item: item.id,
-              answer,
-            }
-          : undefined,
+        start
+          ? session?.sequence
+          : submit && item && session
+            ? {
+                version: session.version,
+                sequence: session.sequence,
+                item: item.id,
+                answer,
+              }
+            : undefined,
       );
       display(data);
-      if (!submit) title.current?.focus();
+      if (!submit || active) title.current?.focus();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Enregistrement impossible.");
     } finally {
@@ -152,14 +188,22 @@ export function TrainingPanel({ owner }: { owner: string }) {
       aria-labelledby="training-title"
     >
       <h3 id="training-title" ref={title} tabIndex={-1}>
-        Entraînement guidé
+        {active ? "Épreuve de validation" : "Entraînement guidé"}
       </h3>
-      <p>
-        Vous avez trois essais par question. Vos réponses sont enregistrées et
-        déterminent la suite de votre entraînement.
-      </p>
+      {active ? (
+        <p>
+          Question {exam.position} sur 5 · Une réponse par question, sans
+          indice. Chaque réponse est enregistrée. La note apparaît à la fin.
+        </p>
+      ) : (
+        <p>
+          Vous avez trois essais par question. Vos réponses sont enregistrées et
+          déterminent la suite de votre entraînement. Pour débloquer la leçon
+          suivante, réussissez au moins 4 questions sur 5 à l’épreuve finale.
+        </p>
+      )}
       {!session && !error && <p role="status">Chargement de votre série…</p>}
-      {session && (
+      {session && !active && (
         <>
           <p className="training-count">
             {session.completed}{" "}
@@ -180,6 +224,63 @@ export function TrainingPanel({ owner }: { owner: string }) {
             {session.solved} {session.solved === 1 ? "réussite" : "réussites"} ·{" "}
             {session.completed - session.solved} avec correction
           </p>
+          {session.first_count > 0 && (
+            <p>
+              Réussite au premier essai ·{" "}
+              <strong>
+                {session.first_correct}/{session.first_count} (
+                {Math.round(
+                  (100 * session.first_correct) / session.first_count,
+                )}{" "}
+                %)
+              </strong>{" "}
+              · Maîtrise estimée de {session.plan.estimate} % en entraînement
+            </p>
+          )}
+          {exam?.score !== undefined && (
+            <div className="exam-result" role="status">
+              <strong>
+                {exam.status === "passed"
+                  ? "Épreuve réussie"
+                  : "Épreuve à reprendre"}{" "}
+                · {exam.score}/5 ({exam.score * 20} %)
+              </strong>
+              {!!exam.topics?.length && (
+                <p>Points à revoir · {exam.topics.join(", ")}.</p>
+              )}
+              {exam.status === "review" && (
+                <p>
+                  Réussissez deux nouveaux exercices de suite au premier essai
+                  et retrouvez les critères de maîtrise avant la prochaine
+                  série.
+                </p>
+              )}
+              {exam.status === "passed" && (
+                <p>
+                  La leçon suivante est débloquée.{" "}
+                  <a className="text-link" href="#next">
+                    Aller à la suite
+                  </a>
+                </p>
+              )}
+            </div>
+          )}
+          {session.plan.ready && (
+            <div className="exam-result">
+              <p>
+                Vous pouvez passer l’épreuve. Chaque réponse est définitive.
+                Vous pourrez reprendre après une interruption.
+              </p>
+              <button
+                type="button"
+                className="button"
+                disabled={busy}
+                onClick={() => void send(false, true)}
+              >
+                Commencer l’épreuve
+              </button>
+            </div>
+          )}
           {!item?.done && <Guidance session={session} />}
           {session.wait > 0 && (
             <Timer
@@ -193,7 +294,8 @@ export function TrainingPanel({ owner }: { owner: string }) {
       {item && (
         <>
           <h4>
-            {formats[item.format]} · {levels[item.difficulty]}
+            {formats[item.format]}
+            {!active && ` · ${levels[item.difficulty]}`}
           </h4>
           <form
             onSubmit={(event) => {
@@ -246,7 +348,11 @@ export function TrainingPanel({ owner }: { owner: string }) {
                   type="submit"
                   disabled={typeof answer === "string" && !answer.trim()}
                 >
-                  {busy ? "Vérification…" : "Vérifier ma réponse"}
+                  {busy
+                    ? "Vérification…"
+                    : active
+                      ? "Enregistrer ma réponse"
+                      : "Vérifier ma réponse"}
                 </button>
               )}
             </fieldset>
@@ -257,7 +363,13 @@ export function TrainingPanel({ owner }: { owner: string }) {
             className="lesson-feedback"
             data-status={item.correct ? "correct" : undefined}
           >
-            {session?.unsupported && (
+            {session?.unsupported && active && (
+              <p>
+                Réponse non évaluable. Reformulez votre réponse à cette
+                question.
+              </p>
+            )}
+            {session?.unsupported && !active && (
               <p>
                 Réponse hors grille. Aucun essai décompté.{" "}
                 {item.format === "complete"
@@ -265,7 +377,7 @@ export function TrainingPanel({ owner }: { owner: string }) {
                   : "Utilisez une seule instruction print avec un texte entre guillemets."}
               </p>
             )}
-            {item.done ? (
+            {active ? null : item.done ? (
               <>
                 <strong>
                   {item.correct
@@ -303,7 +415,7 @@ export function TrainingPanel({ owner }: { owner: string }) {
           {item.done && session && <Guidance session={session} />}
           {item.done &&
             session &&
-            session.completed < session.total &&
+            session.has_next &&
             session.plan.reason !== "pause" && (
               <button
                 type="button"
@@ -339,12 +451,16 @@ function Guidance({ session }: { session: Session }) {
   const { plan, item } = session;
   return (
     <div className="training-guidance" role="status">
-      {plan.ready && (
-        <p>
-          <strong>Vous êtes prêt pour la validation.</strong>{" "}
-          <a href="#lesson-validation">Passer à l’exercice de validation</a>
-        </p>
-      )}
+      {!plan.ready &&
+        session.exam.status === "locked" &&
+        session.completed >= plan.minimum && (
+          <p>
+            Pour passer l’épreuve, travaillez trois formats, écrivez du code
+            sans aide, résolvez les erreurs répétées et réussissez deux
+            exercices de suite au premier essai. La maîtrise doit atteindre 80 %
+            et la pause du QCM doit être terminée.
+          </p>
+        )}
       {(!plan.ready || !item?.done) && (
         <p>
           {item?.done && plan.reason !== "exhausted" && (

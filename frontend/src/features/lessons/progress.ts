@@ -63,9 +63,8 @@ export function nextLesson(rows: Mastery["progress"]) {
   const unfinished = lessons.filter(
     ({ id }) => !rows.some((row) => row.lesson === id && row.completed),
   );
-  const last = rows.find((row) => !row.completed);
-  const lesson =
-    unfinished.find(({ id }) => id === last?.lesson) ?? unfinished[0];
+  const lesson = unfinished[0];
+  const last = rows.find((row) => row.lesson === lesson?.id);
   if (!lesson) return null;
   return {
     chapter: lesson.chapter,

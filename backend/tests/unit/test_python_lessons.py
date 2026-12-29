@@ -129,6 +129,15 @@ def test_progress_requires_both_answers_and_a_verified_account(monkeypatch):
         assert client.put(path, json={**draft, **invalid}).status_code == 422
     for change in ({"checked": False}, {"answer": 1}, {"answer": None}, {"code": "print(Bonjour)"}):
         assert client.put(path, json={**draft, **change}).json()["completed"] is False
-    assert client.put(path, json=draft).json()["completed"] is True
+    assert client.put(path, json=draft).json()["completed"] is False
+    assert client.put(path, json={**draft, "lesson": "assignment"}).status_code == 403
+    monkeypatch.setattr("app.api.lessons.can_access", lambda *args, **kwargs: True)
+    assignment = {
+        **draft,
+        "lesson": "assignment",
+        "code": "pages_lues=12\nprint(pages_lues)",
+        "answer": 1,
+    }
+    assert client.put(path, json=assignment).json()["completed"] is True
     monkeypatch.setattr("app.orchestration.lesson.save_progress", lambda *args: None)
     assert client.put(path, json=draft).status_code == 409

@@ -7,7 +7,7 @@ from app.pedagogy.lesson_tutor import intervention
 from app.pedagogy.mastery import VERSION, profile, summarize
 from app.pedagogy.python_lessons import QUIZ_ANSWERS, check_answer, code_fingerprint
 from app.pedagogy.routing import POLICY, choose_step
-from app.repositories.lessons import load_progress, save_progress
+from app.repositories.lessons import load_progress, save_progress, unlocked
 from app.repositories.tutor import (
     history,
     load_context,
@@ -58,8 +58,15 @@ def overview(database, user_id):
     evaluate_rows(rows)
     completed = {r["lesson"] for r in rows if r["completed"]}
     pending = {r["lesson"] for r in rows if r["practice"] and r["practice"].get("item")}
+    report_profile = profile({r["lesson"]: r["mastery"] for r in rows}, completed, pending)
+    suggestion = report_profile["recommendation"]
+    if suggestion and suggestion["lesson"] not in unlocked(completed):
+        report_profile["recommendation"] = None
+    first = next((r for r in rows if r["lesson"] == "print"), {})
     return {
-        **profile({r["lesson"]: r["mastery"] for r in rows}, completed, pending),
+        **report_profile,
+        "training": first.get("training"),
+        "exam_score": first.get("exam_score"),
         "activity": report,
         "progress": [{key: r[key] for key in ("lesson", "section", "completed")} for r in rows],
     }
@@ -68,7 +75,9 @@ def overview(database, user_id):
 def submit(database, user_id, body):
     feedback = check_answer(body.lesson, body.code) if body.checked else None
     quiz_ok = body.answer == QUIZ_ANSWERS[body.lesson]
-    passed = feedback is not None and feedback.status == "correct" and quiz_ok
+    passed = (
+        body.lesson != "print" and feedback is not None and feedback.status == "correct" and quiz_ok
+    )
     draft = body.model_dump(exclude={"submit", "solution", "quiz"})
     draft["events"] = []
     if body.solution:

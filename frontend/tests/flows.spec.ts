@@ -108,6 +108,7 @@ for (const [difficulty, [label, phrase]] of [
   test(`Python lesson defaults to ${label}`, async ({ page }) => {
     test.setTimeout(100_000);
     await completePythonBeginner(page, difficulty);
+    await unlockPrint(page);
     await page.goto("/dashboard/lessons");
     await page
       .getByRole("link", { name: "Donner un nom à une valeur", exact: true })
@@ -155,6 +156,7 @@ test("Python tutor changes the hint after a distinct conversion error", async ({
 }) => {
   test.setTimeout(140_000);
   await completePythonBeginner(page, 0);
+  await unlockPrint(page, true);
   await page.goto("/dashboard/lessons?lesson=conversion");
   const code = page.getByRole("textbox", { name: "Votre code Python" });
   const hint = page.getByRole("button", { name: "Un indice", exact: true });
@@ -209,7 +211,7 @@ test("Python tutor changes the hint after a distinct conversion error", async ({
   await page.getByRole("button", { name: "Envoyer", exact: true }).click();
   await expect(response).toContainText("ValueError", { timeout: 25000 });
   await expect(code).toHaveValue("places = input()\nprint(2 + places)");
-  await expect(page.locator(".chapter-progress").last()).toContainText("0/3");
+  await expect(page.locator(".chapter-progress").last()).toContainText("2/3");
 });
 
 test("Python tutor supports six lessons, revision and independent practice", async ({
@@ -217,6 +219,7 @@ test("Python tutor supports six lessons, revision and independent practice", asy
 }) => {
   test.setTimeout(200_000);
   await completePythonBeginner(page, 1);
+  await unlockPrint(page, true);
   const ask = async (button: string) => {
     const result = page.waitForResponse(
       (r) => r.url().endsWith("/lessons/tutor"),
@@ -286,9 +289,8 @@ test("Python tutor supports six lessons, revision and independent practice", asy
   await expect(task).toContainText("Exact");
   await check("print('Bonjour')");
   await expect(task).toContainText("Bus 8");
-  await expect(page.getByText("Leçon terminée", { exact: true })).toHaveCount(
-    0,
-  );
+  await expect(page.getByText("Leçon terminée", { exact: true })).toBeVisible();
+
   await predict("Bus");
   await expect(task).toContainText("incorrect");
   await page.reload();
@@ -381,6 +383,10 @@ test("Python lessons check typed code and navigate the chapter", async ({
       .check();
     await expect(quiz).toContainText("Exact.");
     await expect(result).toContainText("Réponse correcte");
+    if (index === 0) {
+      await expect(next).toHaveCount(0);
+      await unlockPrint(page);
+    }
     await expect(
       article.getByText("Leçon terminée", { exact: true }),
     ).toBeVisible();
@@ -512,6 +518,7 @@ test("Python lesson resumes a saved draft after sign-in and isolates accounts", 
 }) => {
   test.setTimeout(120_000);
   const email = await completePythonBeginner(page, 1);
+  await unlockPrint(page);
   const resume = page.getByRole("link", {
     name: "Continuer mon apprentissage",
   });
@@ -524,7 +531,7 @@ test("Python lesson resumes a saved draft after sign-in and isolates accounts", 
   await page.goto("/dashboard/lessons?lesson=assignment");
   await quiz.check();
   await expect(status).toContainText("Enregistré sur votre compte");
-  await expect(count).toContainText("0/3");
+  await expect(count).toContainText("1/3");
   await code.fill("pages_lues = 12");
   await code.press("ArrowLeft");
   await home.click();
@@ -545,10 +552,10 @@ test("Python lesson resumes a saved draft after sign-in and isolates accounts", 
   await expect(quiz).toBeChecked();
   await verify.click();
   await expect(page.getByText("À compléter", { exact: true })).toBeVisible();
-  await expect(count).toContainText("0/3");
+  await expect(count).toContainText("1/3");
   await code.fill("pages_lues = 12\nprint(pages_lues)");
   await verify.click();
-  await expect(count).toContainText("1/3");
+  await expect(count).toContainText("2/3");
   await page.reload();
   await expect(status).toContainText("Leçon terminée");
   await expect(
@@ -556,8 +563,8 @@ test("Python lesson resumes a saved draft after sign-in and isolates accounts", 
   ).toBeVisible();
   await code.fill("# essai");
   await home.click();
-  await expect(count).toContainText("1/3");
-  await expect(resume).toHaveAttribute("href", /lesson=print/);
+  await expect(count).toContainText("2/3");
+  await expect(resume).toHaveAttribute("href", /lesson=arithmetic/);
   const other = await browser.newPage();
   try {
     await completePythonBeginner(other, 0);
@@ -565,6 +572,7 @@ test("Python lesson resumes a saved draft after sign-in and isolates accounts", 
       "0/3",
     );
     await other.goto("/dashboard/lessons?lesson=assignment");
+    await expect(other).toHaveURL(/lesson=print/);
     await expect(
       other.getByRole("textbox", { name: "Votre code Python" }),
     ).toHaveValue("");
@@ -599,6 +607,9 @@ test("Python lesson retries a failed save before reporting completion", async ({
   await expect(count).toContainText("0/3");
   await expect(code).toHaveValue("print('Bonjour')");
   await page.getByRole("button", { name: "Réessayer", exact: true }).click();
+  await expect(status).toContainText("Enregistré sur votre compte");
+  await expect(count).toContainText("0/3");
+  await unlockPrint(page);
   await expect(count).toContainText("1/3");
   await expect(status).toContainText("Leçon terminée");
   await page.getByRole("link", { name: /Leçon suivante/ }).click();
@@ -615,6 +626,7 @@ test("Python beginner keeps level one after signing in again", async ({
 }) => {
   test.setTimeout(100_000);
   const email = await completePythonBeginner(page, 0);
+  await unlockPrint(page);
   await page.goto("/dashboard/settings");
   const automatic = page.getByRole("switch", { name: "Suivre le diagnostic" });
   const options = page.getByRole("group", { name: "Style d’explication" });
@@ -671,7 +683,8 @@ test("Python beginner keeps level one after signing in again", async ({
     .getByRole("banner")
     .getByRole("link", { name: "Leçons", exact: true });
   await expect(lessonsNav).toHaveAttribute("href", "/dashboard/lessons");
-  await expect(lessons.getByText("0/3 leçons terminées")).toHaveCount(2);
+  await expect(lessons.getByText("1/3 leçon terminée")).toHaveCount(1);
+  await expect(lessons.getByText("0/3 leçons terminées")).toHaveCount(1);
   await expect(
     lessons.getByRole("link", { name: "Continuer mon apprentissage" }),
   ).toHaveAttribute("href", /lesson=assignment/);
@@ -1489,7 +1502,7 @@ test("Python mastery tracks fresh answers and an optional prerequisite", async (
   await expect(suggestion).toHaveAttribute("href", /lesson=print#exercise/);
   await expect(
     page.getByRole("link", { name: "Continuer mon apprentissage" }),
-  ).toHaveAttribute("href", /lesson=assignment/);
+  ).toHaveAttribute("href", /lesson=print/);
   await suggestion.click();
   await page.locator(".lesson-practice input").fill("Bus 8");
   await page
@@ -1500,7 +1513,7 @@ test("Python mastery tracks fresh answers and an optional prerequisite", async (
   await page.getByText("Voir mon bilan").click();
   await page.reload();
   await expect(first).toContainText("3 questions");
-  await expect(suggestion).toHaveAttribute("href", /lesson=assignment/);
+  await expect(suggestion).toHaveAttribute("href", /lesson=print/);
   await first.locator("summary").click();
   await expect(first).toContainText("2 sur 3");
   await expect(first).toContainText("lecture de code");
@@ -1534,6 +1547,7 @@ test("Python orchestration explains a prerequisite and keeps the student in cont
   page,
 }) => {
   await completePythonBeginner(page, 1);
+  await unlockPrint(page, true);
   const path = "/dashboard/lessons?lesson=conversion";
   await page.goto(path);
   const code = page.getByLabel("Votre code Python");
@@ -1588,6 +1602,7 @@ test("Local latency across the Python journey", async ({ page, baseURL }) => {
     samples.get(key)!.push(value);
   }
   await completePythonBeginner(page, 1);
+  await unlockPrint(page, true);
   for (const path of [
     "/",
     "/dashboard",
@@ -1659,19 +1674,10 @@ test("adaptive training recommends validation after eight independent answers", 
   await completePythonBeginner(page, 1);
   await page.goto("/dashboard/lessons?lesson=print");
   const panel = page.getByRole("region", { name: "Entraînement guidé" });
-  const validation = panel.getByRole("link", {
-    name: "Passer à l’exercice de validation",
+  const validation = panel.getByRole("button", {
+    name: "Commencer l’épreuve",
   });
-  const answers = [
-    'print("Bienvenue")',
-    1,
-    "2 < 5",
-    "Réussi",
-    'print("C\'est prêt.")',
-    `print('Salle 2 : "La mer"')`,
-    `print('Il dit "oui".')`,
-    2,
-  ];
+  const answers = perfectTraining;
   for (const [i, answer] of answers.entries()) {
     await expect(panel).toContainText("3 essais restants");
     await expect(validation).toHaveCount(0);
@@ -1693,5 +1699,182 @@ test("adaptive training recommends validation after eight independent answers", 
   await expect(validation).toBeVisible();
   await page.reload();
   await validation.click();
-  await expect(page.locator("#lesson-validation")).toBeInViewport();
+  const exam = page.getByRole("region", { name: "Épreuve de validation" });
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const [i, answer] of perfectExam.entries()) {
+    if (i === 2) await page.reload();
+    await expect(exam).toContainText(`Question ${i + 1} sur 5`);
+    await expect(page.getByLabel("Votre question")).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: /Leçon suivante/ }),
+    ).toHaveCount(0);
+    if (typeof answer === "number")
+      await exam.getByRole("radio").nth(answer).check();
+    else await exam.getByRole("textbox").fill(answer);
+    await exam.getByRole("button", { name: "Enregistrer ma réponse" }).click();
+    if (i < 4) await expect(exam).toContainText(`Question ${i + 2} sur 5`);
+  }
+  await expect(panel).toContainText("Épreuve réussie · 5/5 (100 %)");
+  await page.getByRole("link", { name: /Leçon suivante/ }).click();
+  await expect(page).toHaveURL(/lesson=assignment/);
+  await page.goto("/dashboard");
+  await expect(page.getByText(/8\/8 au premier essai/)).toContainText("100 %");
+  await expect(
+    page.getByRole("link", { name: "Continuer mon apprentissage" }),
+  ).toHaveAttribute("href", /lesson=assignment/);
+});
+const perfectTraining = [
+  'print("Bienvenue")',
+  1,
+  "2 < 5",
+  "Réussi",
+  'print("C\'est prêt.")',
+  `print('Salle 2 : "La mer"')`,
+  `print('Il dit "oui".')`,
+  2,
+];
+const perfectExam = [
+  1,
+  "Rang  6",
+  "009",
+  'print("En ligne")',
+  `print('Bouton "Retour"')`,
+];
+
+// Prepare prerequisites through the same authenticated endpoints as the page.
+async function prepareTraining(page: Page) {
+  const loading = page.waitForResponse(
+    (r) => r.url().endsWith("/lessons/training") && r.ok(),
+  );
+  await page.goto("/dashboard/lessons?lesson=print");
+  const response = await loading;
+  const headers = {
+    "X-Lesson-Owner": response.request().headers()["x-lesson-owner"],
+  };
+  const training = async (data: object) => {
+    const result = await page.request.post("/dashboard/lessons/training", {
+      headers,
+      data,
+    });
+    expect(result.status()).toBe(200);
+    return result.json();
+  };
+  let current = await response.json();
+  for (const answer of perfectTraining) {
+    const { item, version, sequence } = current;
+    await training({
+      submission: { item: item.id, version, sequence, answer },
+    });
+    current = await training({});
+  }
+  return { headers, training, sequence: current.sequence };
+}
+
+async function unlockPrint(page: Page, throughInput = false) {
+  const { headers, training, sequence: start } = await prepareTraining(page);
+  let current = await training({ start });
+  for (const answer of perfectExam) {
+    const { exam, version, sequence } = current;
+    current = await training({
+      submission: { item: exam.question.id, version, sequence, answer },
+    });
+  }
+  expect(current.exam.score).toBe(5);
+  if (throughInput) {
+    for (const [lesson, code, answer] of [
+      ["assignment", "pages_lues=12\nprint(pages_lues)", 1],
+      ["arithmetic", "pages=12\nprint(pages+5)", 2],
+      ["strings", "ville='Rabat'\nprint('Cap sur '+ville)", 1],
+      ["input", "prenom=input()\nprint('Bonjour '+prenom)", 2],
+    ]) {
+      const result = await page.request.put("/dashboard/lessons/progress", {
+        headers,
+        data: {
+          lesson,
+          code,
+          answer,
+          revision: 1,
+          checked: true,
+          caret: 0,
+          section: "quiz",
+        },
+      });
+      expect((await result.json()).completed).toBe(true);
+    }
+  }
+  await page.reload();
+}
+
+test("strict assessment requires remediation before a second series", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await completePythonBeginner(page, 1);
+  const { headers, training, sequence: start } = await prepareTraining(page);
+  const next = page.getByRole("link", { name: /Leçon suivante/ });
+  const examPanel = page.getByRole("region", { name: "Épreuve de validation" });
+  const panel = page.getByRole("region", { name: "Entraînement guidé" });
+  const begin = page.getByRole("button", { name: "Commencer l’épreuve" });
+  let current = await training({ start });
+  const hint = await page.request.post("/dashboard/lessons/tutor", {
+    headers,
+    data: { lesson: "print", action: "hint", revision: 1 },
+  });
+  expect(hint.status()).toBe(403);
+  for (const answer of [0, "Rang 6", ...perfectExam.slice(2)]) {
+    const { exam, version, sequence } = current;
+    expect(exam.score).toBeUndefined();
+    current = await training({
+      submission: { item: exam.question.id, version, sequence, answer },
+    });
+  }
+  await page.goto("/dashboard/lessons?lesson=conversion");
+  await expect(page).toHaveURL(/lesson=print/);
+  await expect(panel).toContainText("Épreuve à reprendre · 3/5 (60 %)");
+  await expect(next).toHaveCount(0);
+  await expect(begin).toHaveCount(0);
+  const skip = await page.request.put("/dashboard/lessons/progress", {
+    headers,
+    data: {
+      lesson: "assignment",
+      revision: 1,
+      checked: true,
+      caret: 0,
+      answer: 1,
+      section: "quiz",
+      code: "pages_lues=12\nprint(pages_lues)",
+    },
+  });
+  expect(skip.status()).toBe(403);
+  for (const answer of ["Soleil", 'print("Cap Ouest.")']) {
+    await panel.getByRole("textbox").fill(answer);
+    await panel.getByRole("button", { name: "Vérifier ma réponse" }).click();
+    await expect(panel).toContainText("Bonne réponse");
+    if (answer === "Soleil") {
+      await expect(begin).toHaveCount(0);
+      await panel
+        .getByRole("button", { name: "Continuer l’entraînement" })
+        .click();
+      await expect(panel).toContainText("Cap Ouest.");
+    }
+  }
+  await begin.click();
+  await expect(examPanel).toContainText("Sable");
+  for (const [i, answer] of [
+    0,
+    "Zone  5",
+    "016",
+    'print("Hors ligne")',
+    `print('Menu "Options"')`,
+  ].entries()) {
+    await expect(examPanel).toContainText(`Question ${i + 1} sur 5`);
+    if (typeof answer === "number")
+      await examPanel.getByRole("radio").nth(answer).check();
+    else await examPanel.getByRole("textbox").fill(answer);
+    await examPanel
+      .getByRole("button", { name: "Enregistrer ma réponse" })
+      .click();
+  }
+  await expect(panel).toContainText("Épreuve réussie · 4/5 (80 %)");
+  await expect(next).toBeVisible();
 });

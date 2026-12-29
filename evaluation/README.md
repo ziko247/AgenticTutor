@@ -2,6 +2,10 @@
 
 Le [bilan de la phase 1](phase-1.md) décrit les essais de développement. Les lots finaux restent à constituer.
 
+### Phase 9 · Validation et progression stricte
+
+Le [protocole de phase 9](phase-9.md) reproduit une réussite parfaite, un échec à 3/5 et une seconde série réussie à 4/5. Il distingue la réussite observée, la maîtrise estimée et la note de l’épreuve.
+
 ### Phase 8 · Sélection adaptative
 
 Le [protocole de phase 8](phase-8.md) compare deux élèves fictifs face aux mêmes questions. Il explique ce qui change après un indice, une erreur répétée ou une réussite autonome et quand le tuteur recommande la validation.

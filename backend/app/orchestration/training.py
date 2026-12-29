@@ -1,24 +1,57 @@
-"""Handle a read or one submission in a single account-scoped transaction."""
+"""Handle a training or assessment turn in one account-scoped transaction."""
 
-from app.pedagogy.training import BANK, ITEMS, Submission, grade, view
+from app.pedagogy.assessment import EXAM, PASS, assessment_state, questions, results
+from app.pedagogy.training import BANK, Submission, grade, training_item, view
+from app.repositories import assessment
 from app.repositories.training import append_attempt, load_attempts
 
 
-def train(database, user_id, submission: Submission | None):
+def session(history, now, exam, submitted=None):
+    focus = None
+    if exam and exam["score"] is not None and exam["score"] < PASS:
+        _, missed = results(exam["series"], exam["answers"])
+        offset = sum(r["attempt"] == 1 for r in history[exam["training_sequence"] :])
+        if offset < 2:
+            focus = missed[offset]
+    data = view(history, now, submitted, focus)
+    state = assessment_state(exam, data["plan"], len(history))
+    data["exam"] = state
+    data["plan"]["ready"] = state["status"] == "ready"
+    if state["status"] == "active":
+        data["item"] = None
+    return data
+
+
+def train(database, user_id, submission: Submission | None, start=None):
     with database.transaction_for(user_id) as conn:
+        exam = assessment.latest(conn, user_id, EXAM.version)
         history = load_attempts(conn, user_id, BANK.version)
         now = conn.execute("SELECT clock_timestamp()").fetchone()[0]
-        current = view(history, now)
+        current = session(history, now, exam)
+        state = current["exam"]
+        if start is not None:
+            if submission or state["status"] != "ready" or start != current["sequence"]:
+                return None
+            exam = assessment.start(conn, user_id, EXAM.version, state["series"], len(history))
+            return session(history, now, exam)
         if submission is None:
             return current
-        if (
-            current["item"] is None
-            or submission.item != current["item"]["id"]
-            or submission.version != BANK.version
-            or submission.sequence != len(history) + 1
-        ):
+        if submission.version != BANK.version or submission.sequence != current["sequence"]:
             return None
-        item = ITEMS[submission.item]
+        if state["status"] == "active":
+            task = questions(exam["series"])[len(exam["answers"])]
+            if submission.item != task.id:
+                return None
+            if grade(task, submission.answer) is None:
+                return {**current, "unsupported": True}
+            exam["answers"].append(submission.answer)
+            if len(exam["answers"]) == 5:
+                exam["score"], _ = results(exam["series"], exam["answers"])
+            assessment.record(conn, user_id, EXAM.version, exam, (exam["score"] or 0) >= PASS)
+            return session(history, now, exam)
+        if current["item"] is None or submission.item != current["item"]["id"]:
+            return None
+        item = training_item(submission.item)
         correct = grade(item, submission.answer)
         if correct is None:
             return {**current, "unsupported": True}
@@ -28,4 +61,4 @@ def train(database, user_id, submission: Submission | None):
         if row is None:
             return None
         history.append(row)
-        return view(history, row["created_at"], submitted=item)
+        return session(history, row["created_at"], exam, item)

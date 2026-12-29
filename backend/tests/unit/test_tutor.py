@@ -38,6 +38,7 @@ def test_endpoint_access_and_conflicts(monkeypatch):
     ]:
         assert client.post(PATH, json={**data, **extra}).status_code == 422
     monkeypatch.setattr("app.orchestration.lesson.load_context", lambda *args: None)
+    monkeypatch.setattr("app.api.lessons.can_access", lambda *args, **kwargs: True)
     assert client.post(PATH, json=data).status_code == 409
 
 

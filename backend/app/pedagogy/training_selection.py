@@ -92,14 +92,14 @@ def target_level(state: Evidence) -> int:
     return 0
 
 
-def select(items: dict[str, Exercise], history: list[dict], wait: int):
+def select(items: dict[str, Exercise], history: list[dict], wait: int, review_focus=None):
     """Return the task and a public explanation. Input order breaks equal scores."""
     state = observe(items, history)
     count = state.formats.total()
     last = history[-1] if history else None
     pending = last and last["assistance"] in ("hint_1", "hint_2")
     repeated = [key for key, misses in state.errors.items() if misses >= 2]
-    focus = state.focus or (repeated[-1] if repeated else None)
+    focus = review_focus or state.focus or (repeated[-1] if repeated else None)
     ready = (
         count >= MIN_TASKS
         and len(state.formats) >= MIN_FORMATS
@@ -117,6 +117,7 @@ def select(items: dict[str, Exercise], history: list[dict], wait: int):
             "formats": len(state.formats),
             "min_formats": MIN_FORMATS,
             "ready": ready,
+            "estimate": int(state.probability * 100) if history else None,
             "reason": reason,
             "message": message,
             "review": review,
@@ -148,7 +149,11 @@ def select(items: dict[str, Exercise], history: list[dict], wait: int):
 
     # Honour the promised variant for a correction, unless repeated difficulty needs a simpler step.
     for task in reversed(failed):
-        if task.equivalent in available and (not repeated or task.format == "quiz"):
+        if (
+            not review_focus
+            and task.equivalent in available
+            and (not repeated or task.format == "quiz")
+        ):
             return decision(
                 available[task.equivalent],
                 "variant",

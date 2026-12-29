@@ -1,5 +1,7 @@
 # Frontend AgenticTutor
 
+**Phase 9.** Appliquer la migration du schéma 15 et redémarrer les services. Le serveur redirige vers la première leçon inachevée si une leçon est verrouillée. Après huit exercices et vérification de la maîtrise, **Commencer l’épreuve** ouvre cinq questions. Les [scénarios de recette](../evaluation/phase-9.md) couvrent la reprise et le seuil de 4/5.
+
 **Phase 8.** Le panneau indique combien d’exercices et de formats l’étudiant a terminés. Il explique pourquoi la difficulté change et propose de relire le cours si une erreur se répète. Relancer FastAPI avant de tester la nouvelle interface. Les deux scénarios se lancent avec `npm.cmd run test:e2e -- tests/flows.spec.ts -g "print training|adaptive training"`. Voir [la comparaison des parcours](../evaluation/phase-8.md).
 
 **Phase 7.** Après migration au schéma 14, ouvrir `/dashboard/lessons?lesson=print`. Le [panneau guidé](src/features/lessons/training-panel.tsx) utilise le relais `POST /dashboard/lessons/training` et les données du compte actif. Pour tester avec les services lancés, exécuter `npm.cmd run test:e2e -- tests/flows.spec.ts -g "print training"` depuis frontend. Voir [le protocole](../evaluation/phase-7.md).

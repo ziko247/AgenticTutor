@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.config import BACKEND_DIR
 from app.pedagogy.exercise_bank import Exercise, PrintBank, printed_text
-from app.pedagogy.training_selection import select
+from app.pedagogy.training_selection import TOPICS, observe, select
 
 BANK = PrintBank.model_validate_json(
     (BACKEND_DIR.parent / "content/exercises/python/level-1/print.json").read_bytes()
@@ -39,7 +39,7 @@ class Submission(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     version: int = Field(gt=0)
     item: str = Field(max_length=40)
-    sequence: int = Field(ge=1, le=3 * len(ITEMS))
+    sequence: int = Field(ge=1, le=2147483647)
     answer: (
         Annotated[str, Field(max_length=500, pattern=r"^[^\x00]*$")]
         | Annotated[int, Field(ge=0, le=3)]
@@ -88,15 +88,62 @@ def grade(item: Exercise, answer: str | int) -> bool | None:
 
 def remaining(history: list[dict], now: datetime) -> int:
     for row in reversed(history):
-        if ITEMS[row["item"]].format == "quiz" and row["assistance"] == "solution":
+        if (
+            row["item"] in ITEMS
+            and ITEMS[row["item"]].format == "quiz"
+            and row["assistance"] == "solution"
+        ):
             return max(0, ceil((row["created_at"] + COOLDOWN - now).total_seconds()))
     return 0
 
 
-def view(history: list[dict], now: datetime, submitted: Exercise | None = None) -> dict:
+def training_item(key):
+    if key in ITEMS:
+        return ITEMS[key]
+    _, _, focus, number = key.split("-")
+    output = {
+        "inner": f'Page "{number}"',
+        "literal": f"{number} + 1",
+        "spacing": f"Rang  {number}",
+        "call": f"Billet {number}",
+        "delimiters": f"Case{number}",
+        "exact": f"Bravo {number} !",
+    }[focus]
+    return ITEMS["print-037"].model_copy(
+        update={
+            "id": key,
+            "focus": focus,
+            "output": output,
+            "answer": f"print({output!r})",
+            "prompt": f"Affichez exactement `{output}` avec une instruction print.",
+            "hints": [
+                f"Vérifiez {TOPICS[focus]}.",
+                "Entourez le message d’apostrophes dans print(…).",
+            ],
+            "explanation": "Les apostrophes délimitent le texte. Les signes à l’intérieur restent visibles.",
+            "equivalent": None,
+        }
+    )
+
+
+def view(
+    history: list[dict], now: datetime, submitted: Exercise | None = None, review_focus=None
+) -> dict:
     """Explicit allowlist. Never serialize an Exercise or send future hints to the browser."""
     wait = remaining(history, now)
-    recommended, plan = select(ITEMS, history, wait)
+    items = ITEMS | {r["item"]: training_item(r["item"]) for r in history if r["item"] not in ITEMS}
+    recommended, plan = select(items, history, wait, review_focus)
+    if recommended is None and not wait and (not plan["ready"] or review_focus):
+        state = observe(items, history)
+        focus = review_focus or next(
+            (k for k, v in state.errors.items() if v >= 2), state.focus or "call"
+        )
+        recommended = training_item(f"print-review-{focus}-{len(history) + 1}")
+        plan.update(
+            reason="review",
+            message=f"Reprenons {TOPICS[focus]} avec une nouvelle valeur.",
+            review=True,
+        )
     item = submitted or recommended
     closed = [r for r in history if r["correct"] or r["assistance"] == "solution"]
     result = {
@@ -104,7 +151,9 @@ def view(history: list[dict], now: datetime, submitted: Exercise | None = None) 
         "sequence": len(history) + 1,
         "completed": len(closed),
         "solved": sum(r["correct"] for r in closed),
-        "total": len(ITEMS),
+        "has_next": recommended is not None,
+        "first_correct": sum(r["correct"] and r["attempt"] == 1 for r in history),
+        "first_count": sum(r["attempt"] == 1 for r in history),
         "wait": wait,
         "plan": plan,
         "item": None,

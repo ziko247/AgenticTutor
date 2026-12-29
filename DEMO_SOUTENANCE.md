@@ -32,7 +32,13 @@ Montre la mention des guillemets et le lien **Relire l’explication**. L’él�
 
 **Pour comparer deux élèves**, ouvre un second compte Python de niveau 1 sans historique d’entraînement dans une fenêtre privée. Réponds directement `print("Bienvenue")`, puis choisis `Olive` sans guillemets. Le troisième exercice passe au niveau intermédiaire avec `print("2 < 5")`. Montre la justification au-dessus de la question. Le [protocole de phase 8](evaluation/phase-8.md) donne les six réponses suivantes.
 
-Le journal de cet entraînement reste distinct du bilan. Descends jusqu’à **Exercice de validation** pour l’étape 3. La phase 8 recommande la validation sans en bloquer l’accès.
+Garde le second compte pour la suite. Termine les huit exercices du [parcours sans erreur](evaluation/phase-8.md). Montre le **100 % au premier essai** et l’estimation de maîtrise. Ouvre directement la deuxième leçon pour montrer que le serveur te ramène à la première.
+
+## 2 ter. Débloquer la suite
+
+Clique sur **Commencer l’épreuve**. Choisis `Grenade` sans apostrophes, saisis `Rang  6` avec deux espaces, puis recharge la page. La troisième question reprend. Réponds `009`, puis `print("En ligne")` et enfin `print('Bouton "Retour"')`. Montre le score de 5/5 et la progression de 1/3. Pour montrer un échec et la remédiation, suis plutôt le [scénario à 3/5](evaluation/phase-9.md).
+
+Descends jusqu’à **Exercice libre avec le tuteur** pour l’étape 3. Son historique reste distinct de l’épreuve.
 
 ## 3. Faire une erreur et montrer comment le tuteur réagit (2 min)
 
@@ -60,9 +66,9 @@ La même erreur persiste. Les espaces changent, la structure du programme reste 
 print("Bonjour")
 ```
 
-Le programme est accepté. Montre que la leçon reste à terminer tant que le QCM n’est pas réussi.
+Le programme est accepté. Cette activité libre sert à expliquer le bilan du tuteur.
 
-1. Dans **Vérification**, pour `print('Salut !')`, choisis **Salut !** sans apostrophes, avec l’espace et le point d’exclamation. Montre la validation automatique et la progression du chapitre, une leçon sur trois.
+1. Dans **Vérification libre**, pour `print('Salut !')`, choisis **Salut !** sans apostrophes, avec l’espace et le point d’exclamation. La note de l’épreuve reste inchangée.
 2. Si le panneau **Lecture de code** apparaît avant le QCM, laisse-le ouvert et réponds au QCM en premier si possible. Pour `print('Bus 8')`, saisis **Bus 8** sans guillemets et valide. Si le programme diffère, réponds à celui qui est affiché. Pour `print('Midi !')`, écris **Midi !**.
 3. Montre la section **Suite** et le lien **Leçon suivante**. La lecture de code est un exercice supplémentaire facultatif.
 
@@ -98,6 +104,14 @@ print(pages_lues)
 5. Reviens dans une leçon terminée pour montrer que la révision reste possible.
 
 ## 6. Montrer l’adaptation en direct et l’IA locale (3 min)
+
+Avant la démonstration de conversion, termine les trois leçons intermédiaires dans l’ordre. Saisis chaque instruction sur une ligne séparée.
+
+| Leçon | Première ligne | Deuxième ligne | QCM |
+| --- | --- | --- | --- |
+| Calculer avec des variables | `pages = 12` | `print(pages + 5)` | `4` |
+| Assembler du texte | `ville = "Rabat"` | `print("Cap sur " + ville)` | `Bus4` |
+| Lire une réponse avec input | `prenom = input()` | `print("Bonjour " + prenom)` | `71` |
 
 Ouvre [Convertir une saisie en entier](http://localhost:3000/dashboard/lessons?lesson=conversion). La consigne demande de lire une réservation au clavier et d’ajouter deux personnes. Vérifie chaque version séparément.
 

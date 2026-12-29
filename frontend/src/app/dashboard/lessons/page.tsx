@@ -36,6 +36,11 @@ export default async function LessonsPage({
         <p>Rechargez la page pour retrouver votre travail.</p>
       </main>
     );
+  const firstOpen = lessons.findIndex(
+    ({ id }) => !progress.some((row) => row.lesson === id && row.completed),
+  );
+  if (firstOpen >= 0 && index > firstOpen)
+    redirect(`/dashboard/lessons?lesson=${lessons[firstOpen].id}#exercise`);
   return (
     <PythonChapter
       key={`${session.user.id}-${index}`}
