@@ -62,11 +62,13 @@ def overview(database, user_id):
     suggestion = report_profile["recommendation"]
     if suggestion and suggestion["lesson"] not in unlocked(completed):
         report_profile["recommendation"] = None
-    first = next((r for r in rows if r["lesson"] == "print"), {})
     return {
         **report_profile,
-        "training": first.get("training"),
-        "exam_score": first.get("exam_score"),
+        "training": {
+            r["lesson"]: {**r["training"], "score": r.get("exam_score")}
+            for r in rows
+            if r.get("training")
+        },
         "activity": report,
         "progress": [{key: r[key] for key in ("lesson", "section", "completed")} for r in rows],
     }
@@ -75,9 +77,6 @@ def overview(database, user_id):
 def submit(database, user_id, body):
     feedback = check_answer(body.lesson, body.code) if body.checked else None
     quiz_ok = body.answer == QUIZ_ANSWERS[body.lesson]
-    passed = (
-        body.lesson != "print" and feedback is not None and feedback.status == "correct" and quiz_ok
-    )
     draft = body.model_dump(exclude={"submit", "solution", "quiz"})
     draft["events"] = []
     if body.solution:
@@ -88,7 +87,7 @@ def submit(database, user_id, body):
     if body.quiz and body.answer is not None:
         draft["events"].append(("quiz", "correct" if quiz_ok else "incorrect"))
     with database.transaction_for(user_id) as conn:
-        saved = save_progress(conn, user_id, draft, passed)
+        saved = save_progress(conn, user_id, draft)
         if saved is None:
             return None
         completed, event_id = saved

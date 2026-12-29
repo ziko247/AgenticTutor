@@ -59,18 +59,6 @@ export default async function Dashboard() {
         <section className="dashboard-start" aria-labelledby="lessons-title">
           <div>
             <h2 id="lessons-title">Leçons</h2>
-            {mastery?.training && mastery.training.total > 0 && (
-              <p>
-                Afficher un message · {mastery.training.correct}/
-                {mastery.training.total} au premier essai (
-                {Math.round(
-                  (100 * mastery.training.correct) / mastery.training.total,
-                )}{" "}
-                %)
-                {mastery.exam_score !== null &&
-                  ` · Épreuve réussie avec ${mastery.exam_score}/5 (${mastery.exam_score * 20} %)`}
-              </p>
-            )}
             {progress ? (
               <>
                 {chapters.map((chapter) => (
@@ -87,6 +75,20 @@ export default async function Dashboard() {
                         .filter((row) => row.completed)
                         .map((row) => row.lesson)}
                     />
+                    {chapter.lessons.map(({ id, title }) => {
+                      const stats = mastery?.training?.[id];
+                      return (
+                        stats && (
+                          <p key={id}>
+                            {title} · {stats.correct}/{stats.total} au premier
+                            essai (
+                            {Math.round((100 * stats.correct) / stats.total)} %)
+                            {stats.score !== null &&
+                              ` · Épreuve réussie avec ${stats.score}/5 (${stats.score * 20} %)`}
+                          </p>
+                        )
+                      );
+                    })}
                   </div>
                 ))}
               </>

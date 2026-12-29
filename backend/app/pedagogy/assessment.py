@@ -2,6 +2,7 @@
 
 from app.core.config import BACKEND_DIR
 from app.pedagogy.exercise_bank import Exercise, PrintBank
+from app.pedagogy.program_bank import ProgramTask, exam_series
 from app.pedagogy.training import grade
 from app.pedagogy.training_selection import TOPICS
 
@@ -19,8 +20,10 @@ if (
 PASS = 4
 
 
-def questions(series: int) -> list[Exercise]:
+def questions(series: int, lesson="print") -> list[Exercise] | list[ProgramTask]:
     """A and B are fixed. Reuse their structure with fresh literals after B."""
+    if lesson != "print":
+        return exam_series(lesson, series)
     start = (series - 1) % 2 * 5
     tasks = EXAM.items[start : start + 5]
     if series <= 2:
@@ -60,28 +63,30 @@ def questions(series: int) -> list[Exercise]:
     return result
 
 
-def results(series, answers):
-    tasks = questions(series)
+def results(series, answers, lesson="print"):
+    tasks = questions(series, lesson)
     missed = [
         task.focus for task, answer in zip(tasks, answers, strict=True) if not grade(task, answer)
     ]
     return 5 - len(missed), missed
 
 
-def assessment_state(row, plan, sequence):
+def assessment_state(row, plan, sequence, lesson="print"):
     if row is None:
         return {"status": "ready" if plan["ready"] else "locked", "series": 1}
     series, score = row["series"], row["score"]
     if score is None:
         index = len(row["answers"])
-        task = questions(series)[index]
+        task = questions(series, lesson)[index]
         return {
             "status": "active",
             "series": series,
             "position": index + 1,
-            "question": task.model_dump(include={"id", "prompt", "format", "starter", "options"}),
+            "question": {
+                k: getattr(task, k) for k in ("id", "prompt", "format", "starter", "options")
+            },
         }
-    _, missed = results(series, row["answers"])
+    _, missed = results(series, row["answers"], lesson)
     if score >= PASS:
         status = "passed"
     else:

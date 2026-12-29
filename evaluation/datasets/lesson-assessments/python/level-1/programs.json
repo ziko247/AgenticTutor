@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "purpose": "assessment",
+  "review": "pilot",
+  "locale": "fr",
+  "source": "Création originale AgenticTutor avec assistance IA. Épreuves locales réservées, publication à relire.",
+  "counts": ["affiches", "boites", "mugs", "dossiers", "badges", "pistes", "lampes", "tables", "marches", "drapeaux"],
+  "labels": [
+    ["port", "Safi", "Escale à "], ["matiere", "géographie", "Examen de "], ["parc", "Ifrane", "Parc national de "],
+    ["client", "Anas", "Votre tour, "], ["gare", "Kénitra", "Arrivée à "], ["piste", "Verte", "Piste "],
+    ["dessert", "flan", "Menu : "], ["auteur", "Amal", "Signé "], ["region", "Rif", "Route du "],
+    ["club", "Robotique", "Club "]
+  ]
+}

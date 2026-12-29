@@ -26,7 +26,7 @@ export function useLessonProgress(
   const [feedback, setFeedback] = useState(initial?.feedback);
   const [completed, setCompleted] = useState(initial?.completed ?? false);
   const [state, setState] = useState<"saving" | "saved" | "error" | "conflict">(
-    "saving",
+    initial ? "saved" : "saving",
   );
   const timer = useRef<number | undefined>(undefined);
   const inFlight = useRef<Promise<boolean> | null>(null);
@@ -126,7 +126,9 @@ export function useLessonProgress(
     const input = editor.current!;
     input.setSelectionRange(draft.current.caret, draft.current.caret);
     const visit = window.setTimeout(() => {
-      if (!dirty.current && !inFlight.current) update({}, true);
+      // Only a first visit needs a draft. Reopening a saved lesson is read-only.
+      if (draft.current.revision === 0 && !dirty.current && !inFlight.current)
+        update({}, true);
     }, 0);
     function flush() {
       if (dirty.current) void save();

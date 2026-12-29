@@ -1,6 +1,8 @@
 # Backend — FastAPI et Supabase local
 
-## Entraînement de la première leçon (F08 à F10, F13)
+## Entraînement des six leçons (F08 à F10, F13)
+
+**Phase 10.** Appliquer `npx.cmd --no-install supabase migration up --local` à la racine. Le schéma 16 conserve les données et renomme `print_assessments` en `lesson_assessments`. Redémarrer les deux services. Chaque requête à `POST /api/v1/me/lessons/training` précise `lesson` en plus des champs de phase 9. Sans ce champ, le serveur reprend `print`. Une leçon verrouillée renvoie HTTP 403. Voir [la recette](../evaluation/phase-10.md).
 
 **Phase 9.** Le schéma 15 ajoute les épreuves de la première leçon. Le relais `POST /api/v1/me/lessons/training` reçoit `{"start": <séquence>}` pour ouvrir une série autorisée. Une réponse utilise le contrat `submission` et l’identifiant de la question en cours. Un objet vide reprend la série. Les statuts de `exam` sont `locked`, `ready`, `active`, `review` et `passed`. Voir [le protocole](../evaluation/phase-9.md).
 
@@ -34,11 +36,11 @@ Les variables facultatives de `.env.example` contrôlent l’activation, le mod�
 
 ## Progression des leçons Python (F10, F13)
 
-Sur une base existante, appliquer `npx.cmd --no-install supabase migration up --local` à la racine puis redémarrer FastAPI et Next.js. La sonde de disponibilité attend le schéma 15.
+Sur une base existante, appliquer `npx.cmd --no-install supabase migration up --local` à la racine puis redémarrer FastAPI et Next.js. La sonde de disponibilité attend le schéma 16.
 
 `GET /api/v1/me/lessons/progress` renvoie les leçons visitées du compte, de la plus récente à la plus ancienne. `PUT` sur la même route reçoit `lesson`, `code`, `checked`, `answer` (indice ou `null`), `section`, `caret` et `revision`. Ces routes exigent une session et le niveau 1 de Python. Les lignes de `app_private.lesson_progress` sont isolées par RLS. Une révision inférieure ou égale à celle en base donne HTTP 409.
 
-Le serveur vérifie lui-même le code quand `checked` vaut `true`. Dans les leçons 2 à 6, les deux réponses justes valident la leçon. Dans la première, seule l’épreuve valide le passage. Le serveur conserve cette validation lors des modifications suivantes. La route de vérification seule reste disponible.
+Le serveur vérifie lui-même le code quand `checked` vaut `true`. Dans les six leçons, seule l’épreuve valide le passage. Le serveur conserve cette validation lors des modifications suivantes. La route de vérification seule reste disponible.
 
 `POST /api/v1/me/lessons/check` exige une session et un diagnostic courant terminé au niveau 1 de Python. Le corps contient `lesson` (`print`, `assignment`, `arithmetic`, `strings`, `input` ou `conversion`) et `code` (500 caractères maximum). Le service analyse les instructions avec `ast.parse` sans exécuter ni enregistrer le code. Il renvoie `status` (`correct`, `partial`, `incorrect` ou `unsupported`) et un message en français. Le contrôle porte sur les formes demandées par ces six exercices. Un autre programme valide peut sortir de ce cadre.
 

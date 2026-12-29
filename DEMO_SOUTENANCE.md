@@ -100,18 +100,12 @@ pages_lues = 12
 print(pages_lues)
 ```
 
-4. Pour le QCM sur `livres = 3` et `print(livres)`, choisis volontairement **livres**. Lis l’explication de l’erreur. Sélectionne ensuite **3**. Montre les **2/3 leçons terminées**.
+4. Pour le QCM sur `livres = 3` et `print(livres)`, choisis volontairement **livres**. Lis l’explication de l’erreur. Sélectionne ensuite **3**. Le compteur reste à 1/3. Utilise la [fiche de répétition](evaluation/parcours-niveau-1.md) pour terminer l’entraînement et l’épreuve d’affectation, puis montre les **2/3 leçons terminées**.
 5. Reviens dans une leçon terminée pour montrer que la révision reste possible.
 
 ## 6. Montrer l’adaptation en direct et l’IA locale (3 min)
 
-Avant la démonstration de conversion, termine les trois leçons intermédiaires dans l’ordre. Saisis chaque instruction sur une ligne séparée.
-
-| Leçon | Première ligne | Deuxième ligne | QCM |
-| --- | --- | --- | --- |
-| Calculer avec des variables | `pages = 12` | `print(pages + 5)` | `4` |
-| Assembler du texte | `ville = "Rabat"` | `print("Cap sur " + ville)` | `Bus4` |
-| Lire une réponse avec input | `prenom = input()` | `print("Bonjour " + prenom)` | `71` |
+Pour gagner du temps, utilise un compte sur lequel les cinq premières leçons ont déjà été validées avec la [fiche de répétition](evaluation/parcours-niveau-1.md). Les réponses libres ne débloquent pas la suite.
 
 Ouvre [Convertir une saisie en entier](http://localhost:3000/dashboard/lessons?lesson=conversion). La consigne demande de lire une réservation au clavier et d’ajouter deux personnes. Vérifie chaque version séparément.
 
@@ -158,7 +152,7 @@ Vérifie le programme. Pour le QCM avec une saisie de 12 et trois billets suppl�
 | `print(prix + 6)` après conversion du prix | 7 | 13 |
 | `print(n + '1')` avec n lu comme texte | 4 | 41 |
 
-Pour montrer une deuxième solution, retourne dans l’exercice après la validation et essaie aussi cette forme.
+Pour montrer une deuxième solution, retourne dans l’exercice libre et essaie aussi cette forme.
 
 ```python
 places = input()

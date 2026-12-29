@@ -2,6 +2,10 @@
 
 Le [bilan de la phase 1](phase-1.md) décrit les essais de développement. Les lots finaux restent à constituer.
 
+### Phase 10 · Entraînement et validation des six leçons
+
+Le [bilan de phase 10](phase-10.md) explique la correction des programmes, la sélection et l’isolement des résultats. La [fiche de répétition](parcours-niveau-1.md) permet de préparer un compte de démonstration jusqu’à la fin du niveau.
+
 ### Phase 9 · Validation et progression stricte
 
 Le [protocole de phase 9](phase-9.md) reproduit une réussite parfaite, un échec à 3/5 et une seconde série réussie à 4/5. Il distingue la réussite observée, la maîtrise estimée et la note de l’épreuve.

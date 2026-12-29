@@ -180,15 +180,18 @@ export function PythonLesson({
         <p>{inlineCode(example.explanation)}</p>
       </section>
       <section id="exercise">
-        {lesson.id === "print" && (
-          <TrainingPanel key={owner} owner={owner} onStatus={setExamStatus} />
-        )}
+        <TrainingPanel
+          key={owner}
+          owner={owner}
+          lesson={lesson.id}
+          onStatus={setExamStatus}
+        />
         <div hidden={inExam}>
-          <h3 id="lesson-validation">
-            {lesson.id === "print"
-              ? "Exercice libre avec le tuteur"
-              : "Exercice"}
-          </h3>
+          <h3 id="lesson-validation">Exercice libre avec le tuteur</h3>
+          <p>
+            Utilisez cet exercice et la vérification libre pour réviser. Seule
+            l’épreuve de cinq questions valide la leçon.
+          </p>
           <p>{inlineCode(exercise.prompt)}</p>
           <form
             onSubmit={(event) => {
@@ -280,7 +283,7 @@ export function PythonLesson({
         </div>
       </section>
       <section id="quiz" className="lesson-check" hidden={inExam}>
-        <h3>{lesson.id === "print" ? "Vérification libre" : "Vérification"}</h3>
+        <h3>Vérification libre</h3>
         <fieldset>
           <legend>{check.question}</legend>
           <pre className="lesson-question-code">

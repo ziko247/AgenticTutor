@@ -113,7 +113,7 @@ def test_progress_requires_both_answers_and_a_verified_account(monkeypatch):
     monkeypatch.setattr("app.api.lessons.has_python_lessons", lambda database, user: True)
     monkeypatch.setattr(
         "app.orchestration.lesson.save_progress",
-        lambda db, user, body, passed: (passed, None),
+        lambda db, user, body: (False, None),
     )
     monkeypatch.setattr("app.orchestration.lesson.history", lambda *args: [])
     monkeypatch.setattr("app.orchestration.lesson.load_evidence", lambda *args: [])
@@ -138,6 +138,6 @@ def test_progress_requires_both_answers_and_a_verified_account(monkeypatch):
         "code": "pages_lues=12\nprint(pages_lues)",
         "answer": 1,
     }
-    assert client.put(path, json=assignment).json()["completed"] is True
+    assert client.put(path, json=assignment).json()["completed"] is False
     monkeypatch.setattr("app.orchestration.lesson.save_progress", lambda *args: None)
     assert client.put(path, json=draft).status_code == 409

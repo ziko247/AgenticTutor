@@ -38,7 +38,7 @@ def can_access(database, user_id, lesson, *, assistance=False):
         if (
             assistance
             and conn.execute(
-                "SELECT 1 FROM app_private.print_assessments WHERE user_id=%s AND score IS NULL",
+                "SELECT 1 FROM app_private.lesson_assessments WHERE user_id=%s AND score IS NULL",
                 (user_id,),
             ).fetchone()
         ):
@@ -47,7 +47,7 @@ def can_access(database, user_id, lesson, *, assistance=False):
             return True
         rows = conn.execute(
             """SELECT lesson FROM app_private.lesson_progress WHERE user_id=%s AND
-               CASE WHEN lesson='print' THEN exam_score IS NOT NULL ELSE completed END""",
+               exam_score IS NOT NULL""",
             (user_id,),
         ).fetchall()
         return lesson in unlocked({row[0] for row in rows})
@@ -60,7 +60,7 @@ def load_progress(database: Database, user_id: UUID) -> list[dict]:
     ):
         rows = cursor.execute(
             """SELECT lesson, code, checked, answer, section, caret, revision, exam_score,
-                   CASE WHEN lesson='print' THEN exam_score IS NOT NULL ELSE completed END AS completed
+                   exam_score IS NOT NULL AS completed
                    FROM app_private.lesson_progress WHERE user_id = %s
                    ORDER BY updated_at DESC""",
             (user_id,),
@@ -68,35 +68,34 @@ def load_progress(database: Database, user_id: UUID) -> list[dict]:
         allowed = unlocked({r["lesson"] for r in rows if r["completed"]})
         rows = [r for r in rows if r["lesson"] in allowed]
         evidence = load_evidence(connection, user_id) if rows else []
+        stats = cursor.execute(
+            """SELECT lesson,count(*) AS total,count(*) FILTER (WHERE correct) AS correct
+               FROM app_private.training_attempts WHERE user_id=%s AND bank_version=%s AND attempt=1 GROUP BY lesson""",
+            (user_id, BANK.version),
+        ).fetchall()
+        by_lesson = {s.pop("lesson"): s for s in stats}
         for row in rows:
-            if row["lesson"] == "print":
-                row["training"] = cursor.execute(
-                    """SELECT count(*) AS total, count(*) FILTER (WHERE correct) AS correct
-                       FROM app_private.training_attempts
-                       WHERE user_id=%s AND bank_version=%s AND attempt=1""",
-                    (user_id, BANK.version),
-                ).fetchone()
-                if row["training"]["total"] and not row["completed"]:
-                    row["section"] = "exercise"
+            row["training"] = by_lesson.get(row["lesson"])
+            if row["training"] and not row["completed"]:
+                row["section"] = "exercise"
             row["evidence"] = [e for e in evidence if e["lesson"] == row["lesson"]]
             row["events"] = history(connection, user_id, row["lesson"]) if row["checked"] else []
         return rows
 
 
-def save_progress(connection, user_id: UUID, draft: dict, completed: bool) -> tuple | None:
+def save_progress(connection, user_id: UUID, draft: dict) -> tuple | None:
     row = connection.execute(
         """INSERT INTO app_private.lesson_progress AS current
                (user_id, lesson, code, checked, answer, section, caret, revision, completed)
            VALUES (%(user_id)s, %(lesson)s, %(code)s, %(checked)s, %(answer)s,
-                   %(section)s, %(caret)s, %(revision)s, %(completed)s)
+                   %(section)s, %(caret)s, %(revision)s, false)
            ON CONFLICT (user_id, lesson) DO UPDATE SET
                code = excluded.code, checked = excluded.checked, answer = excluded.answer,
                section = excluded.section, caret = excluded.caret, revision = excluded.revision,
-               completed = current.completed OR excluded.completed,
                updated_at = clock_timestamp()
            WHERE current.revision < excluded.revision
-           RETURNING CASE WHEN lesson='print' THEN exam_score IS NOT NULL ELSE completed END""",
-        {**draft, "user_id": user_id, "completed": completed},
+           RETURNING exam_score IS NOT NULL""",
+        {**draft, "user_id": user_id},
     ).fetchone()
     if not row:
         return None

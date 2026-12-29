@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.config import BACKEND_DIR
 from app.pedagogy.exercise_bank import Exercise, PrintBank, printed_text
+from app.pedagogy.program_bank import FOCI, ProgramTask, build, program_grade, training_bank
 from app.pedagogy.training_selection import TOPICS, observe, select
 
 BANK = PrintBank.model_validate_json(
@@ -32,6 +33,7 @@ def rotation():
 
 
 ITEMS = {item.id: item for item in rotation()}
+BANKS = {"print": ITEMS, **{lesson: training_bank(lesson) for lesson in FOCI}}
 COOLDOWN = timedelta(minutes=15)
 
 
@@ -46,7 +48,7 @@ class Submission(BaseModel):
     )
 
 
-def grade(item: Exercise, answer: str | int) -> bool | None:
+def grade(item: Exercise | ProgramTask, answer: str | int) -> bool | None:
     """None means no reliable verdict, so do not charge an attempt."""
     if item.format == "quiz":
         if type(answer) is not int or not 0 <= answer < 4:
@@ -56,6 +58,8 @@ def grade(item: Exercise, answer: str | int) -> bool | None:
         return None
     if item.format == "read":
         return answer == item.output
+    if isinstance(item, ProgramTask):
+        return program_grade(item, answer)
     if item.format == "complete" and item.starter.startswith("___") and answer.isidentifier():
         return answer == item.answer
     code = item.starter.replace("___", answer) if item.format == "complete" else answer
@@ -86,11 +90,11 @@ def grade(item: Exercise, answer: str | int) -> bool | None:
     return None
 
 
-def remaining(history: list[dict], now: datetime) -> int:
+def remaining(history: list[dict], now: datetime, items=ITEMS) -> int:
     for row in reversed(history):
         if (
-            row["item"] in ITEMS
-            and ITEMS[row["item"]].format == "quiz"
+            row["item"] in items
+            and items[row["item"]].format == "quiz"
             and row["assistance"] == "solution"
         ):
             return max(0, ceil((row["created_at"] + COOLDOWN - now).total_seconds()))
@@ -98,9 +102,12 @@ def remaining(history: list[dict], now: datetime) -> int:
 
 
 def training_item(key):
-    if key in ITEMS:
-        return ITEMS[key]
+    lesson = key.split("-")[0]
+    if key in BANKS[lesson]:
+        return BANKS[lesson][key]
     _, _, focus, number = key.split("-")
+    if lesson != "print":
+        return build(lesson, int(number), "write", "easy", focus, review=True)
     output = {
         "inner": f'Page "{number}"',
         "literal": f"{number} + 1",
@@ -127,18 +134,24 @@ def training_item(key):
 
 
 def view(
-    history: list[dict], now: datetime, submitted: Exercise | None = None, review_focus=None
+    history: list[dict],
+    now: datetime,
+    submitted: Exercise | ProgramTask | None = None,
+    review_focus=None,
+    lesson="print",
 ) -> dict:
     """Explicit allowlist. Never serialize an Exercise or send future hints to the browser."""
-    wait = remaining(history, now)
-    items = ITEMS | {r["item"]: training_item(r["item"]) for r in history if r["item"] not in ITEMS}
+    bank = BANKS[lesson]
+    wait = remaining(history, now, bank)
+    items = bank | {r["item"]: training_item(r["item"]) for r in history if r["item"] not in bank}
     recommended, plan = select(items, history, wait, review_focus)
     if recommended is None and not wait and (not plan["ready"] or review_focus):
         state = observe(items, history)
         focus = review_focus or next(
-            (k for k, v in state.errors.items() if v >= 2), state.focus or "call"
+            (k for k, v in state.errors.items() if v >= 2),
+            state.focus or next(iter(bank.values())).focus,
         )
-        recommended = training_item(f"print-review-{focus}-{len(history) + 1}")
+        recommended = training_item(f"{lesson}-review-{focus}-{len(history) + 1}")
         plan.update(
             reason="review",
             message=f"Reprenons {TOPICS[focus]} avec une nouvelle valeur.",

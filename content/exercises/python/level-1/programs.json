@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "purpose": "training",
+  "review": "pilot",
+  "locale": "fr",
+  "source": "Création originale AgenticTutor avec assistance IA. Usage local, publication à relire.",
+  "counts": [
+    "billets", "places", "romans", "arbres", "points", "photos", "cartes", "places_libres",
+    "bouteilles", "cahiers", "livres", "paniers", "perles", "sacs", "colis", "voyageurs",
+    "sieges", "minutes", "copies", "etoiles", "messages", "crayons", "tickets", "fichiers", "jetons"
+  ],
+  "labels": [
+    ["ville", "Fès", "Cap sur "], ["prenom", "Lina", "Salut "], ["animal", "panda", "Voici un "],
+    ["pays", "Maroc", "Destination : "], ["couleur", "bleu", "Code "], ["sport", "judo", "Club de "],
+    ["fruit", "kiwi", "Panier de "], ["equipe", "Atlas", "Bravo "], ["saison", "printemps", "C’est le "],
+    ["instrument", "piano", "Cours de "], ["jour", "lundi", "Rendez-vous "], ["quartier", "Agdal", "Arrêt "],
+    ["boisson", "café", "Commande : "], ["titre", "Horizon", "Livre : "], ["groupe", "Orion", "Équipe "],
+    ["ligne", "B", "Tram "], ["film", "Aurore", "Séance : "], ["mois", "avril", "Départ en "],
+    ["poste", "Nord", "Accès "], ["train", "Express", "Train "], ["langue", "arabe", "Texte en "],
+    ["ville", "Tétouan", "Bienvenue à "], ["nom", "Yasmine", "Merci "], ["atelier", "dessin", "Atelier de "],
+    ["objet", "lampe", "Objet : "]
+  ]
+}

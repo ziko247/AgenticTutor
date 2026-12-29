@@ -169,8 +169,12 @@ F02/F03, Python v1 : après six réponses de contexte, FastAPI et PostgreSQL peu
 
 Appliquer les migrations avec npx.cmd --no-install supabase migration up --local après db:start sur une base existante, puis redémarrer FastAPI et Next.js. Ne pas utiliser db:reset : il efface les données locales. Voir README.md pour le lancement complet.
 
-La récupération de mot de passe exige un échange PKCE de récupération et un cookie signé lié à la session. La commande tools.configure_auth crée AUTH_RECOVERY_SECRET en local. La sonde de disponibilité exige le schéma 15 (`20261229000200_print_assessments.sql`).
+La récupération de mot de passe exige un échange PKCE de récupération et un cookie signé lié à la session. La commande tools.configure_auth crée AUTH_RECOVERY_SECRET en local. La sonde de disponibilité exige le schéma 16 (`20261229000300_level_one_assessments.sql`).
 
 ## Phase 9 · Progression stricte
 
-La [phase 9](evaluation/phase-9.md) remplace les règles historiques de fin de leçon pour `print`. Seule la note de l’épreuve ouvre la suite. Préserver les anciens brouillons, la séparation des lots et le contrôle d’accès côté serveur. Les leçons 2 à 6 gardent le code et le QCM. La banque de 50 exercices et les deux séries sont réservées au pilote local.
+La [phase 9](evaluation/phase-9.md) remplace les règles historiques de fin de leçon pour `print`. Seule la note de l’épreuve ouvre la suite. Préserver les anciens brouillons, la séparation des lots et le contrôle d’accès côté serveur.
+
+## Phase 10 · Six leçons
+
+La [phase 10](evaluation/phase-10.md) applique la même règle aux six leçons Python du niveau 1. La clé `lesson` isole les réponses et épreuves du compte. Garder les tables du schéma 16, la distinction entre activités libres et validation, et la séparation des exemples d’entraînement et d’évaluation. Toute modification des énoncés déjà utilisés demande une nouvelle version. Les variantes restent réservées au pilote local.

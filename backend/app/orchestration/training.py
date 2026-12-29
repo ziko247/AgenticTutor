@@ -6,15 +6,15 @@ from app.repositories import assessment
 from app.repositories.training import append_attempt, load_attempts
 
 
-def session(history, now, exam, submitted=None):
+def session(history, now, exam, lesson, submitted=None):
     focus = None
     if exam and exam["score"] is not None and exam["score"] < PASS:
-        _, missed = results(exam["series"], exam["answers"])
+        _, missed = results(exam["series"], exam["answers"], lesson)
         offset = sum(r["attempt"] == 1 for r in history[exam["training_sequence"] :])
         if offset < 2:
             focus = missed[offset]
-    data = view(history, now, submitted, focus)
-    state = assessment_state(exam, data["plan"], len(history))
+    data = view(history, now, submitted, focus, lesson)
+    state = assessment_state(exam, data["plan"], len(history), lesson)
     data["exam"] = state
     data["plan"]["ready"] = state["status"] == "ready"
     if state["status"] == "active":
@@ -22,33 +22,37 @@ def session(history, now, exam, submitted=None):
     return data
 
 
-def train(database, user_id, submission: Submission | None, start=None):
+def train(database, user_id, submission: Submission | None, start=None, lesson="print"):
     with database.transaction_for(user_id) as conn:
-        exam = assessment.latest(conn, user_id, EXAM.version)
-        history = load_attempts(conn, user_id, BANK.version)
+        exam = assessment.latest(conn, user_id, EXAM.version, lesson)
+        history = load_attempts(conn, user_id, BANK.version, lesson)
         now = conn.execute("SELECT clock_timestamp()").fetchone()[0]
-        current = session(history, now, exam)
+        current = session(history, now, exam, lesson)
         state = current["exam"]
         if start is not None:
             if submission or state["status"] != "ready" or start != current["sequence"]:
                 return None
-            exam = assessment.start(conn, user_id, EXAM.version, state["series"], len(history))
-            return session(history, now, exam)
+            exam = assessment.start(
+                conn, user_id, EXAM.version, state["series"], len(history), lesson
+            )
+            return session(history, now, exam, lesson)
         if submission is None:
             return current
         if submission.version != BANK.version or submission.sequence != current["sequence"]:
             return None
         if state["status"] == "active":
-            task = questions(exam["series"])[len(exam["answers"])]
+            task = questions(exam["series"], lesson)[len(exam["answers"])]
             if submission.item != task.id:
                 return None
             if grade(task, submission.answer) is None:
                 return {**current, "unsupported": True}
             exam["answers"].append(submission.answer)
             if len(exam["answers"]) == 5:
-                exam["score"], _ = results(exam["series"], exam["answers"])
-            assessment.record(conn, user_id, EXAM.version, exam, (exam["score"] or 0) >= PASS)
-            return session(history, now, exam)
+                exam["score"], _ = results(exam["series"], exam["answers"], lesson)
+            assessment.record(
+                conn, user_id, EXAM.version, exam, (exam["score"] or 0) >= PASS, lesson
+            )
+            return session(history, now, exam, lesson)
         if current["item"] is None or submission.item != current["item"]["id"]:
             return None
         item = training_item(submission.item)
@@ -57,8 +61,8 @@ def train(database, user_id, submission: Submission | None, start=None):
             return {**current, "unsupported": True}
         number = 1 + sum(row["item"] == item.id for row in history)
         assistance = "none" if correct else ("hint_1", "hint_2", "solution")[number - 1]
-        row = append_attempt(conn, user_id, submission, number, correct, assistance)
+        row = append_attempt(conn, user_id, submission, number, correct, assistance, lesson)
         if row is None:
             return None
         history.append(row)
-        return session(history, row["created_at"], exam, item)
+        return session(history, row["created_at"], exam, lesson, item)

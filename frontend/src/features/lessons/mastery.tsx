@@ -49,8 +49,10 @@ export type Skill = {
   }[];
 };
 export type Mastery = {
-  training: { correct: number; total: number } | null;
-  exam_score: number | null;
+  training: Record<
+    string,
+    { correct: number; total: number; score: number | null }
+  >;
   activity: {
     sessions: number;
     recent: {
@@ -237,10 +239,8 @@ export function MasteryOverview({ profile }: { profile: Mastery }) {
       <h2 id="mastery-title">Mes acquis en Python</h2>
       <p>
         Ouvrez une notion pour voir les réponses qui comptent dans votre
-        estimation.
-        {profile.training &&
-          profile.training.total > 0 &&
-          " Pour « Afficher un message », ce bilan porte sur les activités libres. Les résultats de l’entraînement et de l’épreuve figurent dans la rubrique Leçons."}
+        estimation. Ce bilan porte sur les activités libres. Les résultats des
+        entraînements et des épreuves figurent dans la rubrique Leçons.
       </p>
       {profile.recommendation && (
         <Recommendation next={profile.recommendation} />

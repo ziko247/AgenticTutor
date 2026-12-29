@@ -1,4 +1,4 @@
-"""F04/F07/F08. Replay the print pilot, including only first tries as BKT observations."""
+"""F04/F07/F08. Replay the selected lesson, including only first tries as BKT observations."""
 
 import ast
 from collections import Counter
@@ -6,11 +6,14 @@ from dataclasses import dataclass
 
 from app.pedagogy.exercise_bank import Exercise, printed_text
 from app.pedagogy.mastery import INITIAL, update
+from app.pedagogy.program_bank import TOPICS as PROGRAM_TOPICS
+from app.pedagogy.program_bank import ProgramTask
 
 MIN_TASKS = 8
 MIN_FORMATS = 3
 LEVELS = ("easy", "medium", "hard")
 TOPICS = {
+    **PROGRAM_TOPICS,
     "call": "l’appel de la fonction print",
     "delimiters": "les guillemets autour du texte",
     "spacing": "les espaces dans le message",
@@ -22,8 +25,10 @@ TOPICS = {
 FOUNDATIONS = {"inner": "delimiters", "literal": "delimiters", "spacing": "exact"}
 
 
-def difficulty_focus(item: Exercise, answer: str | int) -> str:
+def difficulty_focus(item: Exercise | ProgramTask, answer: str | int) -> str:
     """Prefer a visible mismatch over the author's intended exercise focus."""
+    if isinstance(item, ProgramTask):
+        return item.focus
     if item.options:
         answer = item.options[answer]
     if item.format == "complete":
@@ -62,7 +67,7 @@ class Evidence:
     independent_code: bool
 
 
-def observe(items: dict[str, Exercise], history: list[dict]) -> Evidence:
+def observe(items: dict[str, Exercise | ProgramTask], history: list[dict]) -> Evidence:
     state = Evidence(INITIAL, 0, Counter(), Counter(), None, False)
     for row in history:
         task = items[row["item"]]
@@ -92,7 +97,9 @@ def target_level(state: Evidence) -> int:
     return 0
 
 
-def select(items: dict[str, Exercise], history: list[dict], wait: int, review_focus=None):
+def select(
+    items: dict[str, Exercise | ProgramTask], history: list[dict], wait: int, review_focus=None
+):
     """Return the task and a public explanation. Input order breaks equal scores."""
     state = observe(items, history)
     count = state.formats.total()
@@ -126,7 +133,9 @@ def select(items: dict[str, Exercise], history: list[dict], wait: int, review_fo
     if pending:
         return decision(items[last["item"]], "retry", "Reprenez la même question avec l’indice.")
     if not last:
-        return decision(next(iter(items.values())), "start", "Commençons par écrire un message.")
+        return decision(
+            next(iter(items.values())), "start", "Commençons par un exercice d’écriture."
+        )
 
     seen = {row["item"] for row in history}
     available = {

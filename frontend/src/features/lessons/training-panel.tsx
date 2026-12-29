@@ -60,6 +60,7 @@ type Session = {
 
 async function request(
   owner: string,
+  lesson: string,
   submission?: object | number,
   signal?: AbortSignal,
 ): Promise<Session> {
@@ -67,7 +68,9 @@ async function request(
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Lesson-Owner": owner },
     body: JSON.stringify(
-      typeof submission === "number" ? { start: submission } : { submission },
+      typeof submission === "number"
+        ? { lesson, start: submission }
+        : { lesson, submission },
     ),
     signal,
   });
@@ -115,9 +118,11 @@ function Timer({ seconds, resume }: { seconds: number; resume: () => void }) {
 
 export function TrainingPanel({
   owner,
+  lesson,
   onStatus,
 }: {
   owner: string;
+  lesson: string;
   onStatus: (status: Session["exam"]["status"]) => void;
 }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -147,14 +152,14 @@ export function TrainingPanel({
   }
   useEffect(() => {
     const controller = new AbortController();
-    request(owner, undefined, controller.signal)
+    request(owner, lesson, undefined, controller.signal)
       .then(display)
       .catch(() => {
         if (!controller.signal.aborted)
           setError("Impossible de charger votre entraînement.");
       });
     return () => controller.abort();
-  }, [owner]);
+  }, [owner, lesson]);
   async function send(submit = false, start = false) {
     if (busy) return;
     setBusy(true);
@@ -162,6 +167,7 @@ export function TrainingPanel({
     try {
       const data = await request(
         owner,
+        lesson,
         start
           ? session?.sequence
           : submit && item && session
@@ -198,8 +204,8 @@ export function TrainingPanel({
       ) : (
         <p>
           Vous avez trois essais par question. Vos réponses sont enregistrées et
-          déterminent la suite de votre entraînement. Pour débloquer la leçon
-          suivante, réussissez au moins 4 questions sur 5 à l’épreuve finale.
+          déterminent la suite de votre entraînement. Pour valider cette leçon,
+          réussissez au moins 4 questions sur 5 à l’épreuve finale.
         </p>
       )}
       {!session && !error && <p role="status">Chargement de votre série…</p>}
@@ -257,7 +263,9 @@ export function TrainingPanel({
               )}
               {exam.status === "passed" && (
                 <p>
-                  La leçon suivante est débloquée.{" "}
+                  {lesson === "conversion"
+                    ? "Vous avez terminé les six leçons du niveau 1."
+                    : "La leçon suivante est débloquée."}{" "}
                   <a className="text-link" href="#next">
                     Aller à la suite
                   </a>
@@ -294,7 +302,9 @@ export function TrainingPanel({
       {item && (
         <>
           <h4>
-            {formats[item.format]}
+            {lesson !== "print" && item.format === "write"
+              ? "Écrire un programme"
+              : formats[item.format]}
             {!active && ` · ${levels[item.difficulty]}`}
           </h4>
           <form
@@ -330,9 +340,11 @@ export function TrainingPanel({
                     ? "Sortie attendue"
                     : item.format === "complete"
                       ? "Partie manquante"
-                      : "Votre instruction"}
+                      : lesson === "print"
+                        ? "Votre instruction"
+                        : "Votre programme"}
                   <textarea
-                    rows={2}
+                    rows={lesson === "print" ? 2 : 3}
                     autoCapitalize="off"
                     spellCheck={false}
                     autoCorrect="off"
@@ -374,7 +386,9 @@ export function TrainingPanel({
                 Réponse hors grille. Aucun essai décompté.{" "}
                 {item.format === "complete"
                   ? "Écrivez uniquement ce qui manque à la place de ___."
-                  : "Utilisez une seule instruction print avec un texte entre guillemets."}
+                  : lesson === "print"
+                    ? "Utilisez une seule instruction print avec un texte entre guillemets."
+                    : "Utilisez les affectations demandées, puis une ligne avec print."}
               </p>
             )}
             {active ? null : item.done ? (

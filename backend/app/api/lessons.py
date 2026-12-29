@@ -74,13 +74,15 @@ def practice(body: PracticeRequest, request: Request, user_id: LessonUser):
 
 class TrainingRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    lesson: Lesson = "print"
     submission: Submission | None = None
     start: int | None = Field(default=None, strict=True, gt=0)
 
 
 @router.post("/training")
 def training(body: TrainingRequest, request: Request, user_id: LessonUser):
-    result = train(db(request), user_id, body.submission, body.start)
+    require_access(request, user_id, body.lesson)
+    result = train(db(request), user_id, body.submission, body.start, body.lesson)
     if result is None:
         raise HTTPException(409, "Training changed")
     return result
