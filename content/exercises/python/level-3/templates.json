@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "review": "pilot",
+  "purpose": "training",
+  "topics": {
+    "parameters": [
+      {
+        "focus": "arguments",
+        "topic": "les arguments de position",
+        "code": "def cout(n, prix):\n    return n * prix\n\nprint(cout({n}, [3]))",
+        "wrong": "4",
+        "output": "{triple}",
+        "instruction": "Le prix unitaire est 3. Appelez cout pour {n} articles.",
+        "hint": "Le second argument donne le prix de chaque article.",
+        "explanation": "Multipliez {n} par 3.",
+        "context": ""
+      },
+      {
+        "focus": "defaults",
+        "topic": "la valeur par défaut",
+        "code": "def ajuster(x, ecart=[4]):\n    return x + ecart\n\nprint(ajuster({n}))",
+        "wrong": "2",
+        "output": "{plus4}",
+        "instruction": "Utilisez 4 comme valeur par défaut du paramètre ecart.",
+        "hint": "Le second argument est absent de l’appel.",
+        "explanation": "Python prend la valeur par défaut et ajoute 4 à {n}.",
+        "context": ""
+      },
+      {
+        "focus": "keywords",
+        "topic": "les arguments nommés",
+        "code": "def solde(total, retrait):\n    return total - retrait\n\nprint(solde(retrait=3, [total]={n}))",
+        "wrong": "retrait",
+        "output": "{minus3}",
+        "instruction": "Passez {n} au paramètre total en utilisant son nom.",
+        "hint": "Le nom placé avant = identifie le paramètre.",
+        "explanation": "Le calcul est {n} moins 3, même si retrait est écrit en premier.",
+        "context": ""
+      }
+    ],
+    "returns": [
+      {
+        "focus": "result",
+        "topic": "la valeur renvoyée",
+        "code": "def double(n):\n    [return] n * 2\n\nprint(double({n}))",
+        "wrong": "print",
+        "output": "{double}",
+        "instruction": "Renvoyez le double de n à la ligne 2, sans écrire dans la fonction.",
+        "hint": "La fonction doit fournir une valeur à son appelant.",
+        "explanation": "Le seul print reçoit deux fois {n}.",
+        "context": ""
+      },
+      {
+        "focus": "reusevalue",
+        "topic": "la réutilisation d’un résultat",
+        "code": "def ajouter(n):\n    return n + 1\n\nx = [ajouter]({n})\nprint(x * 2)",
+        "wrong": "print",
+        "output": "{twiceplus}",
+        "instruction": "Appelez ajouter pour calculer x avant de le doubler.",
+        "hint": "Identifiez la fonction qui ajoute une unité.",
+        "explanation": "Le premier calcul donne {plus1}. La multiplication vient ensuite.",
+        "context": ""
+      },
+      {
+        "focus": "exit",
+        "topic": "la fin de l’appel",
+        "code": "def minimum(x):\n    if x < {plus4}:\n        return [{plus4}]\n    return x\n\nprint(minimum({n}))",
+        "wrong": "x",
+        "output": "{plus4}",
+        "instruction": "Si x est inférieur à {plus4}, renvoyez le seuil {plus4} écrit en chiffres.",
+        "hint": "La première branche doit imposer un plancher.",
+        "explanation": "Le premier return termine la fonction. La dernière ligne du corps est ignorée.",
+        "context": ""
+      }
+    ],
+    "scope": [
+      {
+        "focus": "local",
+        "topic": "la portée locale",
+        "code": "x = {n}\n\ndef lire():\n    x = {plus4}\n    return [x]\n\nprint(lire())",
+        "wrong": "0",
+        "output": "{plus4}",
+        "instruction": "Renvoyez la variable locale x depuis lire.",
+        "hint": "Cherchez l’affectation dans le corps de lire.",
+        "explanation": "Le nom local x vaut {plus4}. Il masque le nom du module.",
+        "context": ""
+      },
+      {
+        "focus": "outer",
+        "topic": "la portée du module",
+        "code": "valeur = {n}\n\ndef changer():\n    valeur = {plus4}\n    return valeur\n\nchanger()\nprint([valeur])",
+        "wrong": "changer()",
+        "output": "{n}",
+        "instruction": "Affichez la variable valeur du module sans rappeler changer.",
+        "hint": "L’appel isolé ne remplace aucune valeur dans le module.",
+        "explanation": "La variable locale disparaît à la fin de l’appel. Le nom du module vaut toujours {n}.",
+        "context": ""
+      },
+      {
+        "focus": "closure",
+        "topic": "la portée englobante",
+        "code": "bonus = 1\n\ndef creer():\n    bonus = {n}\n    def appliquer(x):\n        return x + [bonus]\n    return appliquer\n\nprint(creer()(4))",
+        "wrong": "1",
+        "output": "{plus4}",
+        "instruction": "Dans appliquer, ajoutez la variable bonus définie par creer.",
+        "hint": "Cherchez le premier nom bonus dans les portées englobantes.",
+        "explanation": "La fonction renvoyée conserve la valeur {n} et y ajoute 4.",
+        "context": ""
+      }
+    ],
+    "classes": [
+      {
+        "focus": "init",
+        "topic": "l’initialisation",
+        "code": "class Lot:\n    def [__init__](self, taille):\n        self.taille = taille\n\nprint(Lot({n}).taille)",
+        "wrong": "init",
+        "output": "{n}",
+        "instruction": "Utilisez le nom spécial du constructeur chargé d’initialiser Lot.",
+        "hint": "Le nom de la méthode commence et finit par deux tirets bas.",
+        "explanation": "Python appelle __init__ avec la nouvelle instance et la taille {n}.",
+        "context": ""
+      },
+      {
+        "focus": "attribute",
+        "topic": "les attributs d’instance",
+        "code": "class Page:\n    def __init__(self, numero):\n        [self.numero] = numero\n\np = Page({n})\nprint(p.numero + 1)",
+        "wrong": "numero",
+        "output": "{plus1}",
+        "instruction": "Stockez numero sur l’instance sous le nom numero.",
+        "hint": "Une affectation à un nom local seul ne crée pas d’attribut.",
+        "explanation": "L’attribut contient {n} et l’affichage lui ajoute 1.",
+        "context": ""
+      },
+      {
+        "focus": "method",
+        "topic": "la lecture dans une méthode",
+        "code": "class Boite:\n    def __init__(self, cote):\n        self.cote = cote\n\n    def aire(self):\n        return self.cote * [self.cote]\n\nprint(Boite({n}).aire())",
+        "wrong": "cote",
+        "output": "{square}",
+        "instruction": "Calculez l’aire en multipliant l’attribut cote par lui-même.",
+        "hint": "La méthode aire ne reçoit que self.",
+        "explanation": "Les deux facteurs sont lus sur la même instance. Le côté vaut {n}.",
+        "context": ""
+      }
+    ],
+    "objects": [
+      {
+        "focus": "instance",
+        "topic": "le choix de l’instance",
+        "code": "class Bac:\n    def __init__(self, n):\n        self.n = n\n\na = Bac({n})\nb = Bac({plus4})\nprint([b].n)",
+        "wrong": "a",
+        "output": "{plus4}",
+        "instruction": "Affichez la quantité du second bac en utilisant son nom.",
+        "hint": "L’ordre des constructions détermine les deux valeurs de départ.",
+        "explanation": "b désigne le second bac, dont la quantité vaut {plus4}.",
+        "context": ""
+      },
+      {
+        "focus": "mutation",
+        "topic": "la modification d’un attribut",
+        "code": "class Stock:\n    def __init__(self, n):\n        self.n = n\n\n    def ajouter(self):\n        self.n [+=] 3\n\ns = Stock({n})\ns.ajouter()\nprint(s.n)",
+        "wrong": "-=",
+        "output": "{plus3}",
+        "instruction": "Augmentez la quantité de 3 avec un opérateur d’affectation augmentée.",
+        "hint": "Le calcul doit être conservé sur l’objet.",
+        "explanation": "L’appel modifie l’attribut et le fait passer de {n} à {plus3}.",
+        "context": ""
+      },
+      {
+        "focus": "alias",
+        "topic": "les références partagées",
+        "code": "class Panier:\n    def __init__(self, n):\n        self.n = n\n\na = Panier({n})\nb = [a]\nb.n += 1\nprint(a.n)",
+        "wrong": "Panier(1)",
+        "output": "{plus1}",
+        "instruction": "Faites de b un second nom pour le panier a.",
+        "hint": "Une nouvelle construction donnerait deux objets indépendants.",
+        "explanation": "Les deux noms désignent le même panier. Modifier b.n change aussi la valeur lue via a.n.",
+        "context": ""
+      }
+    ],
+    "inheritance": [
+      {
+        "focus": "base",
+        "topic": "la classe parente",
+        "code": "class Base:\n    def points(self):\n        return {n}\n\nclass Equipe([Base]):\n    pass\n\nprint(Equipe().points())",
+        "wrong": "object",
+        "output": "{n}",
+        "instruction": "Faites hériter Equipe de Base.",
+        "hint": "La classe parente figure entre parenthèses dans la déclaration.",
+        "explanation": "Equipe récupère points et renvoie {n}.",
+        "context": ""
+      },
+      {
+        "focus": "override",
+        "topic": "la redéfinition",
+        "code": "class Base:\n    def montant(self):\n        return {n}\n\nclass Reduit(Base):\n    def [montant](self):\n        return {minus3}\n\nprint(Reduit().montant())",
+        "wrong": "prix",
+        "output": "{minus3}",
+        "instruction": "Redéfinissez la méthode montant dans Reduit.",
+        "hint": "Pour remplacer une méthode, reprenez son nom exact.",
+        "explanation": "La recherche trouve montant sur Reduit avant de consulter Base.",
+        "context": ""
+      },
+      {
+        "focus": "super",
+        "topic": "l’appel de la méthode héritée",
+        "code": "class Compte:\n    def total(self):\n        return {n}\n\nclass Premium(Compte):\n    def total(self):\n        return [super()].total() + 4\n\nprint(Premium().total())",
+        "wrong": "self",
+        "output": "{plus4}",
+        "instruction": "Réutilisez total du parent avec super sans argument.",
+        "hint": "Un appel sur self relancerait la redéfinition actuelle.",
+        "explanation": "La méthode héritée donne {n}. La méthode spécialisée ajoute 4.",
+        "context": ""
+      }
+    ],
+    "exceptions": [
+      {
+        "focus": "catch",
+        "topic": "le type d’exception",
+        "code": "try:\n    nombre = int(\"{n}x\")\nexcept [ValueError]:\n    nombre = 0\nprint(nombre + {n})",
+        "wrong": "TypeError",
+        "output": "{n}",
+        "instruction": "Interceptez précisément l’erreur de conversion du texte en entier.",
+        "hint": "Le type de départ est accepté mais le contenu est invalide.",
+        "explanation": "Le suffixe x empêche la conversion. Le gestionnaire affecte zéro à nombre.",
+        "context": ""
+      },
+      {
+        "focus": "otherwise",
+        "topic": "la branche de réussite",
+        "code": "try:\n    n = int(\"{n}\")\nexcept ValueError:\n    n = 0\n[else]:\n    n += 3\nprint(n)",
+        "wrong": "finally",
+        "output": "{plus3}",
+        "instruction": "Exécutez l’ajout de 3 uniquement si la conversion réussit.",
+        "hint": "La branche demandée ne doit pas s’exécuter après une erreur.",
+        "explanation": "La conversion réussit et else ajoute 3 à {n}.",
+        "context": ""
+      },
+      {
+        "focus": "cleanup",
+        "topic": "la fin du traitement",
+        "code": "x = {n}\ntry:\n    x = x // 0\nexcept ZeroDivisionError:\n    x += 1\n[finally]:\n    x += 3\nprint(x)",
+        "wrong": "else",
+        "output": "{plus4}",
+        "instruction": "Ajoutez toujours 3 en fin de traitement, même après une division par zéro.",
+        "hint": "Une branche doit s’exécuter quelle que soit l’issue du bloc.",
+        "explanation": "La division échoue avant l’affectation. Le gestionnaire ajoute 1 puis finally ajoute 3.",
+        "context": ""
+      }
+    ],
+    "files": [
+      {
+        "focus": "reading",
+        "topic": "le mode de lecture",
+        "code": "with open(\"note{n}.txt\", [\"r\"], encoding=\"utf-8\") as f:\n    print(f.read().strip())",
+        "wrong": "\"w\"",
+        "output": "{n}",
+        "instruction": "Ouvrez le fichier en lecture seule en précisant le mode texte par défaut.",
+        "hint": "Utilisez une lettre de mode entre guillemets.",
+        "explanation": "read lit le texte et strip retire le saut de ligne final.",
+        "context": "Le fichier fictif note{n}.txt contient {n} suivi d’un saut de ligne."
+      },
+      {
+        "focus": "firstline",
+        "topic": "la lecture d’une seule ligne",
+        "code": "with open(\"lot{n}.txt\", \"r\", encoding=\"utf-8\") as f:\n    x = int(f.[readline]())\nprint(x + 1)",
+        "wrong": "read",
+        "output": "{plus1}",
+        "instruction": "Utilisez la méthode de f qui lit seulement la première ligne.",
+        "hint": "Lire le fichier entier réunirait deux nombres dans la chaîne.",
+        "explanation": "La première ligne représente {n}. La conversion précède l’addition.",
+        "context": "Le fichier fictif lot{n}.txt contient deux lignes, {n} puis 3."
+      },
+      {
+        "focus": "append",
+        "topic": "l’ajout en fin de fichier",
+        "code": "with open(\"journal{n}.txt\", [\"a\"], encoding=\"utf-8\") as f:\n    f.write(\"7\")\nwith open(\"journal{n}.txt\", \"r\", encoding=\"utf-8\") as f:\n    print(f.read())",
+        "wrong": "\"w\"",
+        "output": "{n}7",
+        "instruction": "Choisissez le mode qui ajoute du texte à la fin sans effacer le fichier.",
+        "hint": "Le mode w remplacerait les données existantes.",
+        "explanation": "Le chiffre 7 est ajouté au texte existant, sans calcul.",
+        "context": "Le fichier fictif journal{n}.txt contient les chiffres {n}, sans saut de ligne."
+      }
+    ],
+    "modules": [
+      {
+        "focus": "module",
+        "topic": "le nom du module",
+        "code": "import [math]\nprint(math.isqrt({square}))",
+        "wrong": "random",
+        "output": "{n}",
+        "instruction": "Importez le module standard qui fournit isqrt.",
+        "hint": "Le nom du module est écrit avant le point.",
+        "explanation": "isqrt donne la racine carrée entière de {square}.",
+        "context": ""
+      },
+      {
+        "focus": "aliasimport",
+        "topic": "l’alias d’importation",
+        "code": "import math as outils\nprint([outils].isqrt({square}) + 3)",
+        "wrong": "math",
+        "output": "{plus3}",
+        "instruction": "Appelez isqrt à travers l’alias déclaré.",
+        "hint": "Cherchez le nom qui suit as.",
+        "explanation": "L’alias outils donne accès à isqrt. La racine entière vaut {n}.",
+        "context": ""
+      },
+      {
+        "focus": "directimport",
+        "topic": "l’import direct",
+        "code": "from math import isqrt as racine\nx = [racine]({squareplus})\nprint(x * 2)",
+        "wrong": "math.isqrt",
+        "output": "{double}",
+        "instruction": "Utilisez le nom importé pour appeler la fonction sans préfixe.",
+        "hint": "L’alias représente ici la fonction elle-même.",
+        "explanation": "La racine carrée entière de {squareplus} est {n}. Le programme double ce résultat.",
+        "context": ""
+      }
+    ]
+  }
+}

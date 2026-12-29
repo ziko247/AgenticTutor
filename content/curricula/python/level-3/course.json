@@ -1,0 +1,184 @@
+{
+  "level": 3,
+  "version": 1,
+  "review": "pilot",
+  "chapters": [
+    {
+      "title": "Fonctions",
+      "lessons": [
+        {
+          "id": "parameters",
+          "title": "Passer des paramètres",
+          "objective": "Définir une fonction et fournir ses arguments dans le bon ordre.",
+          "prerequisite": "Savoir affecter une variable et évaluer une expression.",
+          "explanations": {
+            "guided": "Commencez par lire l’appel, par exemple `tarif(3, 7)`. Le premier argument, 3, prend le nom `nombre` dans la fonction. Le deuxième, 7, prend le nom `prix`. Remplacez ces deux noms par leurs valeurs dans le calcul. Si le deuxième argument a une valeur par défaut, vous pouvez l’omettre.",
+            "standard": "Les paramètres figurent dans la définition. À chaque appel, Python leur associe les arguments fournis, par position ou par nom. Une valeur par défaut s’applique seulement si l’argument correspondant est absent.",
+            "concise": "`def tarif(nombre, prix=7)` fixe une valeur par défaut. `tarif(3)` et `tarif(prix=7, nombre=3)` donnent ici le même résultat."
+          },
+          "example": {
+            "code": "def tarif(nombre, prix=7):\n    return nombre * prix\n\nprint(tarif(3))",
+            "output": "21",
+            "explanation": "L’appel ne donne que le nombre de billets. Le tarif par défaut est donc 7. Essayez ensuite de prévoir le résultat de `tarif(3, 5)`."
+          },
+          "tip": "Dans un appel par position, inverser deux arguments peut changer le résultat.",
+          "next": "Réutilisez le résultat d’une fonction dans une autre expression."
+        },
+        {
+          "id": "returns",
+          "title": "Renvoyer un résultat",
+          "objective": "Récupérer la valeur produite par une fonction avec `return`.",
+          "prerequisite": "Savoir définir et appeler une fonction.",
+          "explanations": {
+            "guided": "Suivez `reste(12, 5)` à la main. Le calcul produit 7. Quand Python rencontre `return`, il quitte la fonction et remplace l’appel par 7. La ligne suivante peut alors multiplier cette valeur par 2.",
+            "standard": "`return` termine l’appel et transmet une valeur au code appelant. `print` écrit à l’écran. Une fonction qui arrive à sa fin sans `return` explicite renvoie `None`. Une condition peut déterminer quelle valeur est renvoyée.",
+            "concise": "`return` interrompt la fonction. Sans valeur de retour explicite, l’appel vaut `None`."
+          },
+          "example": {
+            "code": "def reste(stock, vendu):\n    return stock - vendu\n\nsolde = reste(12, 5)\nprint(solde * 2)",
+            "output": "14",
+            "explanation": "Le résultat intermédiaire est 7. Le programme affiche une seule ligne, après la multiplication."
+          },
+          "tip": "Testez mentalement la différence entre `return x` et `print(x)`.",
+          "next": "Repérez les noms accessibles à l’intérieur puis à l’extérieur de la fonction."
+        },
+        {
+          "id": "scope",
+          "title": "Comprendre la portée des variables",
+          "objective": "Distinguer un nom local d’un nom défini dans le module.",
+          "prerequisite": "Connaître les paramètres et les valeurs de retour.",
+          "explanations": {
+            "guided": "Il existe ici deux noms `total`. Le premier vaut 40 au début du programme. Le paramètre `total` prend la valeur 5 pendant l’appel. Modifier ce paramètre ne réaffecte pas la variable du module. À la sortie, celle-ci vaut toujours 40.",
+            "standard": "Une affectation dans une fonction crée normalement un nom local. Un paramètre est lui aussi local. Un nom libre peut être lu dans une portée englobante ou dans le module. Pour garder un résultat, renvoyez-le puis affectez-le explicitement.",
+            "concise": "Les paramètres et les affectations ordinaires sont locaux. Un nom identique peut désigner deux valeurs dans deux portées."
+          },
+          "example": {
+            "code": "total = 40\n\ndef ajouter(total):\n    total = total + 2\n    return total\n\nprint(ajouter(5), total)",
+            "output": "7 40",
+            "explanation": "Le premier nombre vient du retour de la fonction. Le second est lu dans le module, où aucune nouvelle affectation de `total` n’a eu lieu."
+          },
+          "tip": "Tracez une colonne par portée pour suivre les affectations.",
+          "next": "Regroupez les données et les fonctions qui les utilisent dans une classe."
+        }
+      ]
+    },
+    {
+      "title": "Programmation orientée objet",
+      "lessons": [
+        {
+          "id": "classes",
+          "title": "Définir une classe",
+          "objective": "Initialiser les attributs d’une instance avec `__init__`.",
+          "prerequisite": "Maîtriser les fonctions et les noms locaux.",
+          "explanations": {
+            "guided": "Imaginez deux compteurs. La classe décrit comment en créer un. Pendant l’initialisation, `depart` reçoit la valeur fournie. L’affectation `self.valeur = depart` la conserve sur le nouveau compteur. Vous pouvez ensuite la lire avec un point.",
+            "standard": "Une classe regroupe des données et des méthodes. L’appel de la classe crée une instance. Python appelle `__init__` pour l’initialiser. Dans une méthode, `self` désigne l’instance qui reçoit l’appel.",
+            "concise": "`self.x = x` stocke l’argument sur l’instance. `objet.x` permet de le relire après l’initialisation."
+          },
+          "example": {
+            "code": "class Compteur:\n    def __init__(self, depart):\n        self.valeur = depart\n\nvisites = Compteur(12)\nprint(visites.valeur)",
+            "output": "12",
+            "explanation": "Le nom local `depart` cesse d’être utile après l’initialisation. L’attribut `valeur` reste accessible sur `visites`."
+          },
+          "tip": "Une méthode d’instance reçoit `self` en premier paramètre.",
+          "next": "Créez deux instances et observez laquelle est modifiée par un appel."
+        },
+        {
+          "id": "objects",
+          "title": "Manipuler des objets",
+          "objective": "Modifier l’état d’une instance sans modifier celui d’une autre.",
+          "prerequisite": "Savoir déclarer une classe et initialiser un attribut.",
+          "explanations": {
+            "guided": "Créez `a`, puis `b`. Chacun a son propre attribut `places`. Dans `a.reserver()`, le nom `self` désigne seulement `a`. Retirez une place à cette instance puis relisez les deux quantités.",
+            "standard": "Une méthode appelée sur un objet reçoit cet objet comme premier argument. Les attributs affectés sur `self` appartiennent à l’instance. En revanche, `b = a` donne un second nom au même objet.",
+            "concise": "Deux constructions créent ici deux instances. Une simple affectation de l’une à l’autre partagerait le même objet."
+          },
+          "example": {
+            "code": "class Salle:\n    def __init__(self, places):\n        self.places = places\n\n    def reserver(self):\n        self.places -= 1\n\na = Salle(5)\nb = Salle(5)\na.reserver()\nprint(a.places, b.places)",
+            "output": "4 5",
+            "explanation": "Une seule réservation a eu lieu, dans la salle `a`. Avec `b = a`, les deux lectures auraient donné 4."
+          },
+          "tip": "Repérez l’objet situé à gauche du point avant de suivre la méthode.",
+          "next": "Réutilisez une méthode existante dans une classe spécialisée."
+        },
+        {
+          "id": "inheritance",
+          "title": "Hériter et redéfinir une méthode",
+          "objective": "Utiliser une méthode héritée puis la spécialiser avec `super()`.",
+          "prerequisite": "Comprendre les instances, les méthodes et `self`.",
+          "explanations": {
+            "guided": "Cherchez d’abord `prix` dans la classe de l’objet. Vous la trouvez dans `TarifEtudiant`. L’appel `super().prix()` récupère le prix de base, 30. La méthode retire ensuite 8 et renvoie 22.",
+            "standard": "Une sous-classe hérite des méthodes de sa classe de base. Elle peut redéfinir une méthode, puis appeler la version suivante avec `super()`. En héritage simple, c’est celle du parent.",
+            "concise": "`class Enfant(Parent)` hérite de `Parent`. `super().methode()` réutilise l’implémentation suivante dans l’ordre de résolution."
+          },
+          "example": {
+            "code": "class Tarif:\n    def prix(self):\n        return 30\n\nclass TarifEtudiant(Tarif):\n    def prix(self):\n        return super().prix() - 8\n\nprint(TarifEtudiant().prix())",
+            "output": "22",
+            "explanation": "La réduction complète le calcul de la classe de base. Appeler `self.prix()` au même endroit relancerait la méthode courante."
+          },
+          "tip": "Pour une méthode redéfinie, vérifiez si la version héritée est appelée.",
+          "next": "Prévoyez le comportement du programme lorsque les données sont invalides."
+        }
+      ]
+    },
+    {
+      "title": "Robustesse des programmes",
+      "lessons": [
+        {
+          "id": "exceptions",
+          "title": "Traiter les exceptions",
+          "objective": "Intercepter une erreur précise tout en laissant les autres erreurs visibles.",
+          "prerequisite": "Savoir convertir une chaîne et utiliser une condition.",
+          "explanations": {
+            "guided": "Essayez mentalement `int(\"sept\")`. La conversion échoue et le reste du bloc `try` est ignoré. Python cherche un `except` compatible. Le bloc `except ValueError` peut alors afficher une indication utile.",
+            "standard": "Placez l’opération susceptible d’échouer dans `try`. Interceptez le type attendu avec `except`. `else` s’exécute en l’absence d’exception dans `try`. `finally` permet de terminer une opération dans les deux cas.",
+            "concise": "`int(\"sept\")` lève `ValueError`. Une division par zéro lève `ZeroDivisionError`. Ciblez l’exception attendue."
+          },
+          "example": {
+            "code": "try:\n    nombre = int(\"sept\")\nexcept ValueError:\n    print(\"Entier attendu\")\nelse:\n    print(nombre + 1)",
+            "output": "Entier attendu",
+            "explanation": "Avec `\"7\"`, la conversion réussit et le bloc `else` affiche 8. Ici, la chaîne ne représente pas un entier."
+          },
+          "tip": "Vérifiez quelle ligne peut échouer avant de choisir le type d’exception.",
+          "next": "Utilisez un gestionnaire de contexte pour lire un fichier texte."
+        },
+        {
+          "id": "files",
+          "title": "Lire et écrire des fichiers",
+          "objective": "Choisir un mode d’ouverture et fermer automatiquement un fichier texte.",
+          "prerequisite": "Connaître les chaînes, les méthodes et les exceptions.",
+          "explanations": {
+            "guided": "Supposez que `ville.txt` contienne le mot Rabat suivi d’un saut de ligne. Ouvrez le fichier en lecture avec `r`. `read()` lit son contenu et `strip()` retire les espaces et retours à la ligne aux extrémités. À la sortie du bloc `with`, le fichier est fermé.",
+            "standard": "`with open(...) as f` garantit la fermeture à la sortie du bloc. Le mode `r` lit, `a` ajoute à la fin et `w` efface le contenu précédent à l’ouverture. Précisez `encoding=\"utf-8\"` pour les textes de ce cours.",
+            "concise": "`r` lit, `a` ajoute, `w` remplace. Le bloc `with` gère la fermeture. `readline()` lit une ligne, `read()` lit la suite du fichier."
+          },
+          "example": {
+            "code": "with open(\"ville.txt\", \"r\", encoding=\"utf-8\") as f:\n    ville = f.read().strip()\nprint(ville)",
+            "output": "Rabat",
+            "explanation": "Le fichier est fictif. La valeur est conservée dans `ville` après la fermeture. Aucun exercice ne lit ni ne modifie les fichiers de votre ordinateur."
+          },
+          "tip": "Le mode `w` écrase un fichier existant. Utilisez `a` pour conserver le contenu précédent.",
+          "next": "Utilisez un module de la bibliothèque standard dans un programme."
+        },
+        {
+          "id": "modules",
+          "title": "Importer des modules",
+          "objective": "Distinguer un module, un alias et une fonction importée directement.",
+          "prerequisite": "Connaître les appels de fonction et la portée des noms.",
+          "explanations": {
+            "guided": "Lisez `import math as m` comme une association entre le module et le nom court `m`. Pour calculer une racine carrée entière, utilisez ensuite `m.isqrt`. La valeur 81 a pour racine entière 9.",
+            "standard": "`import math` rend le nom `math` disponible. `import math as m` utilise un alias. Avec `from math import isqrt`, la fonction est accessible directement. `isqrt` donne la partie entière de la racine carrée d’un entier positif ou nul.",
+            "concise": "`import math as m` donne accès à `m.isqrt`. `from math import isqrt` permet d’écrire `isqrt` sans préfixe."
+          },
+          "example": {
+            "code": "import math as m\n\ncote = m.isqrt(81)\nprint(cote)",
+            "output": "9",
+            "explanation": "L’appel passe par l’alias du module. Pour 82, `isqrt` renverrait aussi 9 car le carré entier suivant est 100."
+          },
+          "tip": "Utilisez le nom réellement introduit par la ligne d’import.",
+          "next": "Retrouvez vos résultats par chapitre et choisissez une leçon à réviser."
+        }
+      ]
+    }
+  ]
+}
