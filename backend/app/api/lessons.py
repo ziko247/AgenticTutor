@@ -6,10 +6,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.profile import db, identity
 from app.orchestration import lesson
+from app.orchestration.level_test import advance
 from app.orchestration.training import train
+from app.pedagogy.advanced import LESSONS, AdvancedLesson, IntermediateLesson
 from app.pedagogy.python_lessons import Feedback, Lesson, check_answer
 from app.pedagogy.training import Submission
-from app.repositories.lessons import can_access, has_python_lessons
+from app.repositories.lessons import can_access, has_python_lessons, load_advanced_progress
 
 router = APIRouter(prefix="/api/v1/me/lessons")
 
@@ -74,13 +76,32 @@ def practice(body: PracticeRequest, request: Request, user_id: LessonUser):
 
 class TrainingRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    lesson: Lesson = "print"
+    lesson: Lesson | AdvancedLesson | IntermediateLesson = "print"
     submission: Submission | None = None
     start: int | None = Field(default=None, strict=True, gt=0)
 
 
+def require_advanced(request, user_id, level):
+    if not has_python_lessons(db(request), user_id, level):
+        raise HTTPException(403, f"Python level {level} required")
+
+
+@router.get("/advanced")
+def advanced_progress(
+    request: Request, user_id: Annotated[UUID, Depends(identity)], level: int = 3
+):
+    if level not in (2, 3):
+        raise HTTPException(422, "Invalid level")
+    require_advanced(request, user_id, level)
+    return load_advanced_progress(db(request), user_id, level)
+
+
 @router.post("/training")
-def training(body: TrainingRequest, request: Request, user_id: LessonUser):
+def training(body: TrainingRequest, request: Request, user_id: Annotated[UUID, Depends(identity)]):
+    if body.lesson in LESSONS:
+        require_advanced(request, user_id, LESSONS[body.lesson])
+    else:
+        lesson_user(request, user_id)
     require_access(request, user_id, body.lesson)
     result = train(db(request), user_id, body.submission, body.start, body.lesson)
     if result is None:
@@ -123,3 +144,25 @@ def put_progress(body: Draft, request: Request, user_id: LessonUser):
     if result is None:
         raise HTTPException(409, "Stale lesson draft")
     return result
+
+
+class LevelTestRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
+    level: int = Field(ge=1, le=3)
+    action: Literal["read", "start", "answer"] = "read"
+    series: int | None = Field(default=None, ge=1)
+    position: int | None = Field(default=None, ge=1, le=10)
+    answer: str | None = Field(default=None, min_length=1, max_length=100, pattern=r"^[^\x00]*$")
+
+
+@router.post("/level-test")
+def level_test(
+    body: LevelTestRequest, request: Request, user_id: Annotated[UUID, Depends(identity)]
+):
+    try:
+        state = advance(db(request), user_id, body)
+    except PermissionError as exc:
+        raise HTTPException(403, "Level unavailable") from exc
+    if state is None:
+        raise HTTPException(409, "Level test locked or changed")
+    return state

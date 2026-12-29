@@ -12,6 +12,8 @@ export type DiagnosticAttempt = {
   completed: boolean;
   score: number | null;
   placement_level: 1 | 2 | 3 | null;
+  current_level: 1 | 2 | 3 | null;
+  graduated: boolean;
   context_decision:
     "beginner_exempt" | "provisional_level_2" | "provisional_level_3" | null;
   correct_count: number | null;

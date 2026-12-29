@@ -35,7 +35,7 @@ def database():
     database.close()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def students(stack, admin):
     key = stack.get("SERVICE_ROLE_KEY") or stack.get("SECRET_KEY")
     assert key, "Local Auth admin key unavailable"

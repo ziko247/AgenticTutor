@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "purpose": "assessment",
+  "review": "pilot",
+  "series": [
+    [
+      64,
+      81,
+      73,
+      93,
+      67
+    ],
+    [
+      88,
+      72,
+      69,
+      97,
+      83
+    ]
+  ],
+  "formats": [
+    [
+      "easy",
+      "quiz"
+    ],
+    [
+      "medium",
+      "read"
+    ],
+    [
+      "hard",
+      "complete"
+    ],
+    [
+      "medium",
+      "debug"
+    ],
+    [
+      "hard",
+      "write"
+    ]
+  ],
+  "topics": {
+    "compare": [
+      {
+        "focus": "inclusive",
+        "code": "x = {n}\nif x <= {n}:\n    x += 4\nprint(x)",
+        "output": "{plus4}"
+      },
+      {
+        "focus": "equal",
+        "code": "x = {n}\nif x != 0:\n    x += 3\nprint(x)",
+        "output": "{plus3}"
+      },
+      {
+        "focus": "interval",
+        "code": "x = {n}\nif 0 «<» x <= {n}:\n    x *= 2\nprint(x)",
+        "output": "{double}",
+        "instruction": "Excluez zéro et gardez les valeurs strictement positives."
+      },
+      {
+        "focus": "equal",
+        "code": "x = {n}\nif x «==» {n}:\n    x -= 3\nprint(x)",
+        "output": "{minus3}",
+        "instruction": "Vérifiez l’égalité des deux valeurs.",
+        "wrong": "!="
+      },
+      {
+        "focus": "interval",
+        "code": "x = {n}\nif 1 <= x «<» {plus1}:\n    x += 1\nprint(x)",
+        "output": "{plus1}",
+        "instruction": "Excluez la borne haute en comparant x à la limite."
+      }
+    ],
+    "branches": [
+      {
+        "focus": "fallback",
+        "code": "p = {n}\nif p > 0:\n    p *= 2\nelse:\n    p = 0\nprint(p)",
+        "output": "{double}"
+      },
+      {
+        "focus": "alternative",
+        "code": "p = {n}\nif p == 1:\n    p = 0\nelif p > 1:\n    p -= 3\nprint(p)",
+        "output": "{minus3}"
+      },
+      {
+        "focus": "priority",
+        "code": "p = {n}\nif p «>» {n}:\n    p = 0\nelif p > 0:\n    p *= 2\nprint(p)",
+        "output": "{double}",
+        "instruction": "N’annulez p que s’il dépasse strictement le seuil."
+      },
+      {
+        "focus": "alternative",
+        "code": "p = {n}\nif p <= 0:\n    p = 1\n«elif» p > 0:\n    p *= 2\nprint(p)",
+        "output": "{double}",
+        "instruction": "Excluez le second test si le premier réussit.",
+        "wrong": "if"
+      },
+      {
+        "focus": "priority",
+        "code": "p = {n}\nif p «<» {n}:\n    p -= 3\nelse:\n    p += 3\nprint(p)",
+        "output": "{plus3}",
+        "instruction": "Retirez trois uniquement sous le seuil strict."
+      }
+    ],
+    "logic": [
+      {
+        "focus": "both",
+        "code": "x = {n}\nif x and x > 3:\n    x += 4\nprint(x)",
+        "output": "{plus4}"
+      },
+      {
+        "focus": "either",
+        "code": "x = {n}\nif x == 0 or x > 1:\n    x *= 2\nprint(x)",
+        "output": "{double}"
+      },
+      {
+        "focus": "negate",
+        "code": "x = {n}\nif «not» (x == 0):\n    x += 1\nprint(x)",
+        "output": "{plus1}",
+        "instruction": "Inversez le test entre parenthèses."
+      },
+      {
+        "focus": "either",
+        "code": "x = {n}\nif x == 2 «or» x > 3:\n    x -= 3\nprint(x)",
+        "output": "{minus3}",
+        "instruction": "Une seule condition vraie doit suffire.",
+        "wrong": "and"
+      },
+      {
+        "focus": "negate",
+        "code": "x = {n}\nif «not» (x < 1 and x < 0):\n    x += 4\nprint(x)",
+        "output": "{plus4}",
+        "instruction": "Inversez le groupe de conditions."
+      }
+    ],
+    "forloop": [
+      {
+        "focus": "rangeend",
+        "code": "x = {n}\nfor k in range(2):\n    x += k\nprint(x)",
+        "output": "{plus1}"
+      },
+      {
+        "focus": "step",
+        "code": "x = {n}\nfor k in range(0, 6, 2):\n    x += 1\nprint(x)",
+        "output": "{plus3}"
+      },
+      {
+        "focus": "reverse",
+        "code": "for k in range({plus4}, {minus1}, «-2»):\n    pass\nprint(k)",
+        "output": "{n}",
+        "instruction": "Reculez de deux unités par tour."
+      },
+      {
+        "focus": "step",
+        "code": "for k in range({n}, {plus4}, «1»):\n    pass\nprint(k)",
+        "output": "{plus3}",
+        "instruction": "Avancez de un à chaque tour.",
+        "wrong": "3"
+      },
+      {
+        "focus": "reverse",
+        "code": "x = {n}\nfor k in range(3, 0, «-1»):\n    x += 1\nprint(x)",
+        "output": "{plus3}",
+        "instruction": "Descendez de trois à un par pas d’une unité."
+      }
+    ],
+    "whileloop": [
+      {
+        "focus": "stop",
+        "code": "x = {n}\nwhile x < {plus4}:\n    x += 2\nprint(x)",
+        "output": "{plus4}"
+      },
+      {
+        "focus": "decrease",
+        "code": "x = {plus3}\nwhile x > {n}:\n    x -= 1\nprint(x)",
+        "output": "{n}"
+      },
+      {
+        "focus": "breakloop",
+        "code": "x = {n}\nwhile True:\n    x += 1\n    «break»\nprint(x)",
+        "output": "{plus1}",
+        "instruction": "Sortez de la boucle dès le premier tour."
+      },
+      {
+        "focus": "decrease",
+        "code": "x = {plus3}\nwhile x > {n}:\n    x «-=» 1\nprint(x)",
+        "output": "{n}",
+        "instruction": "Réduisez x à chaque tour par affectation augmentée.",
+        "wrong": "="
+      },
+      {
+        "focus": "breakloop",
+        "code": "x = {n}\nwhile x > 0:\n    x *= 2\n    «break»\nprint(x)",
+        "output": "{double}",
+        "instruction": "Sortez de la boucle après un seul doublement."
+      }
+    ],
+    "accumulate": [
+      {
+        "focus": "sumloop",
+        "code": "s = {n}\nfor k in range(1, 3):\n    s += k\nprint(s)",
+        "output": "{plus3}"
+      },
+      {
+        "focus": "countloop",
+        "code": "s = {n}\nfor k in range(4):\n    s += 1\nprint(s)",
+        "output": "{plus4}"
+      },
+      {
+        "focus": "product",
+        "code": "s = {n}\nfor k in range(3, 4):\n    s «*=» k\nprint(s)",
+        "output": "{triple}",
+        "instruction": "Multipliez s par k par affectation augmentée."
+      },
+      {
+        "focus": "countloop",
+        "code": "s = {n}\nfor k in range(3):\n    s += «1»\nprint(s)",
+        "output": "{plus3}",
+        "instruction": "Ajoutez une unité à chaque tour, en chiffres.",
+        "wrong": "k"
+      },
+      {
+        "focus": "product",
+        "code": "s = {n}\nfor k in range(2, 3):\n    s «*=» k\nprint(s)",
+        "output": "{double}",
+        "instruction": "Multipliez s par k par affectation augmentée."
+      }
+    ],
+    "lists": [
+      {
+        "focus": "index",
+        "code": "a = [{n}, 1]\nprint(a[0] + a[1])",
+        "output": "{plus1}"
+      },
+      {
+        "focus": "appendlist",
+        "code": "a = [{n}]\na.append(3)\nprint(sum(a))",
+        "output": "{plus3}"
+      },
+      {
+        "focus": "slice",
+        "code": "a = [{n}, 1, 4]\nprint(sum(a[:«2»]))",
+        "output": "{plus1}",
+        "instruction": "Conservez les deux premiers termes en utilisant une borne positive."
+      },
+      {
+        "focus": "appendlist",
+        "code": "a = [1]\na.«append»({n})\nprint(a[1])",
+        "output": "{n}",
+        "instruction": "Ajoutez une seule valeur en fin de liste.",
+        "wrong": "extend"
+      },
+      {
+        "focus": "slice",
+        "code": "a = [1, {n}, 4]\nprint(sum(a[«1»:]))",
+        "output": "{plus4}",
+        "instruction": "Sautez le premier terme avec un indice positif."
+      }
+    ],
+    "dicts": [
+      {
+        "focus": "lookup",
+        "code": "d = {{\"prix\": {n}}}\nprint(d[\"prix\"] + 4)",
+        "output": "{plus4}"
+      },
+      {
+        "focus": "getkey",
+        "code": "d = {{\"x\": {n}}}\nprint(d.get(\"x\", 2) * 2)",
+        "output": "{double}"
+      },
+      {
+        "focus": "updatekey",
+        "code": "d = {{\"y\": {n}}}\nd[\"y\"] «+=» 3\nprint(d[\"y\"])",
+        "output": "{plus3}",
+        "instruction": "Ajoutez 3 par affectation augmentée."
+      },
+      {
+        "focus": "getkey",
+        "code": "d = {{\"x\": {n}}}\nprint(d.«get»(\"z\", 1) + d[\"x\"])",
+        "output": "{plus1}",
+        "instruction": "Lisez sans supprimer la clé et prévoyez une valeur de repli.",
+        "wrong": "pop"
+      },
+      {
+        "focus": "updatekey",
+        "code": "d = {{\"x\": {n}}}\nd[\"x\"] «-=» 3\nprint(d[\"x\"])",
+        "output": "{minus3}",
+        "instruction": "Soustrayez 3 par affectation augmentée."
+      }
+    ],
+    "comprehension": [
+      {
+        "focus": "maplist",
+        "code": "v = [i + 1 for i in [{n}, 0]]\nprint(v[0])",
+        "output": "{plus1}"
+      },
+      {
+        "focus": "filterlist",
+        "code": "v = [i for i in [3, {n}] if i > 1]\nprint(sum(v))",
+        "output": "{plus3}"
+      },
+      {
+        "focus": "mapfilter",
+        "code": "v = [i * 2 for i in [1, {n}] if i «>» 1]\nprint(sum(v))",
+        "output": "{double}",
+        "instruction": "Excluez toutes les valeurs inférieures ou égales à 1."
+      },
+      {
+        "focus": "filterlist",
+        "code": "v = [i for i in [3, {n}] «if» i >= {n}]\nprint(v[0])",
+        "output": "{n}",
+        "instruction": "Gardez les valeurs qui vérifient le test.",
+        "wrong": "if not"
+      },
+      {
+        "focus": "mapfilter",
+        "code": "v = [i - 3 for i in [0, {n}] if i «!=» 0]\nprint(sum(v))",
+        "output": "{minus3}",
+        "instruction": "Testez la différence avec zéro."
+      }
+    ]
+  }
+}

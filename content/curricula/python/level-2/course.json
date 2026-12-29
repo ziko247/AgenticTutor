@@ -1,0 +1,184 @@
+{
+  "level": 2,
+  "version": 1,
+  "review": "pilot",
+  "chapters": [
+    {
+      "title": "Conditions",
+      "lessons": [
+        {
+          "id": "compare",
+          "title": "Comparer deux valeurs",
+          "objective": "Écrire un test qui inclut ou exclut une limite.",
+          "prerequisite": "Savoir affecter une valeur et lire une expression.",
+          "explanations": {
+            "guided": "Imaginez une salle de 30 places. Avec 30 inscrits, elle est pleine. Pour accepter une inscription, comparez le nombre actuel à 30. Le signe `<` exclut 30, alors que `<=` l’inclut.",
+            "standard": "Une comparaison produit `True` ou `False`. Les signes `<` et `>` excluent la borne. Les signes `<=` et `>=` l’incluent. Utilisez `==` pour tester une égalité et `!=` pour une différence.",
+            "concise": "`x >= 10` accepte 10. `x > 10` le refuse. `==` compare deux valeurs."
+          },
+          "example": {
+            "code": "places = 30\ninscrits = 30\nprint(inscrits < places)",
+            "output": "False",
+            "explanation": "Les deux valeurs valent 30. Il ne reste aucune place. Avec 29 inscrits, le test serait vrai."
+          },
+          "tip": "Pour vérifier une limite, essayez la valeur juste avant, la limite elle-même et la valeur juste après.",
+          "next": "Utilisez le résultat du test pour choisir un message."
+        },
+        {
+          "id": "branches",
+          "title": "Choisir avec if, elif et else",
+          "objective": "Choisir une seule action selon plusieurs conditions.",
+          "prerequisite": "Lire une comparaison.",
+          "explanations": {
+            "guided": "Lisez le premier `if`. Si le test réussit, exécutez les lignes décalées vers la droite puis sautez les autres branches. Sinon, passez au `elif`. Le `else` traite ce qui reste.",
+            "standard": "Python parcourt les branches de haut en bas. Il exécute la première dont la condition est vraie. `else` couvre les cas restants. L’indentation délimite chaque bloc.",
+            "concise": "Une chaîne `if` / `elif` / `else` exécute au plus une branche. Placez le cas particulier avant le cas général."
+          },
+          "example": {
+            "code": "note = 14\nif note >= 16:\n    print(\"Très bien\")\nelif note >= 10:\n    print(\"Validé\")\nelse:\n    print(\"À revoir\")",
+            "output": "Validé",
+            "explanation": "14 est inférieur à 16. La deuxième comparaison réussit. Python saute le bloc final."
+          },
+          "tip": "Deux instructions `if` indépendantes peuvent toutes deux réussir.",
+          "next": "Combinez plusieurs conditions pour prendre une décision."
+        },
+        {
+          "id": "logic",
+          "title": "Combiner des conditions",
+          "objective": "Traduire une règle en combinant plusieurs tests.",
+          "prerequisite": "Connaître les booléens et les comparaisons.",
+          "explanations": {
+            "guided": "Pour emprunter un livre, il faut une carte et un exemplaire disponible. Commencez par vérifier chaque condition. Reliez-les par `and` puisque les deux doivent être vraies.",
+            "standard": "Avec des conditions booléennes, `and` exige deux tests vrais. `or` accepte au moins un test vrai. `not` inverse le résultat du test qui suit.",
+            "concise": "`not` est prioritaire sur `and`, puis vient `or`. Les parenthèses rendent les groupes explicites."
+          },
+          "example": {
+            "code": "carte = True\nexemplaires = 0\nprint(carte and exemplaires > 0)",
+            "output": "False",
+            "explanation": "La carte est valide. Le nombre d’exemplaires rend le deuxième test faux."
+          },
+          "tip": "Pour départager `and` et `or`, prenez un cas où un seul test réussit.",
+          "next": "Répétez un test sur plusieurs valeurs avec une boucle."
+        }
+      ]
+    },
+    {
+      "title": "Boucles",
+      "lessons": [
+        {
+          "id": "forloop",
+          "title": "Parcourir avec for et range",
+          "objective": "Prévoir les valeurs prises par la variable de boucle.",
+          "prerequisite": "Savoir lire un bloc indenté.",
+          "explanations": {
+            "guided": "Dans `range(2, 5)`, commencez à 2, ajoutez 1 à chaque tour et arrêtez-vous avant 5. Le bloc reçoit donc 2, puis 3, puis 4.",
+            "standard": "Une boucle `for` visite chaque élément d’une séquence. `range(début, fin, pas)` fournit les entiers successifs sans inclure la fin. Le début vaut 0 et le pas vaut 1 par défaut.",
+            "concise": "`range(3)` fournit 0, 1 et 2. Avec un pas négatif, placez la borne de départ au-dessus de la borne de fin."
+          },
+          "example": {
+            "code": "for jour in range(1, 6, 2):\n    print(jour)",
+            "output": "1\n3\n5",
+            "explanation": "Le pas de 2 produit 1, 3 et 5. La valeur suivante dépasse la borne."
+          },
+          "tip": "Dans un parcours non vide, la variable conserve la dernière valeur après la boucle.",
+          "next": "Répétez maintenant une action tant qu’un test réussit."
+        },
+        {
+          "id": "whileloop",
+          "title": "Répéter avec while",
+          "objective": "Écrire une condition d’arrêt et prévoir la valeur finale.",
+          "prerequisite": "Savoir modifier une variable.",
+          "explanations": {
+            "guided": "Testez la condition avant chaque tour. Si elle est fausse au départ, la boucle ne démarre jamais. Après chaque tour, notez la nouvelle valeur puis refaites le test.",
+            "standard": "Une boucle `while` continue tant que la condition est vraie. Le corps doit permettre au test de devenir faux ou prévoir une sortie explicite avec `break`.",
+            "concise": "`while` teste avant le bloc. Une mise à jour comme `n -= 1` permet de se rapprocher de la borne."
+          },
+          "example": {
+            "code": "reste = 5\nwhile reste > 0:\n    reste -= 2\nprint(reste)",
+            "output": "-1",
+            "explanation": "Les valeurs successives sont 5, 3, 1 puis −1. À ce moment, le test échoue."
+          },
+          "tip": "Un pas de 2 peut dépasser la cible sans jamais l’atteindre exactement.",
+          "next": "Gardez la trace d’un résultat au fil des tours."
+        },
+        {
+          "id": "accumulate",
+          "title": "Calculer un total dans une boucle",
+          "objective": "Additionner ou compter les valeurs qui respectent un critère.",
+          "prerequisite": "Comprendre une boucle et un test.",
+          "explanations": {
+            "guided": "Placez un compteur à zéro avant la boucle. Chaque fois que la condition réussit, ajoutez 1. Pour calculer une somme, ajoutez plutôt la valeur rencontrée.",
+            "standard": "Un accumulateur conserve un résultat entre les tours. `total += x` ajoute x à la valeur précédente. L’affichage après le bloc donne le résultat final.",
+            "concise": "Initialisez avant la boucle. Ajoutez 1 pour compter, la valeur pour sommer. `%` donne le reste d’une division."
+          },
+          "example": {
+            "code": "total = 0\nfor n in range(1, 6):\n    if n % 2 == 0:\n        total += n\nprint(total)",
+            "output": "6",
+            "explanation": "Seuls 2 et 4 ont un reste nul dans la division par 2. Leur somme vaut 6."
+          },
+          "tip": "Une initialisation à chaque tour efface ce que les tours précédents ont calculé.",
+          "next": "Stockez les données à parcourir dans une liste."
+        }
+      ]
+    },
+    {
+      "title": "Collections",
+      "lessons": [
+        {
+          "id": "lists",
+          "title": "Lire et modifier une liste",
+          "objective": "Accéder à un élément et en ajouter un autre.",
+          "prerequisite": "Savoir parcourir une séquence.",
+          "explanations": {
+            "guided": "Numérotez les éléments à partir de zéro. Dans `[8, 5, 2]`, la position 1 contient 5. Pour viser la fin sans connaître la longueur, utilisez `-1`.",
+            "standard": "Une liste conserve l’ordre des éléments. `notes[i]` lit la valeur à l’indice i. `notes.append(x)` ajoute x à la fin. `len(notes)` indique le nombre d’éléments.",
+            "concise": "`a[-1]` lit le dernier élément. `a[1:3]` prend les indices 1 et 2. `append` modifie la liste sur place."
+          },
+          "example": {
+            "code": "notes = [11, 14]\nnotes.append(17)\nprint(notes[0] + notes[-1])",
+            "output": "28",
+            "explanation": "Après l’ajout, la liste contient trois éléments. Le premier vaut 11 et le dernier 17."
+          },
+          "tip": "Le dernier indice positif vaut la longueur moins un.",
+          "next": "Associez chaque valeur à une clé lisible."
+        },
+        {
+          "id": "dicts",
+          "title": "Retrouver une valeur par sa clé",
+          "objective": "Lire et mettre à jour un dictionnaire.",
+          "prerequisite": "Savoir manipuler des chaînes et des nombres.",
+          "explanations": {
+            "guided": "Imaginez un stock. Le nom du produit sert de clé, la quantité est sa valeur. Avec `stock[\"thé\"]`, vous cherchez la quantité de thé.",
+            "standard": "Un dictionnaire associe des clés uniques à des valeurs. `d[clé]` exige une clé existante. `d.get(clé, 0)` renvoie 0 si elle manque. Une affectation ajoute ou remplace une entrée.",
+            "concise": "`clé in d` teste la présence d’une clé. `get` permet une lecture avec valeur de repli."
+          },
+          "example": {
+            "code": "stock = {\"thé\": 6}\nstock[\"thé\"] += 2\nprint(stock.get(\"thé\", 0))",
+            "output": "8",
+            "explanation": "La clé existe déjà. La mise à jour ajoute deux unités à la quantité initiale."
+          },
+          "tip": "Une clé textuelle demande des guillemets.",
+          "next": "Filtrez puis transformez les valeurs d’une collection."
+        },
+        {
+          "id": "comprehension",
+          "title": "Construire une liste par compréhension",
+          "objective": "Garder les éléments utiles et les transformer.",
+          "prerequisite": "Connaître les boucles, les conditions et les listes.",
+          "explanations": {
+            "guided": "Lisez d’abord la partie `for`. Gardez ensuite les valeurs qui passent le `if`. Appliquez enfin le calcul placé au début des crochets.",
+            "standard": "Une compréhension construit une nouvelle liste. Dans `[x * 2 for x in valeurs if x > 0]`, le filtre porte sur x avant le calcul du double.",
+            "concise": "`[expression for x in source if condition]` conserve l’ordre. Le filtre est facultatif."
+          },
+          "example": {
+            "code": "prix = [3, 8, 12]\nremises = [p - 2 for p in prix if p >= 8]\nprint(remises)",
+            "output": "[6, 10]",
+            "explanation": "Le filtre conserve 8 et 12. On soustrait ensuite 2 à chacune de ces valeurs."
+          },
+          "tip": "Pour comprendre une expression dense, réécrivez-la avec `for`, `if` et `append`.",
+          "next": "Reprenez les trois chapitres avant de passer à l’écriture de fonctions."
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,58 @@
 # AgenticTutor | Démonstration de soutenance
 
+## Montrer les trois niveaux et les tests de passage
+
+Pour commencer au **niveau 2** sur un nouveau compte, choisis Python puis **J’utilise déjà Python** à la question 2. Réponds aux cinq questions communes par `def`, `bool`, `3`, `3` et `==`. Choisis « Je ne sais pas encore » pour les cinq suivantes. Avec 10/20, tu obtiens les chapitres **Conditions**, **Boucles** et **Collections**.
+
+**Avant la soutenance**, prépare un compte de démonstration dont toutes les leçons du niveau sont validées. Les [étapes du niveau 1](evaluation/parcours-niveau-1.md) permettent de préparer le passage vers le niveau 2. Les profils qui commencent directement au niveau 2 ou 3 peuvent montrer leur propre test sans repasser les niveaux précédents.
+
+1. Sur un compte qui a encore une leçon à finir, ouvre la dernière entrée du sommaire. Montre le verrou et le compteur.
+2. Sur le compte prêt, ouvre **Test de passage** depuis le tableau de bord. Réponds aux trois premières questions puis recharge pour montrer la reprise. La note apparaît à la fin.
+3. Pour garder la présentation courte, prépare neuf réponses avant la soutenance. Envoie la dixième devant le jury. Ouvre le niveau suivant, puis **Mon profil** pour montrer la différence entre placement initial et niveau actuel.
+4. Au niveau 3, la dernière épreuve valide le parcours. Il n’existe aucun niveau 4.
+
+### Réponses des premières séries pour les comptes synthétiques
+
+| Niveau | Questions 1 à 5 | Questions 6 à 10 |
+| --- | --- | --- |
+| 1 | `Quai 12` · `13` · `29` · `B-15` · `160` | `19` · `billets` · `*` · `input` · `int` |
+| 2 | `False` · `12` · `True` · `24` · `19` | `37` · `1` · `get` · `if` · `==` |
+| 3 | `11` · `15` · `3` · `31` · `19` | `34` · `ValueError` · `readline` · `m` · `return` |
+
+Ces réponses s’appliquent uniquement à la première série du pilote. Pour montrer un échec, utilise un compte de test distinct et fais trois erreurs. Les notions à revoir apparaissent à 7/10. Il reste deux tentatives sur 24 heures. La série suivante change d’ordre et de valeurs.
+
+**Ollama.** Montre le chat sur le niveau 1 avant de lancer le test. Le verdict reste du côté du moteur pédagogique. La [prochaine étape](evaluation/plan-ollama.md) couvre les 18 autres leçons.
+
+## Démonstration courte · Niveau 3 Python
+
+Utilise un deuxième compte de démonstration pour garder ta progression de niveau 1. Sur la pile de test, ouvre [le diagnostic](http://127.0.0.1:3017/onboarding) après inscription. Si ton serveur utilise un autre port, garde ton onglet actuel.
+
+1. Choisis **Python** puis **J’utilise déjà Python** à la question 2. Termine le profil. Les six réponses de contexte ne donnent aucun point.
+2. Pour ce scénario synthétique, les réponses aux questions 7 à 11 sont `def`, `bool`, `3`, `3`, `==`. Pour les questions 12 à 16 de cette variante, sélectionne `[2, 5]`, `[7, 8]`, `[2, 6]`, `4`, `5`. Tu obtiens 20/20. Avec les deux dernières réponses laissées à « Je ne sais pas encore », tu obtiens 16/20 et le même placement.
+3. Ouvre **Commencer les leçons** puis **Passer des paramètres**. Montre les trois chapitres et les huit cadenas. Dans **Utiliser le modèle**, remplace `___` par `4` et vérifie. Montre l’indice et les deux essais restants.
+4. Retourne au tableau de bord. Clique sur **Continuer mon apprentissage**. Remplace `4` par `3`. La réponse est juste au deuxième essai. Explique que le premier essai reste une observation pour le suivi bayésien. Le moteur choisit la suite selon l’historique.
+5. Pour montrer la validation sans faire attendre le jury, prépare à l’avance un autre compte juste avant la cinquième réponse de l’épreuve. Sur la première série de la leçon **Passer des paramètres**, la dernière ligne attend `print(ajouter(marge=1, base=67))`. Garde le reste du modèle. Avec au moins quatre bonnes réponses, montre le compteur 1/3 et le lien **Leçon suivante**.
+
+### Préparer la première épreuve en deux minutes
+
+Sur un profil de test vierge placé au niveau 3, réponds juste dès le premier essai. Pour les programmes, utilise **Utiliser le modèle** et conserve les autres lignes. L’ordre suivant correspond au parcours vérifié dans Edge. Après une erreur, l’ordre peut changer.
+
+| Étape | Réponse sur le parcours sans erreur |
+| --- | --- |
+| 1 à 4 | Remplacer le trou par `3`, choisir `30`, saisir `34`, puis compléter avec `4`. |
+| 5 | Corriger le deuxième argument de l’appel en `total=54`. |
+| 6 et 7 | Remplacer chaque trou par `total`. Les montants fournis sont 56 puis 46. |
+| 8 | Choisir `45` puis cliquer sur **Commencer l’épreuve**. |
+| Épreuve, questions 1 à 3 | Choisir `61`, saisir `162`, puis compléter avec `prix`. |
+| Épreuve, question 4 | Dans la définition de la fonction, remplacer `port=1` par `port=3`. |
+| Épreuve, question 5 | S’arrêter ici avant la soutenance. Lors de la démonstration, remplacer le trou par `base=67` et envoyer le programme entier. |
+
+**À dire au jury** — « Le diagnostic fixe le niveau de départ. Les réponses aux exercices modifient le choix de la prochaine activité. L’épreuve valide la leçon. Le modèle de langue intervient dans le tuteur du niveau 1. »
+
+Le [bilan de phase 12](evaluation/phase-12.md) donne les résultats des tests. Le [guide du code](GUIDE_DU_CODE.md) permet d’ouvrir les fonctions concernées.
+
+## Démonstration du niveau 1
+
 **Point de départ** — Tu viens de créer un compte Python de niveau 1. Tu n’as encore soumis aucun exercice. Prévois 10 à 12 minutes. En 5 minutes, fais les étapes 1, 3, 4 et 6.
 
 Les liens utilisent le serveur local sur le port 3000. Si ton application est déjà ouverte sur une autre adresse, garde cet onglet et utilise les menus. Les essais sont enregistrés sur ton compte. Pour retrouver exactement le scénario du rapport devant le jury, garde un deuxième compte vierge pour le jour J.

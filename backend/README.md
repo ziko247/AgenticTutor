@@ -1,6 +1,10 @@
 # Backend — FastAPI et Supabase local
 
-## Entraînement des six leçons (F08 à F10, F13)
+## Parcours Python et tests de passage (F03, F08 à F10, F13)
+
+**Phases 11 et 13.** Appliquer `npx.cmd --no-install supabase migration up --local` depuis la racine puis redémarrer FastAPI et Next.js. Le schéma 18 ajoute les leçons intermédiaires, le schéma 19 les tests de niveau. Pour les niveaux 2 et 3, lire `GET /api/v1/me/lessons/advanced?level=2` ou `?level=3`. Utiliser `POST /api/v1/me/lessons/level-test` avec `level` et `action` parmi `read`, `start` et `answer`. [Contrat, critères et résultats](../evaluation/phase-13.md).
+
+**Phase 12.** Appliquer `npx.cmd --no-install supabase migration up --local` depuis la racine puis redémarrer l’API et Next.js. Le schéma 17 étend les leçons autorisées sans réinitialisation. Pour un compte placé au niveau 3, `GET /api/v1/me/lessons/advanced` lit les résultats et `POST /api/v1/me/lessons/training` reçoit par exemple `{"lesson":"parameters"}`. L’accès aux autres niveaux et aux leçons verrouillées est refusé. Voir le [protocole](../evaluation/phase-12.md).
 
 **Phase 10.** Appliquer `npx.cmd --no-install supabase migration up --local` à la racine. Le schéma 16 conserve les données et renomme `print_assessments` en `lesson_assessments`. Redémarrer les deux services. Chaque requête à `POST /api/v1/me/lessons/training` précise `lesson` en plus des champs de phase 9. Sans ce champ, le serveur reprend `print`. Une leçon verrouillée renvoie HTTP 403. Voir [la recette](../evaluation/phase-10.md).
 
@@ -36,7 +40,7 @@ Les variables facultatives de `.env.example` contrôlent l’activation, le mod�
 
 ## Progression des leçons Python (F10, F13)
 
-Sur une base existante, appliquer `npx.cmd --no-install supabase migration up --local` à la racine puis redémarrer FastAPI et Next.js. La sonde de disponibilité attend le schéma 16.
+Sur une base existante, appliquer `npx.cmd --no-install supabase migration up --local` à la racine puis redémarrer FastAPI et Next.js. La sonde de disponibilité attend le schéma 19.
 
 `GET /api/v1/me/lessons/progress` renvoie les leçons visitées du compte, de la plus récente à la plus ancienne. `PUT` sur la même route reçoit `lesson`, `code`, `checked`, `answer` (indice ou `null`), `section`, `caret` et `revision`. Ces routes exigent une session et le niveau 1 de Python. Les lignes de `app_private.lesson_progress` sont isolées par RLS. Une révision inférieure ou égale à celle en base donne HTTP 409.
 

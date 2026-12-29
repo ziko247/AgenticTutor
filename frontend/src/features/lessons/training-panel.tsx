@@ -119,10 +119,12 @@ function Timer({ seconds, resume }: { seconds: number; resume: () => void }) {
 export function TrainingPanel({
   owner,
   lesson,
+  advanced = false,
   onStatus,
 }: {
   owner: string;
   lesson: string;
+  advanced?: boolean;
   onStatus: (status: Session["exam"]["status"]) => void;
 }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -143,6 +145,12 @@ export function TrainingPanel({
         hints: [],
       }
     : session?.item;
+  const program =
+    advanced &&
+    item?.starter &&
+    ["write", "debug", "scenario"].includes(item.format)
+      ? item.starter
+      : null;
   useEffect(() => {
     if (exam) onStatus(exam.status);
   }, [exam, onStatus]);
@@ -263,9 +271,13 @@ export function TrainingPanel({
               )}
               {exam.status === "passed" && (
                 <p>
-                  {lesson === "conversion"
-                    ? "Vous avez terminé les six leçons du niveau 1."
-                    : "La leçon suivante est débloquée."}{" "}
+                  {lesson === "comprehension"
+                    ? "Vous avez terminé les neuf leçons du niveau 2."
+                    : lesson === "modules"
+                      ? "Vous avez terminé les neuf leçons du niveau 3."
+                      : lesson === "conversion"
+                        ? "Vous avez terminé les six leçons du niveau 1."
+                        : "La leçon suivante est débloquée."}{" "}
                   <a className="text-link" href="#next">
                     Aller à la suite
                   </a>
@@ -320,6 +332,15 @@ export function TrainingPanel({
                   <code>{item.starter}</code>
                 </pre>
               )}
+              {program && !item.done && !answer && (
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => setAnswer(program)}
+                >
+                  Utiliser le modèle
+                </button>
+              )}
               {item.options ? (
                 <div className="lesson-choices">
                   {item.options.map((option, i) => (
@@ -344,7 +365,13 @@ export function TrainingPanel({
                         ? "Votre instruction"
                         : "Votre programme"}
                   <textarea
-                    rows={lesson === "print" ? 2 : 3}
+                    rows={
+                      program
+                        ? program.split("\n").length + 1
+                        : lesson === "print"
+                          ? 2
+                          : 3
+                    }
                     autoCapitalize="off"
                     spellCheck={false}
                     autoCorrect="off"
@@ -388,7 +415,9 @@ export function TrainingPanel({
                   ? "Écrivez uniquement ce qui manque à la place de ___."
                   : lesson === "print"
                     ? "Utilisez une seule instruction print avec un texte entre guillemets."
-                    : "Utilisez les affectations demandées, puis une ligne avec print."}
+                    : advanced
+                      ? "Conservez la structure du modèle et modifiez seulement la partie demandée."
+                      : "Utilisez les affectations demandées, puis une ligne avec print."}
               </p>
             )}
             {active ? null : item.done ? (

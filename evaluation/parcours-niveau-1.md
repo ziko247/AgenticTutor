@@ -326,4 +326,4 @@ lampes_jour = int(input())
 print(lampes_jour + 9)
 ```
 
-Retourne au tableau de bord. Les deux chapitres affichent 3/3. Les six lignes indiquent 8/8 au premier essai et une note de 5/5. Le test de passage au niveau 2 reste à développer.
+Retourne au tableau de bord. Les deux chapitres affichent 3/3. Les six lignes indiquent 8/8 au premier essai et une note de 5/5. Clique sur **Test de passage** pour commencer les dix questions du niveau 1. La [fiche de soutenance](../DEMO_SOUTENANCE.md) donne les réponses de la première série. Une réussite à 8/10 ouvre le niveau 2.

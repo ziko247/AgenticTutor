@@ -169,7 +169,7 @@ F02/F03, Python v1 : après six réponses de contexte, FastAPI et PostgreSQL peu
 
 Appliquer les migrations avec npx.cmd --no-install supabase migration up --local après db:start sur une base existante, puis redémarrer FastAPI et Next.js. Ne pas utiliser db:reset : il efface les données locales. Voir README.md pour le lancement complet.
 
-La récupération de mot de passe exige un échange PKCE de récupération et un cookie signé lié à la session. La commande tools.configure_auth crée AUTH_RECOVERY_SECRET en local. La sonde de disponibilité exige le schéma 16 (`20261229000300_level_one_assessments.sql`).
+La récupération de mot de passe exige un échange PKCE de récupération et un cookie signé lié à la session. La commande tools.configure_auth crée AUTH_RECOVERY_SECRET en local. La sonde de disponibilité exige le schéma 19 (`20261229000600_python_level_tests.sql`).
 
 ## Phase 9 · Progression stricte
 
@@ -178,3 +178,11 @@ La [phase 9](evaluation/phase-9.md) remplace les règles historiques de fin de l
 ## Phase 10 · Six leçons
 
 La [phase 10](evaluation/phase-10.md) applique la même règle aux six leçons Python du niveau 1. La clé `lesson` isole les réponses et épreuves du compte. Garder les tables du schéma 16, la distinction entre activités libres et validation, et la séparation des exemples d’entraînement et d’évaluation. Toute modification des énoncés déjà utilisés demande une nouvelle version. Les variantes restent réservées au pilote local.
+
+## Phase 12 · Python niveau 3
+
+La [phase 12](evaluation/phase-12.md) ouvre neuf leçons après un diagnostic Python de 16 à 20/20. Préserver la séparation des parcours et des séries, les prérequis vérifiés par le serveur et la reprise des réponses envoyées. Le tuteur conversationnel reste réservé au corpus relu du niveau 1. Ne pas confondre styles d’explication, placement et tests de passage.
+
+## Phases 11 et 13 · Niveau 2 et progression
+
+Les [leçons de niveau 2](evaluation/phase-11.md) utilisent le moteur du niveau 3. Le [test de passage](evaluation/phase-13.md) exige les leçons du niveau et 8/10, avec trois soumissions sur 24 heures. Utiliser `current_level` pour le parcours, conserver `placement_level` pour le diagnostic, et garder le tuteur hors des épreuves. Les [sources proposées pour Ollama](evaluation/plan-ollama.md) attendent une relecture.

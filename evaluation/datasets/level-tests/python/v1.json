@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "purpose": "level_test",
+  "review": "pilot",
+  "levels": [
+    [
+      {
+        "topic": "Affichage",
+        "code": "print(\"Quai {n}\")",
+        "answer": "Quai {n}",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Variables",
+        "code": "a = {n}\nb = a\na = 0\nprint(b)",
+        "answer": "{n}",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Calculs",
+        "code": "pages = {n}\nprint(pages * 2 + 1)",
+        "answer": "{cost}",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Assemblage",
+        "code": "ref = \"B\"\nprint(ref + \"-{n}\")",
+        "answer": "B-{n}",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Saisie",
+        "code": "rang = input()\nprint(rang + \"0\")",
+        "answer": "{n}0",
+        "prompt": "Le clavier fournit {n}. Qu’affiche le programme ?"
+      },
+      {
+        "topic": "Conversion",
+        "code": "x = \"{n}\"\nprint(int(x) + 2)",
+        "answer": "{plus}",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Variables",
+        "code": "billets = {n}\nprint(___)",
+        "answer": "billets",
+        "prompt": "Quel nom de variable faut-il écrire pour afficher la quantité ?"
+      },
+      {
+        "topic": "Calculs",
+        "code": "prix = {n}\nprint(prix ___ 2)",
+        "answer": "*",
+        "prompt": "Quel opérateur permet de doubler le prix ?"
+      },
+      {
+        "topic": "Saisie",
+        "code": "nom = ___()\nprint(\"Lot \" + nom)",
+        "answer": "input",
+        "prompt": "Quelle fonction intégrée lit le nom saisi au clavier ?"
+      },
+      {
+        "topic": "Conversion",
+        "code": "age = \"{n}\"\nprint(___(age) + 1)",
+        "answer": "int",
+        "prompt": "Quelle fonction intégrée convertit age en entier ?"
+      }
+    ],
+    [
+      {
+        "topic": "Comparaisons",
+        "code": "x = {n}\nprint(x < {n})",
+        "answer": "False",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Branches",
+        "code": "n = {n}\nif n > {small}:\n    n -= 1\nelse:\n    n += 2\nprint(n)",
+        "answer": "{small}",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Logique",
+        "code": "n = {n}\nprint(n > 0 and n != {plus})",
+        "answer": "True",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Boucle for",
+        "code": "n = {n}\nfor i in range(2, 5):\n    n += i\nprint(n)",
+        "answer": "{sum}",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Boucle while",
+        "code": "x = {n}\nwhile x < {plus}:\n    x += 3\nprint(x)",
+        "answer": "{three}",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Accumulateur",
+        "code": "s = 0\nfor v in [{n}, 3, {n}]:\n    s += v\nprint(s)",
+        "answer": "{twice3}",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Listes",
+        "code": "valeurs = [1, {n}, 0]\nprint(valeurs[___])",
+        "answer": "1",
+        "prompt": "Quel indice positif donne {n} ?"
+      },
+      {
+        "topic": "Dictionnaires",
+        "code": "d = {{\"prix\": {n}}}\nprint(d.___(\"taxe\", 0))",
+        "answer": "get",
+        "prompt": "Quelle méthode lit une clé absente avec une valeur par défaut sans modifier le dictionnaire ?"
+      },
+      {
+        "topic": "Compréhensions",
+        "code": "v = [x for x in [0, {n}] ___ x > 0]\nprint(v)",
+        "answer": "if",
+        "prompt": "Quel mot introduit le filtre ?"
+      },
+      {
+        "topic": "Conditions",
+        "code": "n = {n}\nif n ___ {n}:\n    print(\"égal\")",
+        "answer": "==",
+        "prompt": "Quel opérateur teste une égalité ?"
+      }
+    ],
+    [
+      {
+        "topic": "Paramètres",
+        "code": "def offre(x, remise=2):\n    return x - remise\n\nprint(offre({n}, 1))",
+        "answer": "{small}",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Retour",
+        "code": "def prix(x):\n    return x + 1\n\nprint(prix(prix({n})))",
+        "answer": "{plus}",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Portée",
+        "code": "x = {n}\n\ndef decalage(x):\n    return x + 3\n\nprint(decalage(x) - x)",
+        "answer": "3",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Classes",
+        "code": "class Point:\n    def __init__(self, x):\n        self.x = x * 2\n\nprint(Point({n}).x + 1)",
+        "answer": "{cost}",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Objets",
+        "code": "class C:\n    pass\n\np = C()\np.x = {n}\nq = p\nq.x += 3\nprint(p.x)",
+        "answer": "{three}",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Héritage",
+        "code": "class A:\n    def x(self):\n        return {n}\n\nclass B(A):\n    def x(self):\n        return super().x() * 2\n\nprint(B().x())",
+        "answer": "{double}",
+        "prompt": "Qu’affiche ce programme ?"
+      },
+      {
+        "topic": "Exceptions",
+        "code": "try:\n    print(int(\"A{n}\"))\nexcept ___:\n    print(0)",
+        "answer": "ValueError",
+        "prompt": "Quelle exception précise correspond au texte non convertible ?"
+      },
+      {
+        "topic": "Fichiers",
+        "code": "with open(\"lot{n}.txt\", encoding=\"utf-8\") as f:\n    print(f.___())",
+        "answer": "readline",
+        "prompt": "Quelle méthode lit seulement la première ligne du fichier fictif ?"
+      },
+      {
+        "topic": "Modules",
+        "code": "import math as m\nprint(___.isqrt({square}))",
+        "answer": "m",
+        "prompt": "Quel alias donne accès à la fonction ?"
+      },
+      {
+        "topic": "Retour",
+        "code": "def majorer(x):\n    ___ x + 2\n\nprint(majorer({n}))",
+        "answer": "return",
+        "prompt": "Quel mot-clé renvoie la valeur calculée ?"
+      }
+    ]
+  ]
+}

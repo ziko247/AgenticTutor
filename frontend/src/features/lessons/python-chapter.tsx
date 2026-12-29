@@ -7,7 +7,12 @@ import { TutorPanel } from "./tutor-panel";
 import { PythonLesson } from "@/features/lessons/python-lesson";
 import { inlineCode } from "@/features/lessons/inline-code";
 
-import { chapters, lessons } from "./curriculum";
+import { AdvancedLesson } from "./advanced-lesson";
+import {
+  chapters as basicChapters,
+  lessons as basics,
+  courseFor,
+} from "./curriculum";
 import introduction from "../../../../content/curricula/python/level-1/introduction.json";
 import {
   ArrowLeft,
@@ -23,27 +28,31 @@ function lessonUrl(id: string) {
 export function PythonChapter({
   owner,
   index,
+  level,
   progress,
   style,
 }: {
   owner: string;
   index: number;
-  progress: Progress[];
+  level: number;
+  progress: (Progress | Pick<Progress, "lesson" | "completed">)[];
   style: LessonStyle;
 }) {
+  const advanced = level > 1;
+  const { chapters, lessons } = advanced
+    ? courseFor(level)
+    : { chapters: basicChapters, lessons: basics };
   const [completed, setCompleted] = useState(
     progress.filter((row) => row.completed).map((row) => row.lesson),
   );
   const lesson = lessons[index];
   const [tutorTarget, setTutorTarget] = useState<HTMLDivElement | null>(null);
   const active = chapters.find((c) => c.title === lesson?.chapter);
-  const markComplete = useCallback(
-    () =>
-      setCompleted((ids) =>
-        ids.includes(lesson.id) ? ids : [...ids, lesson.id],
-      ),
-    [lesson],
-  );
+  const markComplete = useCallback(() => {
+    const id =
+      level === 1 ? basics[index].id : courseFor(level).lessons[index].id;
+    setCompleted((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  }, [index, level]);
   const previous = lessons[index - 1];
   const next = lessons[index + 1];
   const firstOpen = lessons.findIndex(({ id }) => !completed.includes(id));
@@ -58,7 +67,7 @@ export function PythonChapter({
           <ArrowLeft size={16} aria-hidden="true" />
           Tableau de bord
         </Link>
-        <span>Python, niveau 1</span>
+        <span>Python, niveau {level}</span>
       </div>
 
       <div className="lessons-grid">
@@ -112,11 +121,14 @@ export function PythonChapter({
               </div>
             ))}
           </div>
-          <ul className="lessons-upcoming">
-            <li>Décisions et répétitions</li>
-            <li>Réutiliser son code</li>
-            <li>Test de passage</li>
-          </ul>
+          <Link
+            className="level-test-link"
+            prefetch={false}
+            href="/dashboard/lessons/level-test"
+          >
+            {firstOpen >= 0 && <LockKeyhole size={15} aria-hidden="true" />}
+            {level === 3 ? "Épreuve de fin de parcours" : "Test de passage"}
+          </Link>
         </nav>
 
         <article className="lesson-reading" aria-labelledby="lesson-title">
@@ -128,19 +140,66 @@ export function PythonChapter({
               </p>
             )}
             <h2 id="lesson-title" tabIndex={-1}>
-              {lesson ? lesson.title : introduction.title}
+              {lesson
+                ? lesson.title
+                : advanced
+                  ? level === 2
+                    ? "Décider, répéter et organiser les données"
+                    : "Écrire des programmes modulaires"
+                  : introduction.title}
             </h2>
           </header>
           {lesson ? (
-            <PythonLesson
-              key={lesson.id}
-              lesson={lesson}
-              owner={owner}
-              tutorTarget={tutorTarget}
-              style={style}
-              initial={progress.find((row) => row.lesson === lesson.id)}
-              onComplete={markComplete}
-            />
+            "tip" in lesson ? (
+              <AdvancedLesson
+                key={lesson.id}
+                lesson={lesson}
+                owner={owner}
+                style={style}
+                onComplete={markComplete}
+              />
+            ) : (
+              <PythonLesson
+                key={lesson.id}
+                lesson={lesson}
+                owner={owner}
+                tutorTarget={tutorTarget}
+                style={style}
+                initial={progress.find(
+                  (row): row is Progress =>
+                    "code" in row && row.lesson === lesson.id,
+                )}
+                onComplete={markComplete}
+              />
+            )
+          ) : level === 2 ? (
+            <section>
+              <h3>Votre parcours</h3>
+              <p>
+                Vous allez décider si une inscription est possible, répéter un
+                calcul puis organiser des notes dans une liste ou un
+                dictionnaire.
+              </p>
+              <p>
+                Commencez par une question concrète. Une salle de 30 places
+                peut-elle accueillir une personne de plus si 30 personnes sont
+                déjà inscrites ?
+              </p>
+            </section>
+          ) : advanced ? (
+            <section>
+              <h3>Votre parcours</h3>
+              <p>
+                Vous allez écrire des fonctions, créer des objets et traiter les
+                erreurs dans un programme qui manipule des fichiers. Les neuf
+                leçons supposent que vous connaissez déjà les conditions et les
+                boucles.
+              </p>
+              <p>
+                Le premier chapitre commence par un calcul de tarif. À chaque
+                appel, quels arguments la fonction reçoit-elle ?
+              </p>
+            </section>
           ) : (
             introduction.sections.map(({ title, text }) => (
               <section key={title}>
@@ -184,7 +243,24 @@ export function PythonChapter({
                   « {next.title} »
                 </Link>
               ) : (
-                <Link className="button" href="/dashboard">
+                <Link
+                  className="button"
+                  prefetch={false}
+                  href={
+                    firstOpen < 0
+                      ? "/dashboard/lessons/level-test"
+                      : "/dashboard"
+                  }
+                >
+                  {firstOpen < 0
+                    ? level === 3
+                      ? "Épreuve de fin de parcours"
+                      : "Test de passage"
+                    : "Retour au tableau de bord"}
+                </Link>
+              )}
+              {!next && firstOpen < 0 && (
+                <Link href="/dashboard" className="text-link">
                   Retour au tableau de bord
                 </Link>
               )}
@@ -200,22 +276,34 @@ export function PythonChapter({
               rédiger vos instructions.
             </p>
           </section>
-          <section className="lesson-chat" aria-labelledby="lesson-chat">
-            <h2 id="lesson-chat">
-              <MessageSquare size={17} aria-hidden="true" />
-              Tuteur
-            </h2>
-            {lesson ? (
-              <div ref={setTutorTarget} />
-            ) : (
-              <TutorPanel
-                owner={owner}
-                lesson="introduction"
-                revision={1}
-                saved
-              />
-            )}
-          </section>
+          {advanced ? (
+            <section>
+              <h2>Validation</h2>
+              <p>
+                Terminez au moins huit exercices dans trois formats différents.
+                L’épreuve s’ouvre dès que vos réponses montrent une maîtrise
+                suffisante. Il faut au moins 4 bonnes réponses sur 5 pour
+                continuer.
+              </p>
+            </section>
+          ) : (
+            <section className="lesson-chat" aria-labelledby="lesson-chat">
+              <h2 id="lesson-chat">
+                <MessageSquare size={17} aria-hidden="true" />
+                Tuteur
+              </h2>
+              {lesson ? (
+                <div ref={setTutorTarget} />
+              ) : (
+                <TutorPanel
+                  owner={owner}
+                  lesson="introduction"
+                  revision={1}
+                  saved
+                />
+              )}
+            </section>
+          )}
         </aside>
       </div>
     </main>

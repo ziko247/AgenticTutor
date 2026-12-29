@@ -1,6 +1,6 @@
 # Frontend AgenticTutor
 
-**Phase 10.** Appliquer la migration du schéma 16 et redémarrer les services. Le serveur redirige vers la première leçon inachevée si une leçon est verrouillée. Après huit exercices et vérification de la maîtrise, **Commencer l’épreuve** ouvre cinq questions. Les [scénarios de recette](../evaluation/phase-10.md) couvrent la reprise et le seuil de 4/5.
+**Phases 11 à 13.** Appliquer le schéma 19 avec `npx.cmd --no-install supabase migration up --local` à la racine, puis redémarrer les services. Le niveau actuel ouvre le parcours Python correspondant. Le profil distingue le placement du diagnostic et les promotions. Le [test du niveau 3](../evaluation/phase-12.md) couvre les neuf leçons. Le serveur redirige vers la première leçon inachevée si une leçon est verrouillée. Après huit exercices et vérification de la maîtrise, **Commencer l’épreuve** ouvre cinq questions. Les [scénarios de recette](../evaluation/phase-10.md) couvrent la reprise et le seuil de 4/5.
 
 **Phase 8.** Le panneau indique combien d’exercices et de formats l’étudiant a terminés. Il explique pourquoi la difficulté change et propose de relire le cours si une erreur se répète. Relancer FastAPI avant de tester la nouvelle interface. Les deux scénarios se lancent avec `npm.cmd run test:e2e -- tests/flows.spec.ts -g "print training|adaptive training"`. Voir [la comparaison des parcours](../evaluation/phase-8.md).
 
@@ -38,9 +38,10 @@ Pour les lancements suivants, npm.cmd run dev suffit ; relancer npm.cmd ci lorsq
 | `/sign-up` | Inscription Supabase Auth ; session valide → diagnostic |
 | `/dashboard` | Statistiques, défi du jour, calendrier et accès aux leçons Python |
 | `/dashboard/exercises` | Exercices accessibles depuis le défi du jour |
-| `/dashboard/lessons` | Première interface du cours Python niveau 1, sous le même accès protégé que le tableau de bord |
+| `/dashboard/lessons` | Parcours Python des niveaux 1 à 3, sous le même accès protégé que le tableau de bord |
+| `/dashboard/lessons/level-test` | [Passage au niveau suivant ou épreuve finale](../evaluation/phase-13.md), avec reprise |
 | `/dashboard/profile` | Informations du compte et dernier score |
-| `/dashboard/settings` | Mode sombre ou clair dans le navigateur et style des leçons sur le compte Python niveau 1 |
+| `/dashboard/settings` | Mode sombre ou clair dans le navigateur et style des leçons sur le compte Python aux trois niveaux |
 | `/onboarding` | Choix du langage, questions, revue avant envoi et correction en lecture seule |
 
 Les formulaires valident les champs et affichent les erreurs ainsi qu'un état de vérification. Un bouton permet de voir le mot de passe. Ils utilisent les Server Actions Next.js et Supabase Auth. Au premier accès authentifié, `/onboarding` ouvre le choix du langage et initialise le profil. Un utilisateur qui possède déjà un profil arrive sur `/dashboard`, où il peut reprendre son diagnostic. Le dashboard vérifie l’identité côté serveur et charge uniquement le profil du compte connecté. Aucun mot de passe n'est sauvegardé. La récupération passe par `/forgot-password` et `/reset-password`.

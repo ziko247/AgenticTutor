@@ -53,10 +53,11 @@ def questionnaire(cursor, questionnaire_id):
 def read_attempt(cursor, attempt_id):
     row = cursor.execute(
         """SELECT a.*, q.language_code, q.content_hash, q.version AS questionnaire_version,
-                  r.ordinal AS cursor_ordinal
+                  r.ordinal AS cursor_ordinal, l.current_level, l.graduated
            FROM app_private.diagnostic_attempts a
            JOIN app_private.questionnaires q ON q.id=a.questionnaire_id
            LEFT JOIN app_private.questions r ON r.id=a.cursor_question_id
+           LEFT JOIN app_private.python_levels l ON l.diagnostic_id=a.id
            WHERE a.id=%s""",
         (attempt_id,),
     ).fetchone()
@@ -91,6 +92,8 @@ def read_attempt(cursor, attempt_id):
         "completed": completed,
         "score": row["score"],
         "placement_level": row["placement_level"],
+        "current_level": row["current_level"],
+        "graduated": bool(row["graduated"]),
         "correct_count": row["correct_count"],
         "questionnaire_id": row["questionnaire_id"],
         "questionnaire_version": row["questionnaire_version"],

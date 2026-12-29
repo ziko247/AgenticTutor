@@ -8,7 +8,7 @@ export function hasPythonLessons(
   return (
     attempt?.completed &&
     attempt.language === "python" &&
-    attempt.placement_level === 1 &&
+    attempt.placement_level !== null &&
     (preferredLanguage ?? attempt.language) === "python"
   );
 }

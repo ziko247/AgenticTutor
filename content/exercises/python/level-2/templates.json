@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "review": "pilot",
+  "purpose": "training",
+  "topics": {
+    "compare": [
+      {
+        "focus": "inclusive",
+        "topic": "la borne incluse",
+        "code": "n = {n}\nif n «>=» {n}:\n    n += 1\nprint(n)",
+        "wrong": ">",
+        "output": "{plus1}",
+        "instruction": "Acceptez toute valeur supérieure ou égale au seuil.",
+        "hint": "L’égalité doit aussi réussir.",
+        "explanation": "La valeur est exactement sur la borne. Le compteur augmente de 1."
+      },
+      {
+        "focus": "equal",
+        "topic": "le test d’égalité",
+        "code": "n = {n}\nif n «==» {n}:\n    n *= 2\nprint(n)",
+        "wrong": "!=",
+        "output": "{double}",
+        "instruction": "Doublez n seulement si la valeur correspond exactement à la cible.",
+        "hint": "Un seul signe égal réalise une affectation.",
+        "explanation": "Les deux entiers sont identiques. On double n."
+      },
+      {
+        "focus": "interval",
+        "topic": "les deux bornes",
+        "code": "n = {n}\nif {minus3} < n «<=» {n}:\n    n += 3\nprint(n)",
+        "wrong": "<",
+        "output": "{plus3}",
+        "instruction": "Incluez la borne haute et excluez tout ce qui la dépasse.",
+        "hint": "La comparaison de droite doit accepter l’égalité.",
+        "explanation": "Les deux comparaisons réussissent. On ajoute 3."
+      }
+    ],
+    "branches": [
+      {
+        "focus": "fallback",
+        "topic": "le cas par défaut",
+        "code": "n = {n}\nif n < 0:\n    n = 0\n«else»:\n    n += 1\nprint(n)",
+        "wrong": "elif n < 0",
+        "output": "{plus1}",
+        "instruction": "Traitez tous les autres cas dans la deuxième branche sans nouveau test.",
+        "hint": "La branche finale ne prend pas de condition.",
+        "explanation": "La valeur positive passe dans la seconde branche."
+      },
+      {
+        "focus": "alternative",
+        "topic": "la branche intermédiaire",
+        "code": "n = {n}\nif n > {n}:\n    n = 0\n«elif» n > 0:\n    n += 4\nprint(n)",
+        "wrong": "if",
+        "output": "{plus4}",
+        "instruction": "Liez le second test au premier pour qu’une seule branche soit choisie.",
+        "hint": "Le mot recherché combine une alternative et un test.",
+        "explanation": "La première comparaison échoue et la seconde réussit."
+      },
+      {
+        "focus": "priority",
+        "topic": "l’ordre des cas",
+        "code": "n = {n}\nif n «>=» {n}:\n    n *= 3\nelif n > 0:\n    n += 1\nprint(n)",
+        "wrong": ">",
+        "output": "{triple}",
+        "instruction": "Donnez la priorité au triplement à partir du seuil inclus.",
+        "hint": "Testez le cas où n est exactement sur la borne.",
+        "explanation": "Le premier test réussit. Python saute la branche suivante."
+      }
+    ],
+    "logic": [
+      {
+        "focus": "both",
+        "topic": "les deux conditions nécessaires",
+        "code": "n = {n}\nif n > 0 «and» n < {plus4}:\n    n += 3\nprint(n)",
+        "wrong": "or",
+        "output": "{plus3}",
+        "instruction": "Exigez que les deux tests soient vrais.",
+        "hint": "La règle doit refuser une valeur si un seul test échoue.",
+        "explanation": "Les deux tests réussissent. On ajoute 3."
+      },
+      {
+        "focus": "either",
+        "topic": "une condition suffisante",
+        "code": "n = {n}\nif n < 0 «or» n == {n}:\n    n += 1\nprint(n)",
+        "wrong": "and",
+        "output": "{plus1}",
+        "instruction": "Acceptez la valeur dès qu’au moins un des tests réussit.",
+        "hint": "Le second test suffit à lui seul.",
+        "explanation": "L’égalité suffit pour ajouter 1."
+      },
+      {
+        "focus": "negate",
+        "topic": "la négation",
+        "code": "n = {n}\nif «not» (n < 0 or n > {n}):\n    n *= 2\nprint(n)",
+        "wrong": "bool",
+        "output": "{double}",
+        "instruction": "Inversez le résultat de la condition entre parenthèses.",
+        "hint": "Le mot de négation s’écrit avant le groupe.",
+        "explanation": "Le groupe vaut False. L’inversion rend le test vrai."
+      }
+    ],
+    "forloop": [
+      {
+        "focus": "rangeend",
+        "topic": "la fin exclue",
+        "code": "for i in range({n}, «{plus4}»):\n    pass\nprint(i)",
+        "wrong": "{plus3}",
+        "output": "{plus3}",
+        "instruction": "Écrivez la borne de fin en chiffres pour terminer sur {plus3}.",
+        "hint": "La dernière valeur précède la borne de fin.",
+        "explanation": "La borne de fin est exclue. La dernière valeur est {plus3}."
+      },
+      {
+        "focus": "step",
+        "topic": "le pas de range",
+        "code": "for i in range({n}, {plus4}, «3»):\n    pass\nprint(i)",
+        "wrong": "2",
+        "output": "{plus3}",
+        "instruction": "Faites avancer i de trois unités à chaque tour.",
+        "hint": "Le troisième argument indique le pas.",
+        "explanation": "La boucle visite {n}, puis {plus3}."
+      },
+      {
+        "focus": "reverse",
+        "topic": "le parcours décroissant",
+        "code": "for i in range({plus3}, {minus1}, «-1»):\n    pass\nprint(i)",
+        "wrong": "-2",
+        "output": "{n}",
+        "instruction": "Faites descendre i d’une unité à chaque tour.",
+        "hint": "Un pas décroissant est négatif.",
+        "explanation": "La boucle s’arrête juste avant {minus1}."
+      }
+    ],
+    "whileloop": [
+      {
+        "focus": "stop",
+        "topic": "la condition d’arrêt",
+        "code": "n = {n}\nwhile n «<» {plus3}:\n    n += 1\nprint(n)",
+        "wrong": "<=",
+        "output": "{plus3}",
+        "instruction": "Arrêtez la boucle dès que n atteint {plus3}.",
+        "hint": "Le test doit échouer à égalité.",
+        "explanation": "Trois augmentations suffisent pour atteindre la limite."
+      },
+      {
+        "focus": "decrease",
+        "topic": "la mise à jour du compteur",
+        "code": "n = {plus4}\nwhile n > {n}:\n    n «-=» 2\nprint(n)",
+        "wrong": "=",
+        "output": "{n}",
+        "instruction": "Soustrayez deux unités par tour avec une affectation augmentée.",
+        "hint": "L’opérateur combine la soustraction et l’affectation.",
+        "explanation": "Deux tours enlèvent quatre unités."
+      },
+      {
+        "focus": "breakloop",
+        "topic": "la sortie de boucle",
+        "code": "n = {n}\nwhile n < {plus4}:\n    n += 1\n    if n == {plus3}:\n        «break»\nprint(n)",
+        "wrong": "continue",
+        "output": "{plus3}",
+        "instruction": "Quittez immédiatement la boucle quand le test interne réussit.",
+        "hint": "Il faut arrêter la boucle entière.",
+        "explanation": "La sortie intervient un tour avant la borne."
+      }
+    ],
+    "accumulate": [
+      {
+        "focus": "sumloop",
+        "topic": "l’accumulation",
+        "code": "total = {n}\nfor i in range(3):\n    total «+=» i\nprint(total)",
+        "wrong": "=",
+        "output": "{plus3}",
+        "instruction": "Additionnez i au total par affectation augmentée.",
+        "hint": "Conservez la valeur des tours précédents.",
+        "explanation": "Les tours ajoutent 0, 1 et 2."
+      },
+      {
+        "focus": "countloop",
+        "topic": "le comptage",
+        "code": "total = {n}\nfor i in range(6):\n    if i % 2 == 0:\n        total += «1»\nprint(total)",
+        "wrong": "i",
+        "output": "{plus3}",
+        "instruction": "Comptez chaque élément retenu avec une unité écrite en chiffres.",
+        "hint": "Le compteur augmente de la même quantité à chaque fois.",
+        "explanation": "0, 2 et 4 sont pairs. On compte trois éléments."
+      },
+      {
+        "focus": "product",
+        "topic": "le produit cumulé",
+        "code": "total = {n}\nfor i in range(1, 3):\n    total «*=» i\nprint(total)",
+        "wrong": "+=",
+        "output": "{double}",
+        "instruction": "Multipliez le total par i avec une affectation augmentée.",
+        "hint": "Associez le signe de multiplication à celui d’affectation.",
+        "explanation": "On multiplie par 1 puis par 2."
+      }
+    ],
+    "lists": [
+      {
+        "focus": "index",
+        "topic": "l’indice de départ",
+        "code": "notes = [4, {n}, 3]\nprint(notes[«1»])",
+        "wrong": "0",
+        "output": "{n}",
+        "instruction": "Lisez le deuxième élément avec son indice positif.",
+        "hint": "Le premier indice est zéro.",
+        "explanation": "Le deuxième élément occupe l’indice 1."
+      },
+      {
+        "focus": "appendlist",
+        "topic": "l’ajout en fin de liste",
+        "code": "a = [3, 1]\na.«append»({n})\nprint(a[-1])",
+        "wrong": "remove",
+        "output": "{n}",
+        "instruction": "Ajoutez le nombre à la fin de la liste.",
+        "hint": "Cette méthode ajoute un seul élément.",
+        "explanation": "Le dernier élément est la valeur ajoutée."
+      },
+      {
+        "focus": "slice",
+        "topic": "la borne de découpage",
+        "code": "a = [0, {n}, 3, 4]\nprint(sum(a[1:«3»]))",
+        "wrong": "2",
+        "output": "{plus3}",
+        "instruction": "Donnez l’indice positif de fin pour retenir les indices 1 et 2.",
+        "hint": "Le dernier indice retenu précède la borne.",
+        "explanation": "La tranche contient {n} et 3. La fonction sum les additionne."
+      }
+    ],
+    "dicts": [
+      {
+        "focus": "lookup",
+        "topic": "la clé du dictionnaire",
+        "code": "d = {{\"jour\": {n}, \"nuit\": 2}}\nprint(d[«\"jour\"»])",
+        "wrong": "\"nuit\"",
+        "output": "{n}",
+        "instruction": "Lisez la quantité associée au jour.",
+        "hint": "La clé est une chaîne de caractères.",
+        "explanation": "La clé jour donne accès à {n}."
+      },
+      {
+        "focus": "getkey",
+        "topic": "la lecture avec valeur de repli",
+        "code": "d = {{\"a\": {n}}}\nprint(d.«get»(\"b\", 3) + d[\"a\"])",
+        "wrong": "pop",
+        "output": "{plus3}",
+        "instruction": "Lisez la clé avec une valeur de repli sans modifier le dictionnaire.",
+        "hint": "Cherchez la méthode de lecture qui accepte un défaut.",
+        "explanation": "La clé b manque. Le programme ajoute 3."
+      },
+      {
+        "focus": "updatekey",
+        "topic": "la modification d’une entrée",
+        "code": "d = {{\"a\": {n}}}\nd[\"a\"] «*=» 2\nprint(d[\"a\"])",
+        "wrong": "+=",
+        "output": "{double}",
+        "instruction": "Doublez la valeur existante par affectation augmentée.",
+        "hint": "Multipliez l’ancienne valeur par deux.",
+        "explanation": "La mise à jour conserve la clé et double la quantité."
+      }
+    ],
+    "comprehension": [
+      {
+        "focus": "maplist",
+        "topic": "la transformation",
+        "code": "a = [x «*» 2 for x in [1, {n}]]\nprint(a[-1])",
+        "wrong": "+",
+        "output": "{double}",
+        "instruction": "Doublez chaque élément par multiplication.",
+        "hint": "L’expression placée avant for transforme chaque valeur.",
+        "explanation": "Le dernier élément est le double de {n}."
+      },
+      {
+        "focus": "filterlist",
+        "topic": "le filtre",
+        "code": "a = [x for x in [1, {n}, 3] «if» x > 3]\nprint(a[0])",
+        "wrong": "if not",
+        "output": "{n}",
+        "instruction": "Gardez seulement les valeurs qui passent le test.",
+        "hint": "Le filtre se place après la source.",
+        "explanation": "Seule la valeur {n} dépasse 3."
+      },
+      {
+        "focus": "mapfilter",
+        "topic": "le filtre avant transformation",
+        "code": "a = [x + 4 for x in [0, {n}, 1] if x «>=» {n}]\nprint(sum(a))",
+        "wrong": ">",
+        "output": "{plus4}",
+        "instruction": "Gardez les valeurs au moins égales à {n}.",
+        "hint": "La comparaison précède l’ajout de 4.",
+        "explanation": "Le filtre conserve {n}. La transformation ajoute 4."
+      }
+    ]
+  }
+}

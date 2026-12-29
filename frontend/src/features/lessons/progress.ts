@@ -59,8 +59,18 @@ export async function loadMastery(): Promise<Mastery | null> {
   return result.ok ? result.json() : null;
 }
 
-export function nextLesson(rows: Mastery["progress"]) {
-  const unfinished = lessons.filter(
+export async function loadAdvanced(
+  level: number,
+): Promise<Pick<Mastery, "training" | "progress"> | null> {
+  const result = await accountRequest(`lessons/advanced?level=${level}`, "GET");
+  return result.ok ? result.json() : null;
+}
+
+export function nextLesson(
+  rows: Mastery["progress"],
+  course: { id: string; title: string; chapter: string }[] = lessons,
+) {
+  const unfinished = course.filter(
     ({ id }) => !rows.some((row) => row.lesson === id && row.completed),
   );
   const lesson = unfinished[0];

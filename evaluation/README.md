@@ -2,6 +2,18 @@
 
 Le [bilan de la phase 1](phase-1.md) décrit les essais de développement. Les lots finaux restent à constituer.
 
+### Phase 13 · Tests de passage
+
+Le [bilan](phase-13.md) explique la promotion et le quota. La prochaine étape est la revue des [18 sources proposées pour Ollama](plan-ollama.md).
+
+### Phase 11 · Python niveau 2
+
+Le [protocole](phase-11.md) couvre les conditions, les boucles, les collections et le parcours d’un compte placé à 10/20.
+
+### Phase 12 · Python niveau 3
+
+Le [protocole de phase 12](phase-12.md) présente les neuf leçons, les deux banques, les règles de validation et le parcours de test dans Edge.
+
 ### Phase 10 · Entraînement et validation des six leçons
 
 Le [bilan de phase 10](phase-10.md) explique la correction des programmes, la sélection et l’isolement des résultats. La [fiche de répétition](parcours-niveau-1.md) permet de préparer un compte de démonstration jusqu’à la fin du niveau.

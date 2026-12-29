@@ -4,6 +4,7 @@ import ast
 from collections import Counter
 from dataclasses import dataclass
 
+from app.pedagogy import advanced
 from app.pedagogy.exercise_bank import Exercise, printed_text
 from app.pedagogy.mastery import INITIAL, update
 from app.pedagogy.program_bank import TOPICS as PROGRAM_TOPICS
@@ -14,6 +15,7 @@ MIN_FORMATS = 3
 LEVELS = ("easy", "medium", "hard")
 TOPICS = {
     **PROGRAM_TOPICS,
+    **advanced.TOPICS,
     "call": "l’appel de la fonction print",
     "delimiters": "les guillemets autour du texte",
     "spacing": "les espaces dans le message",

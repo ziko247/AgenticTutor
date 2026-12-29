@@ -3,7 +3,7 @@ import { verifiedUser } from "@/lib/supabase/server";
 
 export async function postLesson(
   request: Request,
-  path: "tutor" | "practice" | "training",
+  path: "tutor" | "practice" | "training" | "level-test",
 ) {
   const {
     data: { user },

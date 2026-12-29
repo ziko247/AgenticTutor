@@ -63,6 +63,15 @@ def test_development_metrics(database, students):
 
 def test_decision_trace_and_late_reply(database, students, monkeypatch):
     a, b = students
+    # The strings lesson is only visible after the three chapter 1 assessments.
+    with database.transaction_for(a) as conn:
+        for prerequisite in ("print", "assignment", "arithmetic"):
+            conn.execute(
+                """INSERT INTO app_private.lesson_progress
+                   (user_id,lesson,code,checked,section,caret,revision,completed,exam_score)
+                   VALUES (%s,%s,'',false,'next',0,1,true,5)""",
+                (a, prerequisite),
+            )
     draft = Draft(
         lesson="strings",
         code='ville="Rabat"\nprint("Cap sur"+ville)',

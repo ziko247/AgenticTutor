@@ -2,9 +2,9 @@ import { account } from "@/features/auth/account";
 import { loadDiagnostic } from "@/features/diagnostic/actions";
 import { hasPythonLessons } from "@/features/lessons/access";
 import { PythonChapter } from "@/features/lessons/python-chapter";
-import { loadProgress } from "@/features/lessons/progress";
+import { loadProgress, loadAdvanced } from "@/features/lessons/progress";
 import { diagnosticStyle } from "@/features/lessons/styles";
-import { lessons } from "@/features/lessons/curriculum";
+import { lessons as basics, courseFor } from "@/features/lessons/curriculum";
 import { redirect } from "next/navigation";
 import "@/styles/lessons.css";
 
@@ -26,9 +26,14 @@ export default async function LessonsPage({
   )
     redirect("/dashboard");
 
+  const level = attempt?.current_level ?? 1;
+  const advanced = level > 1;
+  const lessons = advanced ? courseFor(level).lessons : basics;
   const index = lessons.findIndex(({ id }) => id === params.lesson);
 
-  const progress = await loadProgress();
+  const progress = advanced
+    ? (await loadAdvanced(level))?.progress
+    : await loadProgress();
   if (!progress)
     return (
       <main className="container lessons-page">
@@ -43,7 +48,8 @@ export default async function LessonsPage({
     redirect(`/dashboard/lessons?lesson=${lessons[firstOpen].id}#exercise`);
   return (
     <PythonChapter
-      key={`${session.user.id}-${index}`}
+      level={level}
+      key={`${session.user.id}-${level}-${index}`}
       owner={session.user.id}
       index={index}
       progress={progress}

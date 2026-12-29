@@ -6,12 +6,13 @@ import { ActivityOverview } from "@/features/exercises/activity-overview";
 import { hasPythonLessons } from "@/features/lessons/access";
 import {
   loadMastery,
+  loadAdvanced,
   loadProgress,
   nextLesson,
 } from "@/features/lessons/progress";
 import { MasteryOverview } from "@/features/lessons/mastery";
 import { ChapterProgress } from "@/features/lessons/chapter-progress";
-import { chapters } from "@/features/lessons/curriculum";
+import { chapters, courseFor } from "@/features/lessons/curriculum";
 import Link from "next/link";
 export const metadata = { title: "Tableau de bord" };
 export default async function Dashboard() {
@@ -26,12 +27,17 @@ export default async function Dashboard() {
     ? (profile.preferred_language ?? attempt.language)
     : null;
   const lessons = hasPythonLessons(attempt, profile.preferred_language);
-  const [bank, mastery] = await Promise.all([
+  const level = attempt?.current_level ?? 1;
+  const advanced = level > 1 ? courseFor(level) : null;
+  const [bank, mastery, summary] = await Promise.all([
     language ? loadExercises(language) : [],
-    lessons ? loadMastery() : null,
+    lessons && !advanced ? loadMastery() : null,
+    lessons && advanced ? loadAdvanced(level) : null,
   ]);
-  const progress = mastery?.progress ?? (lessons ? await loadProgress() : null);
-  const next = progress && nextLesson(progress);
+  const progress = advanced
+    ? summary?.progress
+    : (mastery?.progress ?? (lessons ? await loadProgress() : null));
+  const next = progress && nextLesson(progress, advanced?.lessons);
   const challengeIndex =
     activity && bank.length
       ? Math.floor(Date.parse(activity.today) / 86400000) % bank.length
@@ -58,10 +64,13 @@ export default async function Dashboard() {
       {lessons && (
         <section className="dashboard-start" aria-labelledby="lessons-title">
           <div>
-            <h2 id="lessons-title">Leçons</h2>
+            <h2 id="lessons-title">
+              Leçons{advanced && ` Python · Niveau ${level}`}
+              {attempt?.graduated && " · Parcours validé"}
+            </h2>
             {progress ? (
               <>
-                {chapters.map((chapter) => (
+                {(advanced?.chapters ?? chapters).map((chapter) => (
                   <div key={chapter.title}>
                     <p>
                       {chapter.title}
@@ -76,7 +85,7 @@ export default async function Dashboard() {
                         .map((row) => row.lesson)}
                     />
                     {chapter.lessons.map(({ id, title }) => {
-                      const stats = mastery?.training?.[id];
+                      const stats = (summary ?? mastery)?.training?.[id];
                       return (
                         stats && (
                           <p key={id}>
@@ -91,13 +100,28 @@ export default async function Dashboard() {
                     })}
                   </div>
                 ))}
+                {!next && (
+                  <Link
+                    href="/dashboard/lessons"
+                    className="text-link"
+                    prefetch={false}
+                  >
+                    Revoir les chapitres
+                  </Link>
+                )}
               </>
             ) : (
               <p>Progression indisponible. Rechargez la page pour réessayer.</p>
             )}
           </div>
           <Link
-            href={progress?.length && next ? next.href : "/dashboard/lessons"}
+            href={
+              progress && !next
+                ? "/dashboard/lessons/level-test"
+                : progress?.length && next
+                  ? next.href
+                  : "/dashboard/lessons"
+            }
             className="button"
             prefetch={false}
           >
@@ -107,11 +131,16 @@ export default async function Dashboard() {
                 ? "Commencer les leçons"
                 : next
                   ? "Continuer mon apprentissage"
-                  : "Revoir les chapitres"}
+                  : attempt?.graduated
+                    ? "Résultat final"
+                    : level === 3
+                      ? "Épreuve de fin de parcours"
+                      : "Test de passage"}
           </Link>
         </section>
       )}
       {lessons &&
+        !advanced &&
         (mastery ? (
           <MasteryOverview profile={mastery} />
         ) : (

@@ -1,9 +1,8 @@
-import type { chapters } from "./curriculum";
 export function ChapterProgress({
   chapter,
   completed,
 }: {
-  chapter: (typeof chapters)[number];
+  chapter: { title: string; lessons: { id: string }[] };
   completed: string[];
 }) {
   const count = chapter.lessons.filter((lesson) =>

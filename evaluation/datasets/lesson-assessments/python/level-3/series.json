@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "purpose": "assessment",
+  "review": "pilot",
+  "series": [
+    [
+      64,
+      81,
+      73,
+      93,
+      67
+    ],
+    [
+      88,
+      72,
+      69,
+      97,
+      83
+    ]
+  ],
+  "formats": [
+    [
+      "easy",
+      "quiz"
+    ],
+    [
+      "medium",
+      "read"
+    ],
+    [
+      "hard",
+      "complete"
+    ],
+    [
+      "medium",
+      "debug"
+    ],
+    [
+      "hard",
+      "write"
+    ]
+  ],
+  "topics": {
+    "parameters": [
+      {
+        "focus": "arguments",
+        "code": "def reste(stock, ventes):\n    return stock - ventes\n\nprint(reste({n}, 3))",
+        "output": "{minus3}"
+      },
+      {
+        "focus": "defaults",
+        "code": "def trajet(km, aller_retour=2):\n    return km * aller_retour\n\nprint(trajet({n}))",
+        "output": "{double}"
+      },
+      {
+        "focus": "keywords",
+        "code": "def facture(prix, quantite):\n    return prix * quantite\n\nprint(facture(quantite=2, [prix]={n}))",
+        "output": "{double}",
+        "instruction": "Indiquez le nom du paramètre qui reçoit le tarif."
+      },
+      {
+        "focus": "defaults",
+        "code": "def frais(montant, port=[3]):\n    return montant + port\n\nprint(frais({n}))",
+        "output": "{plus3}",
+        "instruction": "Le port par défaut vaut trois unités. Corrigez sa valeur.",
+        "wrong": "1"
+      },
+      {
+        "focus": "keywords",
+        "code": "def ajouter(base, marge):\n    return base + marge\n\nprint(ajouter(marge=1, [base={n}]))",
+        "output": "{plus1}",
+        "instruction": "Passez {n} au paramètre base par son nom."
+      }
+    ],
+    "returns": [
+      {
+        "focus": "result",
+        "code": "def triple(x):\n    return 3 * x\n\nprint(triple({n}))",
+        "output": "{triple}"
+      },
+      {
+        "focus": "reusevalue",
+        "code": "def suivant(x):\n    return x + 1\n\nprint(suivant({n}) * 2)",
+        "output": "{twiceplus}"
+      },
+      {
+        "focus": "exit",
+        "code": "def plafonner(x):\n    if x > {minus3}:\n        [return] {minus3}\n    return x\n\nprint(plafonner({n}))",
+        "output": "{minus3}",
+        "instruction": "Quittez la fonction en renvoyant le plafond."
+      },
+      {
+        "focus": "reusevalue",
+        "code": "def cout(x):\n    return x * 3\n\nsomme = [cout({n})]\nprint(somme)",
+        "output": "{triple}",
+        "instruction": "Affectez à somme le résultat de l’appel à cout pour {n} unités.",
+        "wrong": "cout"
+      },
+      {
+        "focus": "exit",
+        "code": "def points(n):\n    if n > 0:\n        [return n + 4]\n    return 0\n\nprint(points({n}))",
+        "output": "{plus4}",
+        "instruction": "Renvoyez immédiatement n augmenté de 4, en écrivant n en premier."
+      }
+    ],
+    "scope": [
+      {
+        "focus": "local",
+        "code": "n = {n}\n\ndef test():\n    n = 3\n    return n\n\nprint(n + test())",
+        "output": "{plus3}"
+      },
+      {
+        "focus": "outer",
+        "code": "prix = {n}\n\ndef total():\n    return prix * 3\n\nprint(total())",
+        "output": "{triple}"
+      },
+      {
+        "focus": "closure",
+        "code": "def creer(taux):\n    def taxe(x):\n        return x * [taux]\n    return taxe\n\nprint(creer(2)({n}))",
+        "output": "{double}",
+        "instruction": "Utilisez le paramètre de la fonction externe comme multiplicateur."
+      },
+      {
+        "focus": "outer",
+        "code": "cout = {n}\n\ndef bilan():\n    cout = 4\n    return cout\n\nbilan()\nprint([cout])",
+        "output": "{n}",
+        "instruction": "Affichez la variable du module sans rappeler bilan.",
+        "wrong": "bilan()"
+      },
+      {
+        "focus": "closure",
+        "code": "def usine(base):\n    def prix():\n        [return base + 3]\n    return prix\n\nprint(usine({n})())",
+        "output": "{plus3}",
+        "instruction": "Renvoyez le paramètre externe augmenté de 3, avec le nom de variable en premier."
+      }
+    ],
+    "classes": [
+      {
+        "focus": "init",
+        "code": "class Carte:\n    def __init__(self, n):\n        self.solde = n + 1\n\nprint(Carte({n}).solde)",
+        "output": "{plus1}"
+      },
+      {
+        "focus": "attribute",
+        "code": "class Livre:\n    def __init__(self, n):\n        self.pages = n\n\nlivre = Livre({n})\nprint(livre.pages * 2)",
+        "output": "{double}"
+      },
+      {
+        "focus": "method",
+        "code": "class Billet:\n    prix = {n}\n    def total(self):\n        return [self.prix] * 3\n\nprint(Billet().total())",
+        "output": "{triple}",
+        "instruction": "Lisez le prix à travers l’instance."
+      },
+      {
+        "focus": "attribute",
+        "code": "class Ville:\n    def __init__(self, population):\n        [self.population] = population\n\nprint(Ville({n}).population)",
+        "output": "{n}",
+        "instruction": "Enregistrez la population dans l’attribut du même nom.",
+        "wrong": "population"
+      },
+      {
+        "focus": "method",
+        "code": "class Rectangle:\n    largeur = {n}\n    def surface(self):\n        [return self.largeur * 2]\n\nprint(Rectangle().surface())",
+        "output": "{double}",
+        "instruction": "Renvoyez la largeur lue via self multipliée par 2, dans cet ordre."
+      }
+    ],
+    "objects": [
+      {
+        "focus": "instance",
+        "code": "class Jeu:\n    def __init__(self, x):\n        self.x = x\n\na = Jeu({n})\nb = Jeu(3)\nprint(a.x + b.x)",
+        "output": "{plus3}"
+      },
+      {
+        "focus": "mutation",
+        "code": "class Score:\n    def __init__(self, n):\n        self.n = n\n\ns = Score({n})\ns.n *= 2\nprint(s.n)",
+        "output": "{double}"
+      },
+      {
+        "focus": "alias",
+        "code": "class Sac:\n    pass\n\ns = Sac()\ns.poids = {n}\nt = [s]\nt.poids += 4\nprint(s.poids)",
+        "output": "{plus4}",
+        "instruction": "Faites de t un alias de s."
+      },
+      {
+        "focus": "mutation",
+        "code": "class Parc:\n    pass\n\np = Parc()\np.places = {n}\np.places [-=] 3\nprint(p.places)",
+        "output": "{minus3}",
+        "instruction": "Retirez trois places avec une affectation augmentée.",
+        "wrong": "+="
+      },
+      {
+        "focus": "alias",
+        "code": "class Compteur:\n    pass\n\nc = Compteur()\nc.valeur = {n}\nd = c\n[d.valeur += 1]\nprint(c.valeur)",
+        "output": "{plus1}",
+        "instruction": "Ajoutez 1 au compteur via d avec l’opérateur d’affectation augmentée."
+      }
+    ],
+    "inheritance": [
+      {
+        "focus": "base",
+        "code": "class Parent:\n    valeur = {n}\n\nclass Enfant(Parent):\n    pass\n\nprint(Enfant().valeur)",
+        "output": "{n}"
+      },
+      {
+        "focus": "override",
+        "code": "class A:\n    def lire(self):\n        return {n}\n\nclass B(A):\n    def lire(self):\n        return {plus1}\n\nprint(B().lire())",
+        "output": "{plus1}"
+      },
+      {
+        "focus": "super",
+        "code": "class Base:\n    def cout(self):\n        return {n}\n\nclass Duo(Base):\n    def cout(self):\n        return [super()].cout() * 2\n\nprint(Duo().cout())",
+        "output": "{double}",
+        "instruction": "Accédez à la méthode parente avec un appel sans argument."
+      },
+      {
+        "focus": "override",
+        "code": "class Simple:\n    def gain(self):\n        return 0\n\nclass Plus(Simple):\n    def [gain](self):\n        return {n}\n\nprint(Plus().gain())",
+        "output": "{n}",
+        "instruction": "Corrigez le nom de la méthode pour redéfinir gain.",
+        "wrong": "gains"
+      },
+      {
+        "focus": "super",
+        "code": "class Prix:\n    def net(self):\n        return {n}\n\nclass TTC(Prix):\n    def net(self):\n        return [super().net()] + 3\n\nprint(TTC().net())",
+        "output": "{plus3}",
+        "instruction": "Appelez net du parent à travers super sans argument."
+      }
+    ],
+    "exceptions": [
+      {
+        "focus": "catch",
+        "code": "try:\n    points = {n} // 0\nexcept ZeroDivisionError:\n    points = {n} + 1\nprint(points)",
+        "output": "{plus1}"
+      },
+      {
+        "focus": "otherwise",
+        "code": "try:\n    x = int('{n}x')\nexcept ValueError:\n    x = {n}\nelse:\n    x += 3\nprint(x)",
+        "output": "{n}"
+      },
+      {
+        "focus": "cleanup",
+        "code": "n = {n}\ntry:\n    n = n // 0\nexcept ZeroDivisionError:\n    pass\n[finally]:\n    n *= 2\nprint(n)",
+        "output": "{double}",
+        "instruction": "Doublez n même si une exception a été interceptée."
+      },
+      {
+        "focus": "otherwise",
+        "code": "try:\n    age = int('{n}')\nexcept ValueError:\n    age = 0\n[else]:\n    age += 1\nprint(age)",
+        "output": "{plus1}",
+        "instruction": "Réservez l’ajout au cas où la conversion réussit.",
+        "wrong": "finally"
+      },
+      {
+        "focus": "catch",
+        "code": "try:\n    x = {n} / 0\n[except ZeroDivisionError]:\n    x = {n}\nprint(x)",
+        "output": "{n}",
+        "instruction": "Interceptez uniquement la division par zéro. Le deux-points est fourni."
+      }
+    ],
+    "files": [
+      {
+        "focus": "reading",
+        "code": "with open('prix{n}.txt', encoding='utf-8') as flux:\n    print(int(flux.read()) * 2)",
+        "output": "{double}",
+        "context": "Le fichier fictif prix{n}.txt contient {n}."
+      },
+      {
+        "focus": "firstline",
+        "code": "with open('heures{n}.txt', encoding='utf-8') as flux:\n    flux.readline()\n    print(int(flux.readline()) + 1)",
+        "output": "{plus1}",
+        "context": "Le fichier fictif heures{n}.txt contient deux lignes, 3 puis {n}."
+      },
+      {
+        "focus": "append",
+        "code": "with open('log.txt', ['a'], encoding='utf-8') as flux:\n    flux.write('7')\nprint({n})",
+        "output": "{n}",
+        "instruction": "Choisissez le mode d’ajout en fin de fichier.",
+        "context": "Le fichier log.txt est fictif."
+      },
+      {
+        "focus": "firstline",
+        "code": "with open('clics{n}.txt', encoding='utf-8') as flux:\n    print(int(flux.[readline]()) * 3)",
+        "output": "{triple}",
+        "instruction": "Lisez uniquement la première ligne avant la multiplication.",
+        "wrong": "read",
+        "context": "Le fichier fictif clics{n}.txt contient deux lignes, {n} puis 2."
+      },
+      {
+        "focus": "reading",
+        "code": "with open('prix{n}.txt', 'r', encoding='utf-8') as flux:\n    total = int([flux.read()]) + 4\nprint(total)",
+        "output": "{plus4}",
+        "instruction": "Lisez tout le contenu de flux avec une seule méthode sans argument.",
+        "context": "Le fichier fictif prix{n}.txt contient {n}."
+      }
+    ],
+    "modules": [
+      {
+        "focus": "module",
+        "code": "import math\nprint(math.isqrt({squareplus}) + 1)",
+        "output": "{plus1}"
+      },
+      {
+        "focus": "aliasimport",
+        "code": "import math as m\nprint(m.isqrt({square}) * 2)",
+        "output": "{double}"
+      },
+      {
+        "focus": "directimport",
+        "code": "from math import isqrt as entier\nprint([entier]({square}) - 3)",
+        "output": "{minus3}",
+        "instruction": "Appelez la fonction avec son alias."
+      },
+      {
+        "focus": "aliasimport",
+        "code": "import math as calcul\nprint([calcul].isqrt({squareplus}))",
+        "output": "{n}",
+        "instruction": "Employez le nom du module tel qu’il est importé.",
+        "wrong": "math"
+      },
+      {
+        "focus": "directimport",
+        "code": "from math import [isqrt as r]\nprint(r({square}) + 4)",
+        "output": "{plus4}",
+        "instruction": "Importez la fonction de racine carrée entière sous le nom r."
+      }
+    ]
+  }
+}

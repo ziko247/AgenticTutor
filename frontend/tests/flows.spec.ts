@@ -822,6 +822,95 @@ test("Python keeps five common answers when experience changes", async ({
   await expect(page.locator("input:checked")).toHaveCount(0);
 });
 
+async function completePythonPlacement(page: Page, score: number) {
+  await createAccount(page);
+  await page.getByRole("button", { name: "Python", exact: true }).click();
+  const correct = [
+    ...diagnosticBanks.python.slice(0, 5).map((q) => q.correct!),
+    1,
+    0,
+    2,
+    1,
+    0,
+  ];
+  for (let i = 0; i < 16; i++) {
+    await expect(
+      page.getByText(`Question ${i + 1} sur 16`, { exact: true }),
+    ).toBeVisible();
+    const radios = page.getByRole("radio");
+    const answer = i < 6 ? (i === 1 ? 3 : 0) : correct[i - 6];
+    await (i >= 6 + score / 2 ? radios.last() : radios.nth(answer)).check();
+    await expect(page.locator(".storage-note [role=status]")).toHaveText(
+      "Diagnostic enregistré sur votre compte.",
+    );
+    await page
+      .getByRole("button", {
+        name: i === 15 ? "Vérifier mes réponses" : "Continuer",
+        exact: true,
+      })
+      .click();
+  }
+  await page
+    .getByRole("button", { name: "Terminer le diagnostic", exact: true })
+    .click();
+  await expect(page.locator(".summary-line strong")).toHaveText(
+    `${score} / 20`,
+  );
+  await page.getByRole("link", { name: "Retour à mon espace" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+}
+
+test("advanced Python preserves a retry and enforces the diagnostic and lesson order", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await completePythonPlacement(page, 16);
+  await expect(page.locator("#lessons-title")).toContainText("Niveau 3");
+  await page.getByRole("link", { name: "Commencer les leçons" }).click();
+  await expect(page.locator(".lesson-locked")).toHaveCount(8);
+  await page.getByRole("link", { name: "Épreuve de fin de parcours" }).click();
+  await expect(page.getByText(/Validez toutes les leçons/)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Commencer le test" }),
+  ).toHaveCount(0);
+  const training = page.waitForRequest((req) =>
+    req.url().endsWith("/lessons/training"),
+  );
+  await page.goto("/dashboard/lessons?lesson=modules");
+  await expect(page).toHaveURL(/lesson=parameters/);
+  const headers = {
+    "X-Lesson-Owner": (await training).headers()["x-lesson-owner"],
+  };
+  for (const lesson of ["modules", "print"]) {
+    const result = await page.request.post("/dashboard/lessons/training", {
+      headers,
+      data: { lesson },
+    });
+    expect(result.status()).toBe(403);
+  }
+  const panel = page.locator("#exercise");
+  await panel.getByRole("button", { name: "Utiliser le modèle" }).click();
+  const editor = panel.getByLabel("Votre programme");
+  const code = await editor.inputValue();
+  expect(code).toContain("cout(8, ___)");
+  await editor.fill(code.replace("___", "4"));
+  const submit = panel.getByRole("button", { name: "Vérifier ma réponse" });
+  await submit.click();
+  await expect(panel).toContainText("2 essais restants");
+  await expect(panel).not.toContainText("cout(8, 3)");
+  await page.goto("/dashboard");
+  await page.getByRole("link", { name: "Continuer mon apprentissage" }).click();
+  await expect(page).toHaveURL(/lesson=parameters#exercise/);
+  await expect(editor).toHaveValue(code.replace("___", "4"));
+  await editor.fill(code.replace("___", "3"));
+  await submit.click();
+  await expect(panel).toContainText("Bonne réponse !");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(375);
+});
+
 for (const [score, level] of [
   [0, 1],
   [6, 1],
@@ -834,41 +923,7 @@ for (const [score, level] of [
     page,
   }) => {
     test.setTimeout(90_000);
-    await createAccount(page);
-    await page.getByRole("button", { name: "Python", exact: true }).click();
-    const correct = [
-      ...diagnosticBanks.python.slice(0, 5).map((q) => q.correct!),
-      1,
-      0,
-      2,
-      1,
-      0,
-    ];
-    for (let i = 0; i < 16; i++) {
-      await expect(
-        page.getByText(`Question ${i + 1} sur 16`, { exact: true }),
-      ).toBeVisible();
-      const radios = page.getByRole("radio");
-      const answer = i < 6 ? (i === 1 ? 3 : 0) : correct[i - 6];
-      await (i >= 6 + score / 2 ? radios.last() : radios.nth(answer)).check();
-      await expect(page.locator(".storage-note [role=status]")).toHaveText(
-        "Diagnostic enregistré sur votre compte.",
-      );
-      await page
-        .getByRole("button", {
-          name: i === 15 ? "Vérifier mes réponses" : "Continuer",
-          exact: true,
-        })
-        .click();
-    }
-    await page
-      .getByRole("button", { name: "Terminer le diagnostic", exact: true })
-      .click();
-    await expect(page.locator(".summary-line strong")).toHaveText(
-      `${score} / 20`,
-    );
-    await page.getByRole("link", { name: "Retour à mon espace" }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await completePythonPlacement(page, score);
     await page.goto("/dashboard/profile");
     await expect(
       page.getByText(`Python · ${score} / 20 · Niveau ${level}`),
@@ -2041,4 +2096,443 @@ test("level one validates every program lesson through the interface", async ({
   await page.goto("/dashboard");
   await expect(page.getByText("3/3 leçons terminées")).toHaveCount(2);
   await expect(page.getByText(/8\/8 au premier essai/)).toHaveCount(6);
+  await takeLevelTest(page, 1);
 });
+
+test("intermediate Python validates nine lessons", async ({ page }) => {
+  await validateStructuredCourse(page, 2);
+});
+test("advanced Python validates nine lessons with fresh assessments", async ({
+  page,
+}) => {
+  await validateStructuredCourse(page, 3);
+});
+
+async function validateStructuredCourse(page: Page, level: 2 | 3) {
+  test.setTimeout(200000);
+  await completePythonPlacement(page, level === 2 ? 10 : 20);
+  await page.goto(
+    "/dashboard/lessons?lesson=" + (level === 2 ? "compare" : "parameters"),
+  );
+  const panel = page.locator("#exercise");
+  const next = page.getByRole("link", {
+    name: /Leçon suivante|Chapitre suivant/,
+  });
+  const lessons =
+    level === 2
+      ? ([
+          [
+            "compare",
+            ">=",
+            "11",
+            "60",
+            "==",
+            ["n < 54", "n <= 54"],
+            "<=",
+            "51",
+            "68",
+            "84",
+            "<",
+            ["!=", "=="],
+            "<",
+          ],
+          [
+            "branches",
+            "else",
+            "11",
+            "34",
+            "elif",
+            ["n > 54", "n >= 54"],
+            ">=",
+            "144",
+            "128",
+            "78",
+            ">",
+            ["if p >", "elif p >"],
+            "<",
+          ],
+          [
+            "logic",
+            "and",
+            "13",
+            "31",
+            "or",
+            ["bool", "not"],
+            "not",
+            "96",
+            "68",
+            "162",
+            "not",
+            ["and", "or"],
+            "not",
+          ],
+          [
+            "forloop",
+            "12",
+            "13",
+            "33",
+            "3",
+            ["-2", "-1"],
+            "-1",
+            "48",
+            "65",
+            "84",
+            "-2",
+            [", 3):", ", 1):"],
+            "-1",
+          ],
+          [
+            "whileloop",
+            "<",
+            "13",
+            "30",
+            "-=",
+            ["continue", "break"],
+            "break",
+            "51",
+            "68",
+            "81",
+            "break",
+            ["x = 1", "x -= 1"],
+            "break",
+          ],
+          [
+            "accumulate",
+            "+=",
+            "13",
+            "33",
+            "1",
+            ["+=", "*="],
+            "*=",
+            "96",
+            "67",
+            "85",
+            "*=",
+            ["+= k", "+= 1"],
+            "*=",
+          ],
+          [
+            "lists",
+            "1",
+            "10",
+            "30",
+            "append",
+            ["1:2", "1:3"],
+            "3",
+            "51",
+            "65",
+            "84",
+            "2",
+            ["extend", "append"],
+            "1",
+          ],
+          [
+            "dicts",
+            '"jour"',
+            "10",
+            "33",
+            "get",
+            ["+=", "*="],
+            "*=",
+            "96",
+            "68",
+            "162",
+            "+=",
+            ["pop", "get"],
+            "-=",
+          ],
+          [
+            "comprehension",
+            "*",
+            "20",
+            "30",
+            "if",
+            ["x > 54", "x >= 54"],
+            ">=",
+            "52",
+            "65",
+            "84",
+            ">",
+            ["if not", "if"],
+            "!=",
+          ],
+        ] as const)
+      : ([
+          // lesson, first edit, quiz, read, fragment, debug, hard edit, quiz, then 5 assessment answers
+          [
+            "parameters",
+            "3",
+            "30",
+            "34",
+            "4",
+            ["retrait=54", "total=54"],
+            "total",
+            "45",
+            "61",
+            "162",
+            "prix",
+            ["port=1", "port=3"],
+            "base=67",
+          ],
+          [
+            "returns",
+            "return",
+            "20",
+            "62",
+            "ajouter",
+            ["return x\n    return x", "return 58\n    return x"],
+            "60",
+            "52",
+            "192",
+            "164",
+            "return",
+            ["= cout\n", "= cout(93)\n"],
+            "return n + 4",
+          ],
+          [
+            "scope",
+            "x",
+            "14",
+            "30",
+            "valeur",
+            ["x + 1", "x + bonus"],
+            "bonus",
+            "52",
+            "67",
+            "243",
+            "taux",
+            ["print(bilan())", "print(cout)"],
+            "return base + 3",
+          ],
+          [
+            "classes",
+            "__init__",
+            "10",
+            "31",
+            "self.numero",
+            ["* cote", "* self.cote"],
+            "self.cote",
+            "2304",
+            "65",
+            "162",
+            "self.prix",
+            ["population = population", "self.population = population"],
+            "return self.largeur * 2",
+          ],
+          [
+            "objects",
+            "b",
+            "14",
+            "33",
+            "+=",
+            ["Panier(1)", "a"],
+            "a",
+            "49",
+            "67",
+            "162",
+            "s",
+            ["+=", "-="],
+            "d.valeur += 1",
+          ],
+          [
+            "inheritance",
+            "Base",
+            "10",
+            "27",
+            "montant",
+            ["self.total()", "super().total()"],
+            "super()",
+            "52",
+            "64",
+            "82",
+            "super()",
+            ["gains", "gain"],
+            "super().net()",
+          ],
+          [
+            "exceptions",
+            "ValueError",
+            "10",
+            "33",
+            "else",
+            ["else:", "finally:"],
+            "finally",
+            "52",
+            "65",
+            "81",
+            "finally",
+            ["finally:", "else:"],
+            "except ZeroDivisionError",
+          ],
+          [
+            "files",
+            '"r"',
+            "10",
+            "31",
+            "readline",
+            ['"w"', '"a"'],
+            '"a"',
+            "487",
+            "128",
+            "82",
+            "'a'",
+            ["read()", "readline()"],
+            "flux.read()",
+          ],
+          [
+            "modules",
+            "math",
+            "10",
+            "33",
+            "outils",
+            ["math.isqrt", "racine"],
+            "racine",
+            "96",
+            "65",
+            "162",
+            "entier",
+            ["math.isqrt", "calcul.isqrt"],
+            "isqrt as r",
+          ],
+        ] as const);
+  for (const [
+    id,
+    first,
+    quiz,
+    read,
+    fragment,
+    fix,
+    hard,
+    last,
+    q,
+    r,
+    c,
+    d,
+    w,
+  ] of lessons) {
+    await expect(page).toHaveURL(new RegExp("lesson=" + id));
+    await expect(next).toHaveCount(0);
+    const answers = [
+      first,
+      quiz,
+      read,
+      fragment,
+      fix,
+      hard,
+      id === "returns" ? "50" : hard,
+      last,
+      q,
+      r,
+      c,
+      d,
+      w,
+    ] as const;
+    for (const [i, answer] of answers.entries()) {
+      if (i === 8)
+        await panel
+          .getByRole("button", { name: "Commencer l’épreuve" })
+          .click();
+      if (i === 10 && id === "files") await page.reload();
+      await expect(panel).toContainText(
+        i < 8 ? "3 essais restants" : `Question ${i - 7} sur 5`,
+      );
+      if (typeof answer !== "string") {
+        const code = await panel.locator(".lesson-question-code").innerText();
+        await panel
+          .getByRole("textbox")
+          .fill(code.replace(answer[0], answer[1]));
+      } else if ([1, 7, 8].includes(i)) {
+        await panel.getByRole("radio", { name: answer, exact: true }).check();
+      } else if ([0, 5, 6, 12].includes(i)) {
+        const code = await panel.locator(".lesson-question-code").innerText();
+        await panel.getByRole("textbox").fill(code.replace("___", answer));
+      } else await panel.getByRole("textbox").fill(answer);
+      await panel
+        .getByRole("button", {
+          name: i < 8 ? "Vérifier ma réponse" : "Enregistrer ma réponse",
+        })
+        .click();
+      if (i < 8) {
+        await expect(panel).toContainText("Bonne réponse !");
+        if (i < 7)
+          await panel
+            .getByRole("button", { name: "Continuer l’entraînement" })
+            .click();
+      }
+    }
+    await expect(panel).toContainText("Épreuve réussie · 5/5 (100 %)");
+    if (id !== "modules" && id !== "comprehension") await next.click();
+  }
+  await expect(panel).toContainText("neuf leçons du niveau " + level);
+  await page.goto("/dashboard");
+  await expect(page.getByText("3/3 leçons terminées")).toHaveCount(3);
+  await expect(page.getByText(/8\/8 au premier essai/)).toHaveCount(9);
+  await takeLevelTest(page, level);
+}
+
+async function takeLevelTest(page: Page, level: number) {
+  const answers = [
+    [
+      "Quai 12",
+      "13",
+      "29",
+      "B-15",
+      "160",
+      "19",
+      "billets",
+      "*",
+      "input",
+      "int",
+    ],
+    ["False", "12", "True", "24", "19", "37", "1", "get", "if", "=="],
+    [
+      "11",
+      "15",
+      "3",
+      "31",
+      "19",
+      "34",
+      "ValueError",
+      "readline",
+      "m",
+      "return",
+    ],
+  ][level - 1];
+  await page
+    .getByRole("link", {
+      name: level === 3 ? "Épreuve de fin de parcours" : "Test de passage",
+      exact: true,
+    })
+    .click();
+  await page.getByRole("button", { name: "Commencer le test" }).click();
+  for (const [i, answer] of answers.entries()) {
+    await expect(
+      page.getByRole("heading", { name: `Question ${i + 1} sur 10` }),
+    ).toBeVisible();
+    if (i === 3) await page.reload();
+    await page.locator(".level-test textarea").fill(answer);
+    await page
+      .getByRole("button", {
+        name: i === 9 ? "Terminer le test" : "Enregistrer et continuer",
+      })
+      .click();
+  }
+  await expect(page.getByText("Résultat · 10/10")).toBeVisible();
+  if (level === 3) {
+    await page.getByRole("link", { name: "Revoir mes résultats" }).click();
+    await expect(page.locator("#lessons-title")).toContainText(
+      "Parcours validé",
+    );
+  } else {
+    await page
+      .getByRole("link", { name: "Ouvrir le niveau " + (level + 1) })
+      .click();
+    await expect(page.locator(".lessons-bar")).toContainText(
+      "niveau " + (level + 1),
+    );
+    await page.goto("/dashboard/profile");
+    await expect(
+      page.getByText("Niveau " + (level + 1), { exact: true }),
+    ).toBeVisible();
+  }
+}

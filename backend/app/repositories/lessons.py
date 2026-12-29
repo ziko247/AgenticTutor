@@ -3,28 +3,25 @@ from uuid import UUID
 from psycopg.rows import dict_row
 
 from app.core.database import Database
+from app.pedagogy import advanced
 from app.pedagogy.python_lessons import QUIZ_ANSWERS
 from app.pedagogy.training import BANK
 from app.repositories.tutor import history, load_evidence
 
 
-def has_python_lessons(database: Database, user_id: UUID) -> bool:
+def has_python_lessons(database: Database, user_id: UUID, level=1) -> bool:
     with database.transaction_for(user_id) as connection:
         row = connection.execute(
-            """SELECT 1 FROM app_private.diagnostic_attempts a
-               JOIN app_private.questionnaires q ON q.id = a.questionnaire_id
-               JOIN app_private.profiles p ON p.user_id = a.user_id
-               WHERE a.user_id = %s AND a.is_current AND a.state = 'completed'
-                 AND a.placement_level = 1 AND q.language_code = 'python'
-                 AND coalesce(p.preferred_language, q.language_code) = 'python'""",
-            (user_id,),
+            """SELECT 1 FROM app_private.python_levels
+               WHERE user_id=%s AND current_level=%s""",
+            (user_id, level),
         ).fetchone()
     return row is not None
 
 
-def unlocked(completed):
+def unlocked(completed, order=QUIZ_ANSWERS):
     allowed = set()
-    for lesson in QUIZ_ANSWERS:
+    for lesson in order:
         allowed.add(lesson)
         if lesson not in completed:
             break
@@ -34,12 +31,16 @@ def unlocked(completed):
 def can_access(database, user_id, lesson, *, assistance=False):
     if lesson in ("print", "introduction") and not assistance:
         return True
+    order = advanced.LEVELS.get(advanced.LESSONS.get(lesson), QUIZ_ANSWERS)
     with database.transaction_for(user_id) as conn:
         if (
             assistance
             and conn.execute(
-                "SELECT 1 FROM app_private.lesson_assessments WHERE user_id=%s AND score IS NULL",
-                (user_id,),
+                """SELECT 1 FROM app_private.lesson_assessments
+                   WHERE user_id=%s AND lesson=ANY(%s) AND score IS NULL
+                   UNION ALL SELECT 1 FROM app_private.level_tests
+                   WHERE user_id=%s AND level=%s AND submitted_at IS NULL""",
+                (user_id, list(order), user_id, advanced.LESSONS.get(lesson, 1)),
             ).fetchone()
         ):
             return False
@@ -50,7 +51,29 @@ def can_access(database, user_id, lesson, *, assistance=False):
                exam_score IS NOT NULL""",
             (user_id,),
         ).fetchall()
-        return lesson in unlocked({row[0] for row in rows})
+        return lesson in unlocked({row[0] for row in rows}, order)
+
+
+def load_advanced_progress(database, user_id, level):
+    with database.transaction_for(user_id) as conn:
+        rows = conn.execute(
+            """SELECT t.lesson, count(*) FILTER (WHERE t.correct), count(*), p.exam_score
+               FROM app_private.training_attempts t
+               LEFT JOIN app_private.lesson_progress p USING (user_id, lesson)
+               WHERE t.user_id=%s AND t.lesson=ANY(%s) AND t.bank_version=%s AND t.attempt=1
+               GROUP BY t.lesson,p.exam_score""",
+            (user_id, list(advanced.LEVELS[level]), BANK.version),
+        ).fetchall()
+    return {
+        "training": {
+            lesson: {"correct": correct, "total": total, "score": score}
+            for lesson, correct, total, score in rows
+        },
+        "progress": [
+            {"lesson": lesson, "completed": score is not None, "section": "exercise"}
+            for lesson, _, _, score in rows
+        ],
+    }
 
 
 def load_progress(database: Database, user_id: UUID) -> list[dict]:

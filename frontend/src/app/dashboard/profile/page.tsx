@@ -53,6 +53,15 @@ export default async function Profile() {
                 : "Aucun résultat pour le moment"}
           </dd>
         </div>
+        {current.attempt?.current_level && (
+          <div>
+            <dt>Niveau actuel en Python</dt>
+            <dd>
+              Niveau {current.attempt.current_level}
+              {current.attempt.graduated && " · Parcours validé"}
+            </dd>
+          </div>
+        )}
         {answers?.questions
           .filter(
             (q) => q.kind === "profile" && answers.answers[q.id] !== undefined,

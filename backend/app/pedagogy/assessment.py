@@ -1,6 +1,7 @@
 """F08/F10. Five independent answers, no result or hints until the last one."""
 
 from app.core.config import BACKEND_DIR
+from app.pedagogy import advanced
 from app.pedagogy.exercise_bank import Exercise, PrintBank
 from app.pedagogy.program_bank import ProgramTask, exam_series
 from app.pedagogy.training import grade
@@ -22,6 +23,8 @@ PASS = 4
 
 def questions(series: int, lesson="print") -> list[Exercise] | list[ProgramTask]:
     """A and B are fixed. Reuse their structure with fresh literals after B."""
+    if lesson in advanced.LESSONS:
+        return advanced.exam_series(lesson, series)
     if lesson != "print":
         return exam_series(lesson, series)
     start = (series - 1) % 2 * 5

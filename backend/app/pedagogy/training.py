@@ -9,6 +9,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.config import BACKEND_DIR
+from app.pedagogy import advanced
 from app.pedagogy.exercise_bank import Exercise, PrintBank, printed_text
 from app.pedagogy.program_bank import FOCI, ProgramTask, build, program_grade, training_bank
 from app.pedagogy.training_selection import TOPICS, observe, select
@@ -33,7 +34,11 @@ def rotation():
 
 
 ITEMS = {item.id: item for item in rotation()}
-BANKS = {"print": ITEMS, **{lesson: training_bank(lesson) for lesson in FOCI}}
+BANKS = {
+    "print": ITEMS,
+    **{lesson: training_bank(lesson) for lesson in FOCI},
+    **{lesson: advanced.training_bank(lesson) for lesson in advanced.LESSONS},
+}
 COOLDOWN = timedelta(minutes=15)
 
 
@@ -59,6 +64,8 @@ def grade(item: Exercise | ProgramTask, answer: str | int) -> bool | None:
     if item.format == "read":
         return answer == item.output
     if isinstance(item, ProgramTask):
+        if item.id.split("-")[0] in advanced.LESSONS:
+            return advanced.grade_code(item, answer)
         return program_grade(item, answer)
     if item.format == "complete" and item.starter.startswith("___") and answer.isidentifier():
         return answer == item.answer
@@ -106,6 +113,8 @@ def training_item(key):
     if key in BANKS[lesson]:
         return BANKS[lesson][key]
     _, _, focus, number = key.split("-")
+    if lesson in advanced.LESSONS:
+        return advanced.build(lesson, int(number), "write", "easy", review_focus=focus)
     if lesson != "print":
         return build(lesson, int(number), "write", "easy", focus, review=True)
     output = {
