@@ -1,5 +1,11 @@
 # Backend — FastAPI et Supabase local
 
+## Entraînement de la première leçon (F08 à F10, F13)
+
+La migration `20261229000100_print_training.sql` passe au schéma 14. Appliquer `npx.cmd --no-install supabase migration up --local` à la racine du projet, puis redémarrer les services. La [phase 7](../evaluation/phase-7.md) utilise `POST /api/v1/me/lessons/training`. Un objet vide reprend la série. Une soumission contient la version de banque, le numéro de séquence, l’identifiant d’exercice et la réponse. Le serveur lit uniquement le lot d’entraînement du pilote Python. Le modèle local n’est pas requis pour les indices préparés.
+
+## Services locaux
+
 FastAPI fournit les sondes de santé, les routes de profil et le diagnostic persistant. PostgreSQL local contient le schéma privé, les rôles limités et les questionnaires versionnés. Après envoi d’un diagnostic noté, FastAPI renvoie les bonnes réponses de la version passée et refuse toute modification des réponses soumises. Le tuteur Python utilise Ollama sur le même poste.
 
 ## Orchestration des leçons (F04 à F07 et F15)
@@ -24,7 +30,7 @@ Les variables facultatives de `.env.example` contrôlent l’activation, le mod�
 
 ## Progression des leçons Python (F10, F13)
 
-Sur une base existante, appliquer `npx.cmd --no-install supabase migration up --local` à la racine puis redémarrer FastAPI et Next.js. La sonde de disponibilité attend le schéma 13.
+Sur une base existante, appliquer `npx.cmd --no-install supabase migration up --local` à la racine puis redémarrer FastAPI et Next.js. La sonde de disponibilité attend le schéma 14.
 
 `GET /api/v1/me/lessons/progress` renvoie les leçons visitées du compte, de la plus récente à la plus ancienne. `PUT` sur la même route reçoit `lesson`, `code`, `checked`, `answer` (indice ou `null`), `section`, `caret` et `revision`. Ces routes exigent une session et le niveau 1 de Python. Les lignes de `app_private.lesson_progress` sont isolées par RLS. Une révision inférieure ou égale à celle en base donne HTTP 409.
 

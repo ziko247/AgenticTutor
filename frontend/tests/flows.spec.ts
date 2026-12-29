@@ -13,6 +13,58 @@ async function createAccount(page: Page) {
   await expect(page).toHaveURL(/\/onboarding$/);
   return email;
 }
+
+test("print training keeps hints across reload and locks quizzes after three failures", async ({
+  page,
+}) => {
+  test.setTimeout(140_000);
+  await completePythonBeginner(page, 1);
+  await page.goto("/dashboard/lessons?lesson=print");
+  const panel = page.getByRole("region", { name: "Entraînement guidé" });
+  const answer = panel.getByLabel("Votre instruction");
+  const submit = panel.getByRole("button", { name: "Vérifier ma réponse" });
+  const next = panel.getByRole("button", { name: "Continuer l’entraînement" });
+  await expect(panel).toContainText("Bienvenue");
+  await answer.fill("print(Bienvenue)");
+  await submit.click();
+  await expect(panel).toContainText("Indice 1.");
+  await expect(panel).not.toContainText("Indice 2.");
+  await page.reload();
+  await expect(answer).toHaveValue("print(Bienvenue)");
+  await expect(panel).toContainText("2 essais restants");
+  await answer.fill("print('Bienvenue !')");
+  await submit.click();
+  await expect(panel).toContainText("Indice 2.");
+  await expect(panel).not.toContainText("Voici une correction");
+  await answer.fill("print('Bienvenue')");
+  await submit.click();
+  await expect(panel).toContainText("Bonne réponse");
+  await next.click();
+  await expect(panel.getByRole("radio")).toHaveCount(4);
+  for (const index of [0, 2, 3]) {
+    await panel.getByRole("radio").nth(index).check();
+    await submit.click();
+    await expect(panel).toContainText(
+      index === 3
+        ? "Voici une correction"
+        : index === 0
+          ? "Indice 1."
+          : "Indice 2.",
+    );
+  }
+  await expect(panel.getByRole("timer")).toBeVisible();
+  await next.click();
+  await expect(panel.getByRole("radio")).toHaveCount(0);
+  await page.reload();
+  await expect(panel.getByRole("timer")).toBeVisible();
+  // The reading variant is reserved until the cooldown expires.
+  await expect(panel).toContainText("Compléter le code");
+  await expect(panel).toContainText('___("Café")');
+  await page.setViewportSize({ width: 375, height: 800 });
+  expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+});
 async function completePythonBeginner(page: Page, difficulty: number) {
   const email = await createAccount(page);
   await page.getByRole("button", { name: "Python", exact: true }).click();

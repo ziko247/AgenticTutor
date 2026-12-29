@@ -1,6 +1,6 @@
 # Contenus pédagogiques versionnés
 
-**Phase 6.** La [banque pilote Python](exercises/python/level-1/print.json) pour « Afficher un message » est distincte du fichier de démonstration `exercises/python.json`. Elle contient les solutions et attend une revue humaine. Aucun import côté navigateur. Les séries réservées restent sous `evaluation/datasets/lesson-assessments/`. Voir [la fiche et les commandes de contrôle](../evaluation/phase-6.md).
+**Phases 6 et 7.** La [banque pilote Python](exercises/python/level-1/print.json) pour « Afficher un message » est distincte du fichier de démonstration `exercises/python.json`. Le statut `pilot` limite son usage à l’entraînement local. La publication générale reste à valider. FastAPI ne fournit que la question courante, ses indices débloqués et, à la clôture, sa correction. Aucun import du fichier côté navigateur. Les séries réservées restent sous `evaluation/datasets/lesson-assessments/`. Voir [la fiche de contrôle](../evaluation/phase-6.md) et [le parcours du pilote](../evaluation/phase-7.md).
 
 - `sources/` conserve les originaux et leurs licences. La [fiche InseeFrLab](sources/inseefrlab/README.md) réunit les trois versions du TP Python et les points à relire.
 - `adaptations/` contient les variantes françaises proposées pour la revue pédagogique.

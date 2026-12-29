@@ -2,9 +2,13 @@
 
 Le [bilan de la phase 1](phase-1.md) décrit les essais de développement. Les lots finaux restent à constituer.
 
+### Phase 7 · Entraînement guidé et délai du QCM
+
+Le [protocole de phase 7](phase-7.md) reproduit les trois essais, la reprise des indices et le délai serveur de quinze minutes. Le pilote utilise les 50 exercices. Les dix questions réservées ne sont pas servies.
+
 ### Phase 6 · Banque pilote Python
 
-La [fiche de relecture et les contrôles](phase-6.md) portent sur 50 exercices et deux séries de cinq questions réservées à la validation de la première leçon. Les lots attendent la revue pédagogique. Les corrigés restent hors du parcours étudiant et du corpus du tuteur.
+La [fiche de relecture et les contrôles](phase-6.md) portent sur 50 exercices et deux séries de cinq questions réservées à la validation de la première leçon. Les lots étaient hors ligne à cette étape.
 
 ### Phase 5 · Séances et évaluation
 

@@ -19,6 +19,17 @@ Les liens utilisent le serveur local sur le port 3000. Si ton application est d�
 2. Dans [Paramètres](http://localhost:3000/dashboard/settings), ouvre **Leçons Python**. Désactive **Suivre le diagnostic**, choisis **Pas à pas** et enregistre. Rouvre la même explication.
 3. Recommence avec **En bref**. Compare le détail des explications et montre que l’exercice et le niveau restent les mêmes. Réactive **Suivre le diagnostic** et enregistre.
 
+## 2 bis. Montrer les trois essais du nouvel entraînement (2 min)
+
+Dans **Afficher un message**, arrête-toi après l’exemple guidé. Sur un compte sans entraînement antérieur, le premier message demandé est `Bienvenue`. Clique sur **Vérifier ma réponse** après chaque ligne.
+
+1. `print(Bienvenue)` donne un premier indice. Recharge pour montrer les deux essais restants.
+2. `print("Bienvenue !")` donne le deuxième indice. La correction reste cachée.
+3. `print('Bienvenue')` réussit. Clique sur **Continuer l’entraînement**.
+4. Pour le QCM sur `print("Olive")`, choisis exprès A, C puis D, en validant à chaque fois. La solution apparaît et les QCM entrent en pause pour quinze minutes. Poursuis avec une complétion et montre que le délai persiste après actualisation.
+
+Le journal de cet entraînement est distinct du bilan du rapport. Descends jusqu’à **Exercice de validation** pour l’étape 3. Les anciens comptes reprennent leur propre série. Voir [le protocole détaillé](evaluation/phase-7.md).
+
 ## 3. Faire une erreur et montrer comment le tuteur réagit (2 min)
 
 Dans **Afficher un message**, utilise **Vérifier mon code** après chaque envoi. Pour reproduire le bilan du rapport, laisse les indices et **Voir la correction** fermés pendant cette étape. Attends chaque retour avant de modifier la réponse.

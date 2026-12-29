@@ -6,7 +6,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.profile import db, identity
 from app.orchestration import lesson
+from app.orchestration.training import train
 from app.pedagogy.python_lessons import Feedback, Lesson, check_answer
+from app.pedagogy.training import Submission
 from app.repositories.lessons import has_python_lessons
 
 router = APIRouter(prefix="/api/v1/me/lessons")
@@ -61,6 +63,19 @@ def practice(body: PracticeRequest, request: Request, user_id: LessonUser):
     result = lesson.practice(db(request), user_id, body)
     if result is None:
         raise HTTPException(409, "Practice changed")
+    return result
+
+
+class TrainingRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    submission: Submission | None = None
+
+
+@router.post("/training")
+def training(body: TrainingRequest, request: Request, user_id: LessonUser):
+    result = train(db(request), user_id, body.submission)
+    if result is None:
+        raise HTTPException(409, "Training changed")
     return result
 
 

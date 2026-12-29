@@ -104,7 +104,7 @@ class PrintBank(Record):
     locale: Literal["fr"]
     prerequisites: list[Text] = Field(max_length=0)
     purpose: Literal["training", "assessment"]
-    review: Literal["pending", "rejected", "approved"]
+    review: Literal["pending", "pilot", "rejected", "approved"]
     source: Source
     items: list[Exercise] = Field(min_length=1)
 

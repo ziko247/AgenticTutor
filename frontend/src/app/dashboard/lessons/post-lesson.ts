@@ -1,7 +1,10 @@
 import { accountRequest } from "@/features/auth/profile";
 import { verifiedUser } from "@/lib/supabase/server";
 
-export async function postLesson(request: Request, path: "tutor" | "practice") {
+export async function postLesson(
+  request: Request,
+  path: "tutor" | "practice" | "training",
+) {
   const {
     data: { user },
   } = await verifiedUser();

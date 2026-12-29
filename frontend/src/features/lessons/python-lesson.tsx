@@ -5,6 +5,7 @@ import { lessons, type Lesson } from "./curriculum";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { PracticePanel } from "./practice-panel";
+import { TrainingPanel } from "./training-panel";
 import { TutorPanel } from "./tutor-panel";
 import type { LessonStyle } from "./styles";
 import type { Progress, Step } from "./progress";
@@ -167,7 +168,8 @@ export function PythonLesson({
         <p>{inlineCode(example.explanation)}</p>
       </section>
       <section id="exercise">
-        <h3>Exercice</h3>
+        {lesson.id === "print" && <TrainingPanel key={owner} owner={owner} />}
+        <h3>{lesson.id === "print" ? "Exercice de validation" : "Exercice"}</h3>
         <p>{inlineCode(exercise.prompt)}</p>
         <form
           onSubmit={(event) => {

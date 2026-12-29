@@ -1,5 +1,7 @@
 # Frontend AgenticTutor
 
+**Phase 7.** Après migration au schéma 14, ouvrir `/dashboard/lessons?lesson=print`. Le [panneau guidé](src/features/lessons/training-panel.tsx) utilise le relais `POST /dashboard/lessons/training` et les données du compte actif. Pour tester avec les services lancés, exécuter `npm.cmd run test:e2e -- tests/flows.spec.ts -g "print training"` depuis frontend. Voir [le protocole](../evaluation/phase-7.md).
+
 Le frontend utilise Next.js App Router, TypeScript et Tailwind CSS. Les dépendances exactes sont verrouillées dans `package-lock.json`. Les polices Rethink Sans et Hanken Grotesk sont distribuées localement par les paquets Fontsource.
 
 ## Lancer
@@ -98,7 +100,7 @@ Pour lancer la version optimisée : `npm run build`, puis `npm start`. Ne pas ut
 
 ## Suggestion dans la leçon (F06 et F07)
 
-Dans les six leçons, [PythonLesson](src/features/lessons/python-lesson.tsx) affiche la proposition de FastAPI sous le résultat du code. L’étudiant peut masquer le lien ou poursuivre librement. Une prédiction se présente directement dans [PracticePanel](src/features/lessons/practice-panel.tsx). Les règles restent côté serveur. Voir [la démonstration de phase 4](../evaluation/phase-4.md). Après passage au schéma 13 et démarrage des services, lancer `npm.cmd run test:e2e -- tests/flows.spec.ts -g "Python orchestration"`.
+Dans les six leçons, [PythonLesson](src/features/lessons/python-lesson.tsx) affiche la proposition de FastAPI sous le résultat du code. L’étudiant peut masquer le lien ou poursuivre librement. Une prédiction se présente directement dans [PracticePanel](src/features/lessons/practice-panel.tsx). Les règles restent côté serveur. Voir [la démonstration de phase 4](../evaluation/phase-4.md). Après passage au schéma 14 et démarrage des services, lancer `npm.cmd run test:e2e -- tests/flows.spec.ts -g "Python orchestration"`.
 
 ## À développer
 
