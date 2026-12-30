@@ -20,13 +20,14 @@ class Plan:
     sources: list[str]
     fallback: str
     observation: str = ""
+    passage: str = ""
 
     def prompt(self, question: str, style: str):
         data = context(
             question,
             self.action,
             STYLES[style],
-            {key: PASSAGES[key] for key in self.sources},
+            {key: self.passage or PASSAGES[key] for key in self.sources},
             self.observation,
         )
         data["explication"] = self.explanation
@@ -93,13 +94,24 @@ def choose(question: str, action: str, style: str, missing: bool, repeated: bool
 
 
 def acceptable(text: str, sources: list[str], plan: Plan) -> bool:
+    if plan.passage:
+        from app.pedagogy.structured_tutor import BLOCK, SOURCES, related
+
+        if (
+            sources != plan.sources
+            or len(text.split()) > 25
+            or BLOCK.search(text)
+            or re.search(r"[\[\]`]|\b\w+\s*\([^)]*\)|\b(?:True|False|None)\b", text)
+            or not related(text, SOURCES[plan.sources[0]])
+        ):
+            return False
     return bool(
         sources
         and set(sources) <= set(plan.sources)
         and 12 <= len(text) <= 200
         and text.endswith("?")
         and text.count("?") == 1
-        and not OFF_TOPIC.search(text)
+        and (plan.passage or not OFF_TOPIC.search(text))
         and not re.search(
             r"[<>{}=;\n]|www\.|\b(?:places|pages_lues|pages|ville|prenom|bonjour|rabat)\b|int\s*\(\s*input|\b(?:exec|eval|print)\b",
             text,

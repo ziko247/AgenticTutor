@@ -2,9 +2,13 @@
 
 Le [bilan de la phase 1](phase-1.md) décrit les essais de développement. Les lots finaux restent à constituer.
 
+### Phase 14 · Tuteur local aux trois niveaux
+
+Le [bilan du tuteur](phase-14.md) décrit la sélection du passage, la protection des épreuves et la comparaison à chaud des modèles 4B et 9B. Les [18 nouveaux extraits du pilote](plan-ollama.md) restent à relire avant diffusion.
+
 ### Phase 13 · Tests de passage
 
-Le [bilan](phase-13.md) explique la promotion et le quota. La prochaine étape est la revue des [18 sources proposées pour Ollama](plan-ollama.md).
+Le [bilan](phase-13.md) explique la promotion et le quota.
 
 ### Phase 11 · Python niveau 2
 

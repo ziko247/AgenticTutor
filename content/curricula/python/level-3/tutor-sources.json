@@ -1,0 +1,61 @@
+{
+  "level": 3,
+  "version": 1,
+  "review": "pilot",
+  "passages": {
+    "parameters": {
+      "text": "Un appel associe les arguments aux paramètres par position ou par nom. Une valeur par défaut sert quand l’argument correspondant est absent.",
+      "terms": "argument parametre appel fonction defaut position ordre",
+      "example": "Un tarif enfant par défaut s’applique uniquement quand l’appel omet ce tarif.",
+      "question": "Quel argument correspond au premier paramètre ?"
+    },
+    "returns": {
+      "text": "`return` termine l’appel et fournit une valeur au code appelant. Afficher une valeur et la renvoyer sont deux opérations différentes.",
+      "terms": "return renvoi renvoy retour fonction affich resultat",
+      "example": "Une fonction peut renvoyer une distance qu’un autre calcul convertira en kilomètres.",
+      "question": "Quelle valeur reste disponible après l’appel ?"
+    },
+    "scope": {
+      "text": "Un nom affecté dans une fonction est en général local à celle-ci. Une fonction interne peut aussi lire un nom défini dans la fonction qui l’entoure.",
+      "terms": "portee local global nom variable fonction externe",
+      "example": "Deux fonctions peuvent chacune appeler leur compteur local « total ».",
+      "question": "Dans quelle fonction ce nom est-il défini ?"
+    },
+    "classes": {
+      "text": "Lors de l’initialisation, `self` désigne l’instance. Une affectation comme `self.nom = nom` conserve une valeur sur cette instance.",
+      "terms": "classe attribut instance self init constructeur",
+      "example": "Chaque carte de bibliothèque conserve le nom de son propre titulaire.",
+      "question": "Quelle donnée appartient à chaque instance ?"
+    },
+    "objects": {
+      "text": "Affecter un objet à un deuxième nom ne crée aucune copie. Une modification de l’objet peut être observée à travers les deux noms.",
+      "terms": "objet instance alias copie referenc modifi",
+      "example": "Deux surnoms pour le même compte bancaire désignent le même solde.",
+      "question": "Combien d’objets distincts avez-vous créés ?"
+    },
+    "inheritance": {
+      "text": "Une sous-classe peut redéfinir une méthode. Un appel via `super()` poursuit la recherche selon l’ordre de résolution des méthodes.",
+      "terms": "herit parent enfant methode super redefini classe",
+      "example": "Un tarif étudiant peut reprendre le tarif de base puis appliquer une remise.",
+      "question": "Quelle méthode la sous-classe utilise-t-elle ?"
+    },
+    "exceptions": {
+      "text": "`except` traite une erreur correspondante. `else` s’exécute si le bloc `try` se termine normalement. `finally` sert aux opérations de fin.",
+      "terms": "erreur except try finally else exception valueerror",
+      "example": "Si la conversion d’une saisie échoue, le programme peut demander une autre valeur.",
+      "question": "Quelle opération peut déclencher cette erreur ?"
+    },
+    "files": {
+      "text": "Un bloc `with` ferme le fichier à la sortie. Le mode lecture préserve les données et le mode ajout écrit à la fin.",
+      "terms": "fichier open lecture ajout ecrir ferm with ligne mode",
+      "example": "Pour ajouter une observation au journal, on conserve les lignes précédentes.",
+      "question": "Que faut-il conserver à la fermeture du fichier ?"
+    },
+    "modules": {
+      "text": "Une importation avec `as` rend le nom choisi disponible dans le programme. C’est ce nom qu’il faut employer pour accéder à l’objet importé.",
+      "terms": "import module alias math bibliotheque",
+      "example": "Après avoir donné un surnom à un module, on emploie ce surnom dans les appels.",
+      "question": "Quel nom reste disponible après cet import ?"
+    }
+  }
+}

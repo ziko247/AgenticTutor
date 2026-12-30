@@ -49,10 +49,16 @@ class Tutor:
                     outcome = "quota"
                 else:
                     model = self.settings.tutor_model
-                    result = generate(model, {**plan.prompt(question, style), "lecon": lesson})
+                    result = generate(
+                        model,
+                        {**plan.prompt("" if plan.passage else question, style), "lecon": lesson},
+                    )
                     tokens = int(result["eval_count"])
                     suggestion = Suggestion.model_validate_json(result["message"]["content"])
-                    if acceptable(suggestion.aide, suggestion.sources, plan):
+                    if acceptable(suggestion.aide, suggestion.sources, plan) and (
+                        not plan.passage
+                        or suggestion.aide.casefold().strip(" ?") != question.casefold().strip(" ?")
+                    ):
                         followup = suggestion.aide
                         outcome = "generated"
                     else:
@@ -67,7 +73,9 @@ class Tutor:
             "explanation": plan.explanation,
             "question": followup,
             "outcome": outcome,
-            "sources": [{"lesson": key, "text": PASSAGES[key]} for key in plan.sources],
+            "sources": [
+                {"lesson": key, "text": plan.passage or PASSAGES[key]} for key in plan.sources
+            ],
         }
         trace = {
             "lesson": lesson,

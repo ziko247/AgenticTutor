@@ -116,3 +116,22 @@ def record_decision(conn, event_id, policy, model, step, skill, task):
             skill["observations"],
         ),
     )
+
+
+def training_context(database, user_id, lesson, version):
+    with database.transaction_for(user_id) as conn:
+        return conn.execute(
+            """SELECT coalesce(p.lesson_style, CASE o.ordinal WHEN 0 THEN 'guided'
+             WHEN 2 THEN 'concise' ELSE 'standard' END), coalesce(t.sequence,0),
+             t.item,t.attempt,t.correct,t.assistance
+             FROM app_private.profiles p
+             JOIN app_private.python_levels l ON l.user_id=p.user_id
+             LEFT JOIN app_private.diagnostic_answers da ON da.attempt_id=l.diagnostic_id
+               AND da.question_id IN (SELECT id FROM app_private.questions WHERE source_key='difficulty')
+             LEFT JOIN app_private.answer_options o ON o.id=da.option_id
+             LEFT JOIN LATERAL (SELECT sequence,item,attempt,correct,assistance
+             FROM app_private.training_attempts WHERE user_id=p.user_id
+             AND lesson=%s AND bank_version=%s ORDER BY sequence DESC LIMIT 1) t ON true
+             WHERE p.user_id=%s""",
+            (lesson, version, user_id),
+        ).fetchone()

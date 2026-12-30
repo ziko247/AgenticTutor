@@ -1,5 +1,7 @@
 # Backend — FastAPI et Supabase local
 
+**Phase 14.** Le schéma reste à 19. Relancer FastAPI après mise à jour du code et des fichiers de cours. Les 24 leçons passent par `POST /api/v1/me/lessons/tutor`. Démarrer Ollama en local sur 11434 avec `qwen3.5:4b`. Pour le second modèle installé, définir `$env:TUTOR_MODEL='qwen3.5:9b'` avant le lancement de l’API. Avec `$env:TUTOR_ENABLED='false'`, le serveur emploie les questions du cours. Les 18 nouveaux passages sont réservés à la démonstration locale en attendant la relecture. Voir [phase 14](../evaluation/phase-14.md).
+
 ## Parcours Python et tests de passage (F03, F08 à F10, F13)
 
 **Phases 11 et 13.** Appliquer `npx.cmd --no-install supabase migration up --local` depuis la racine puis redémarrer FastAPI et Next.js. Le schéma 18 ajoute les leçons intermédiaires, le schéma 19 les tests de niveau. Pour les niveaux 2 et 3, lire `GET /api/v1/me/lessons/advanced?level=2` ou `?level=3`. Utiliser `POST /api/v1/me/lessons/level-test` avec `level` et `action` parmi `read`, `start` et `answer`. [Contrat, critères et résultats](../evaluation/phase-13.md).

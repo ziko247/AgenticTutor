@@ -181,8 +181,12 @@ La [phase 10](evaluation/phase-10.md) applique la même règle aux six leçons P
 
 ## Phase 12 · Python niveau 3
 
-La [phase 12](evaluation/phase-12.md) ouvre neuf leçons après un diagnostic Python de 16 à 20/20. Préserver la séparation des parcours et des séries, les prérequis vérifiés par le serveur et la reprise des réponses envoyées. Le tuteur conversationnel reste réservé au corpus relu du niveau 1. Ne pas confondre styles d’explication, placement et tests de passage.
+La [phase 12](evaluation/phase-12.md) ouvre neuf leçons après un diagnostic Python de 16 à 20/20. Préserver la séparation des parcours et des séries, les prérequis vérifiés par le serveur et la reprise des réponses envoyées. À cette étape, le tuteur conversationnel était limité au niveau 1. Ne pas confondre styles d’explication, placement et tests de passage.
 
 ## Phases 11 et 13 · Niveau 2 et progression
 
 Les [leçons de niveau 2](evaluation/phase-11.md) utilisent le moteur du niveau 3. Le [test de passage](evaluation/phase-13.md) exige les leçons du niveau et 8/10, avec trois soumissions sur 24 heures. Utiliser `current_level` pour le parcours, conserver `placement_level` pour le diagnostic, et garder le tuteur hors des épreuves. Les [sources proposées pour Ollama](evaluation/plan-ollama.md) attendent une relecture.
+
+## Phase 14 · Aide locale dans les 24 leçons
+
+La [phase 14](evaluation/phase-14.md) utilise la consigne V4 au niveau 1 et V5 aux niveaux 2 et 3. Conserver la vérification des droits et du contexte avant et après génération, le repli, la séparation des épreuves et le statut de démonstration des 18 nouveaux extraits. La relecture humaine reste nécessaire avant publication. Ne pas inclure le code de l’étudiant ni sa question libre dans la consigne V5.

@@ -1,0 +1,61 @@
+{
+  "level": 2,
+  "version": 1,
+  "review": "pilot",
+  "passages": {
+    "compare": {
+      "text": "Une comparaison produit un booléen. À la limite exacte, `>=` accepte l’égalité et `>` l’exclut.",
+      "terms": "compar seuil egal borne strict operateur vrai faux",
+      "example": "À 18 ans, une personne atteint le seuil de la majorité.",
+      "question": "Que se passe-t-il exactement à la limite ?"
+    },
+    "branches": {
+      "text": "Dans une chaîne `if`, `elif`, `else`, Python exécute la première branche dont le test réussit. Le bloc final couvre les autres cas.",
+      "terms": "branche if elif else condit indent choix",
+      "example": "Un colis urgent et léger peut relever de deux catégories. Le premier test réussi décide du tarif.",
+      "question": "Quel test réussit en premier ?"
+    },
+    "logic": {
+      "text": "Pour deux tests booléens, `and` exige les deux, `or` en exige au moins un et `not` inverse le résultat qui suit.",
+      "terms": "and or not logique booleen condition inverse",
+      "example": "Pour emprunter un livre, on exige une carte valide et un exemplaire disponible.",
+      "question": "Que se passe-t-il si un seul test réussit ?"
+    },
+    "forloop": {
+      "text": "Dans `range(début, fin, pas)`, la borne finale est exclue. Le signe du pas indique le sens du parcours.",
+      "terms": "for range boucle borne pas tour parcour itera",
+      "example": "Pour visiter les étages de 2 à 4, on fixe la borne de fin à 5.",
+      "question": "Quelle est la dernière valeur visitée avant la borne de fin ?"
+    },
+    "whileloop": {
+      "text": "Le test est évalué avant chaque tour. Si la condition est fausse au départ, le corps de la boucle ne s’exécute jamais.",
+      "terms": "while boucle arret sortie break tour infini",
+      "example": "Si une réserve perd deux unités par tour, son niveau peut passer de un à moins un.",
+      "question": "Quelle variable rapproche la boucle de son arrêt ?"
+    },
+    "accumulate": {
+      "text": "Initialisez le total avant la boucle. Ajouter une unité à chaque réussite compte les éléments retenus. Ajouter leur valeur calcule leur somme.",
+      "terms": "total compteur accumul somme boucle ajout compt",
+      "example": "Compter trois achats et calculer leur coût total demande deux compteurs différents.",
+      "question": "Quelle valeur faut-il conserver après chaque tour ?"
+    },
+    "lists": {
+      "text": "L’indice zéro désigne le premier élément. Une liste non vide permet d’accéder au dernier élément avec l’indice −1.",
+      "terms": "liste indice index append tranche element longueur",
+      "example": "Dans une file de trois personnes, la deuxième occupe la position d’indice un.",
+      "question": "Quelle position correspond au premier élément ?"
+    },
+    "dicts": {
+      "text": "Une clé identifie une valeur. Si la clé manque, `get` peut renvoyer une valeur de repli sans créer d’entrée.",
+      "terms": "dict cle valeur entree get",
+      "example": "Un carnet associe chaque nom à un numéro. Une recherche peut prévoir la mention « inconnu ».",
+      "question": "Que doit-il arriver si la clé manque ?"
+    },
+    "comprehension": {
+      "text": "Dans une compréhension simple, chaque élément passe d’abord le filtre éventuel. Le calcul produit ensuite la valeur à conserver.",
+      "terms": "liste comprehension filtre transform expression",
+      "example": "Pour doubler les prix positifs, on écarte les autres valeurs avant le calcul.",
+      "question": "Quelle valeur passe le filtre avant le calcul ?"
+    }
+  }
+}

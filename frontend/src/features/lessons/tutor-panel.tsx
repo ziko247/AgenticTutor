@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Feedback, Practice, Step } from "./progress";
-import { lessons } from "./curriculum";
+import { lessons, courseFor } from "./curriculum";
 import { inlineCode } from "./inline-code";
 
 const labels = {
@@ -31,6 +31,7 @@ export function TutorPanel({
   revision,
   saved,
   feedback,
+  structured = false,
 }: {
   lesson: string;
   onPractice?: (task: Practice | null, step: Step | null) => void;
@@ -38,6 +39,7 @@ export function TutorPanel({
   revision: number;
   saved: boolean;
   feedback?: Feedback | null;
+  structured?: boolean;
 }) {
   const [message, setMessage] = useState("");
   const [reply, setReply] = useState<Reply>();
@@ -62,6 +64,12 @@ export function TutorPanel({
         },
         body: JSON.stringify({ lesson, question, action, revision }),
       });
+      if (result.status === 403) {
+        setError(
+          "L’aide est indisponible pendant les épreuves ou si le niveau a changé.",
+        );
+        return;
+      }
       if (result.status === 409) {
         setError(
           "La leçon a changé. Vérifiez votre code puis redemandez de l’aide.",
@@ -113,11 +121,16 @@ export function TutorPanel({
         <label htmlFor="tutor-message">Votre question</label>
         <textarea
           id="tutor-message"
+          disabled={structured && !saved}
           rows={3}
           maxLength={300}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="À quoi servent les guillemets ?"
+          placeholder={
+            structured
+              ? "Quel point de la leçon souhaitez-vous éclaircir ?"
+              : "À quoi servent les guillemets ?"
+          }
         />
         <button
           className="button"
@@ -135,7 +148,7 @@ export function TutorPanel({
                 ? "Même difficulté, autre exemple"
                 : labels[reply.action]}
             </strong>
-            <p>{reply.explanation}</p>
+            <p>{inlineCode(reply.explanation)}</p>
             <p>{inlineCode(reply.question)}</p>
             <small>
               {reply.outcome === "generated"
@@ -150,9 +163,11 @@ export function TutorPanel({
               <details>
                 <summary>Sources du cours ({reply.sources.length})</summary>
                 {reply.sources.map((source) => {
-                  const lesson = lessons.find(
-                    (item) => item.id === source.lesson,
-                  );
+                  const lesson = [
+                    ...lessons,
+                    ...courseFor(2).lessons,
+                    ...courseFor(3).lessons,
+                  ].find((item) => item.id === source.lesson);
                   return (
                     lesson && (
                       <p key={source.lesson}>
@@ -163,7 +178,7 @@ export function TutorPanel({
                           {lesson.title}
                         </Link>
                         <br />
-                        {source.text}
+                        {inlineCode(source.text)}
                       </p>
                     )
                   );
@@ -178,9 +193,11 @@ export function TutorPanel({
           ? ""
           : !saved
             ? "En attente de la sauvegarde."
-            : feedback
-              ? "Le tuteur tient compte de la dernière vérification."
-              : "Vérifiez votre code pour obtenir un indice ciblé."}{" "}
+            : structured
+              ? "Les indices tiennent compte de vos essais sur cet exercice."
+              : feedback
+                ? "Le tuteur tient compte de la dernière vérification."
+                : "Vérifiez votre code pour obtenir un indice ciblé."}{" "}
         La réponse peut contenir des erreurs. Évitez les données personnelles.
       </small>
     </div>

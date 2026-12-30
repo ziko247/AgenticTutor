@@ -4,11 +4,11 @@
 
 <h1 align="center">AgenticTutor</h1>
 
-AgenticTutor est un projet de fin d’année. Le tuteur local adapte ses indices et ses questions aux essais de l’étudiant dans six leçons Python. Aujourd’hui, on peut créer un compte, gérer son profil, passer un diagnostic et pratiquer avec dix exercices dans le langage choisi. Les exemples de la page d’accueil sont prédéfinis.
+AgenticTutor est un projet de fin d’année. Le parcours Python comprend 24 leçons, 8 chapitres et 3 niveaux. Le tuteur tient compte des essais et propose des indices. Ollama peut formuler une question de réflexion hors épreuve. Les règles du serveur déterminent les notes et les passages. Les exemples de la page d’accueil restent prédéfinis.
 
 [Guide du code par fonctionnalité](GUIDE_DU_CODE.md) · Écrans, API, décisions du tuteur, schéma et tests.
 
-**Rapports** · [Phase 1 – Tuteur local](evaluation/phase-1.md) · [Phase 2 – Adaptation en séance](evaluation/phase-2.md) · [Phase 3 – Suivi bayésien](evaluation/phase-3.md) · [Phase 4 – Orchestration](evaluation/phase-4.md) · [Phase 5 – Séances et évaluation](evaluation/phase-5.md) · [Phase 6 – Banque pilote](evaluation/phase-6.md) · [Phase 7 – Trois essais](evaluation/phase-7.md) · [Phase 8 – Sélection adaptative](evaluation/phase-8.md) · [Phase 9 – Validation](evaluation/phase-9.md) · [Phase 10 – Six leçons](evaluation/phase-10.md) · [Phase 11 – Niveau 2](evaluation/phase-11.md) · [Phase 12 – Niveau 3](evaluation/phase-12.md) · [Phase 13 – Tests de passage](evaluation/phase-13.md) · [Plan Ollama](evaluation/plan-ollama.md)
+**Rapports** · [Phase 1 – Tuteur local](evaluation/phase-1.md) · [Phase 2 – Adaptation en séance](evaluation/phase-2.md) · [Phase 3 – Suivi bayésien](evaluation/phase-3.md) · [Phase 4 – Orchestration](evaluation/phase-4.md) · [Phase 5 – Séances et évaluation](evaluation/phase-5.md) · [Phase 6 – Banque pilote](evaluation/phase-6.md) · [Phase 7 – Trois essais](evaluation/phase-7.md) · [Phase 8 – Sélection adaptative](evaluation/phase-8.md) · [Phase 9 – Validation](evaluation/phase-9.md) · [Phase 10 – Six leçons](evaluation/phase-10.md) · [Phase 11 – Niveau 2](evaluation/phase-11.md) · [Phase 12 – Niveau 3](evaluation/phase-12.md) · [Phase 13 – Tests de passage](evaluation/phase-13.md) · [Phase 14 – Ollama dans les trois niveaux](evaluation/phase-14.md)
 
 ## Aperçu de l’application
 
@@ -141,11 +141,11 @@ Pour arrêter le projet, faites `Ctrl+C` dans les terminaux 2 et 3, puis exécut
 
 **Python niveau 1.** Chaque leçon dispose de 50 exercices et de deux séries réservées de cinq questions. Après au moins huit exercices et vérification des acquis, réussir 4/5 ouvre la suite. Les anciennes validations par code et QCM restent enregistrées mais exigent désormais une épreuve pour débloquer la leçon suivante. La validation de `print` obtenue en phase 9 reste acquise. [Répéter la démonstration](evaluation/parcours-niveau-1.md).
 
-**Quelle étape essayer ensuite ?** Dans les six leçons, le serveur associe l’erreur observée à la notion concernée, tient compte des premiers essais et propose une suite. Les conseils sont facultatifs dans les leçons accessibles. Le serveur vérifie les prérequis dans l’ordre du cours. Le [rapport de phase 4](evaluation/phase-4.md) montre comment retrouver le motif d’une décision.
+**Quelle étape essayer ensuite ?** Dans les six leçons du niveau 1, le serveur associe l’erreur observée à la notion concernée, tient compte des premiers essais et propose une suite. Les conseils sont facultatifs dans les leçons accessibles. Le serveur vérifie les prérequis dans l’ordre du cours. Le [rapport de phase 4](evaluation/phase-4.md) montre comment retrouver le motif d’une décision.
 
 **Mes acquis en Python.** Le [bilan du tableau de bord](http://127.0.0.1:3000/dashboard#mastery) estime la maîtrise de six notions par suivi bayésien (BKT). Ouvrez une notion pour voir comment chaque réponse autonome modifie son estimation et retrouver les erreurs répétées sur plusieurs programmes. « Mes séances » regroupe les activités du compte et détaille les trois dernières séances. Une pause de 30 minutes sépare deux séances. Une suggestion tient compte des prérequis et des questions disponibles. La reprise de la leçon reste indépendante. Les paramètres sont expérimentaux. [Comprendre le calcul et comparer les prévisions](evaluation/phase-3.md).
 
-**Tuteur local en français.** Ouvrez [les leçons Python](http://127.0.0.1:3000/dashboard/lessons). L’introduction accepte les questions sur les deux chapitres. Dans chaque leçon, FastAPI adapte l’aide aux dernières vérifications et cite les extraits validés. Ollama propose une question de réflexion. À la deuxième erreur similaire sur un code modifié, demandez un indice pour obtenir un autre exemple. Une courte prédiction permet ensuite de retravailler la difficulté. Après une réussite avec aide, un nouveau cas permet de vérifier le raisonnement sans indice. Le code et le QCM libres servent à réviser. L’épreuve de chaque leçon se passe sans tuteur.
+**Tuteur local en français.** Ouvrez [les leçons Python](http://127.0.0.1:3000/dashboard/lessons). Le niveau 1 utilise six extraits relus et propose des lectures de code facultatives. Les niveaux 2 et 3 utilisent un extrait de démonstration par leçon, en attente de relecture. Après deux erreurs, demandez un indice pour obtenir un exemple. Le serveur cite la source et contrôle la question proposée par Ollama. Les épreuves de leçon et de niveau se passent sans tuteur.
 
 Pour activer la génération, lancer Ollama sur ce poste au port 11434 et vérifier que `ollama list` contient `qwen3.5:4b`. Si besoin, télécharger le modèle avec `ollama pull qwen3.5:4b`. Sans Ollama, le panneau propose une aide issue du cours. Les autres commandes restent identiques. Voir [configuration du pilote](backend/README.md) et [comparaison des modèles](evaluation/phase-1.md).
 
@@ -177,7 +177,8 @@ Les cases cochées correspondent au parcours vérifié en local. Le détail des 
 - [x] F02 à F04, F07 à F11 et F13 — ouvrir le niveau 3 après placement, adapter l’entraînement et vérifier les neuf leçons en base et dans le navigateur. [Phase 12](evaluation/phase-12.md).
 - [x] F02 à F04, F07 à F11 et F13 — neuf leçons Python intermédiaires, 450 variantes d’entraînement et deux séries par leçon. [Phase 11](evaluation/phase-11.md).
 - [x] F03, F10 et F13 — tests de passage 1 → 2 et 2 → 3, épreuve finale et quota par compte. [Phase 13](evaluation/phase-13.md).
-- [ ] Étendre le tuteur Ollama aux niveaux 2 et 3 après revue des [18 extraits proposés](evaluation/plan-ollama.md).
+- [x] F05 à F07, F09 et F15 — tester le tuteur local aux trois niveaux, avec relance facultative, sources et repli. [Phase 14](evaluation/phase-14.md).
+- [ ] Faire relire les [18 extraits du pilote](evaluation/plan-ollama.md) avant diffusion et évaluer les aides auprès d’étudiants.
 - [ ] Faire relire le corpus avant publication et mesurer les résultats avec des étudiants.
 - [ ] Préparer les niveaux Python 2 et 3 et les deux tests de passage.
 - [x] F05, F06, F09 et F15 — tester le tuteur local sur la conversion en entier, afficher les extraits du cours et changer d’exemple après deux essais distincts présentant la même erreur.

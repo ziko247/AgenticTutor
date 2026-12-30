@@ -1,12 +1,12 @@
 # Étendre le tuteur Ollama aux niveaux 2 et 3
 
-**Prochaine étape après les tests de passage · F05 à F07 et F15**
+**Plan initial · F05 à F07 et F15**. La [phase 14](phase-14.md) détaille les essais réalisés. La liste ci-dessous sert à la revue pédagogique avant diffusion.
 
 ## Ce qui fonctionne déjà
 
 Les six leçons du niveau 1 disposent de [sources relues](../content/curricula/python/level-1/tutor-sources.json). Le [routeur pédagogique](../backend/app/pedagogy/lesson_tutor.py) choisit l’aide. Le [service de génération](../backend/app/services/tutor.py) sollicite le modèle local pour une question de réflexion et contrôle la sortie. Le [correcteur](../backend/app/pedagogy/training.py) garde la décision sur la réponse.
 
-Aux niveaux 2 et 3, la sélection des exercices et les deux indices fonctionnent sans génération. Aucun de ces 18 extraits proposés ci-dessous ne fait encore partie du corpus du tuteur. Le modèle par défaut dans la configuration est `qwen3.5:4b`. Des manifestes locaux sont présents pour les variantes 4B et 9B. Cette vérification ne mesure ni la disponibilité du service ni sa vitesse.
+Aux niveaux 2 et 3, la sélection des exercices et les deux indices fonctionnent sans génération. Les 18 extraits sont intégrés au pilote local avec le statut `pilot`. Le modèle par défaut est `qwen3.5:4b`. Les deux variantes ont été testées à chaud. La mesure à froid sur ces nouvelles demandes reste à faire.
 
 ## Lot à relire avec l’encadrante
 
@@ -33,7 +33,7 @@ Les formulations suivantes sont proposées à partir du [cours de niveau 2](../c
 | Fichiers | Un bloc `with` ferme le fichier à la sortie. Le mode lecture préserve les données et le mode ajout écrit à la fin. |
 | Modules | Une importation avec `as` rend le nom choisi disponible dans le programme. C’est ce nom qu’il faut employer pour accéder à l’objet importé. |
 
-## Ordre d’intégration
+## Ordre d’intégration initialement prévu
 
 1. **Valider les sources.** Publier seulement les passages relus, avec une clé par niveau et leçon. Conserver les textes d’évaluation hors du corpus.
 2. **Brancher une leçon de chaque niveau.** Commencer par `forloop` et `parameters`. Partir de l’exercice courant, de la difficulté vérifiée et du style. Les nouvelles leçons ne possèdent pas le brouillon du tuteur historique. Rattacher la demande à la séquence de la tentative et revérifier cette séquence après génération.

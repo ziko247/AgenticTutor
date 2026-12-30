@@ -152,6 +152,7 @@ export function PythonChapter({
           {lesson ? (
             "tip" in lesson ? (
               <AdvancedLesson
+                tutorTarget={tutorTarget}
                 key={lesson.id}
                 lesson={lesson}
                 owner={owner}
@@ -276,7 +277,7 @@ export function PythonChapter({
               rédiger vos instructions.
             </p>
           </section>
-          {advanced ? (
+          {advanced && !lesson ? (
             <section>
               <h2>Validation</h2>
               <p>

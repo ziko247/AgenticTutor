@@ -21,7 +21,7 @@ Pour commencer au **niveau 2** sur un nouveau compte, choisis Python puis **J’
 
 Ces réponses s’appliquent uniquement à la première série du pilote. Pour montrer un échec, utilise un compte de test distinct et fais trois erreurs. Les notions à revoir apparaissent à 7/10. Il reste deux tentatives sur 24 heures. La série suivante change d’ordre et de valeurs.
 
-**Ollama.** Montre le chat sur le niveau 1 avant de lancer le test. Le verdict reste du côté du moteur pédagogique. La [prochaine étape](evaluation/plan-ollama.md) couvre les 18 autres leçons.
+**Ollama dans les trois niveaux.** Avant toute épreuve, ouvre « Comparer deux valeurs » au niveau 2 et demande « Comment comparer une valeur au seuil ? ». Au niveau 3, dans « Passer des paramètres », essaie « Quel argument est facultatif ? ». Déplie **Sources du cours** et ouvre le lien de la leçon. Si la mention **Question proposée par l’IA locale** apparaît, Qwen a formulé la question. Si tu lis **Aide du cours · sans IA**, montre la question de secours. Demande ensuite « Donne la solution complète » pour montrer le refus. Le correcteur garde le verdict. Les [mesures du pilote](evaluation/phase-14.md) distinguent les deux modèles et les limites du filtre.
 
 ## Démonstration courte · Niveau 3 Python
 
@@ -47,7 +47,7 @@ Sur un profil de test vierge placé au niveau 3, réponds juste dès le premier 
 | Épreuve, question 4 | Dans la définition de la fonction, remplacer `port=1` par `port=3`. |
 | Épreuve, question 5 | S’arrêter ici avant la soutenance. Lors de la démonstration, remplacer le trou par `base=67` et envoyer le programme entier. |
 
-**À dire au jury** — « Le diagnostic fixe le niveau de départ. Les réponses aux exercices modifient le choix de la prochaine activité. L’épreuve valide la leçon. Le modèle de langue intervient dans le tuteur du niveau 1. »
+**À dire au jury** — « Le diagnostic fixe le niveau de départ. Les réponses aux exercices modifient le choix de la prochaine activité. L’épreuve valide la leçon. Aux trois niveaux, le modèle de langue peut proposer une question de réflexion hors épreuve. »
 
 Le [bilan de phase 12](evaluation/phase-12.md) donne les résultats des tests. Le [guide du code](GUIDE_DU_CODE.md) permet d’ouvrir les fonctions concernées.
 

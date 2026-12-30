@@ -1,9 +1,11 @@
 """Handle a training or assessment turn in one account-scoped transaction."""
 
 from app.pedagogy.assessment import EXAM, PASS, assessment_state, questions, results
+from app.pedagogy.structured_tutor import choose
 from app.pedagogy.training import BANK, Submission, grade, training_item, view
 from app.repositories import assessment
 from app.repositories.training import append_attempt, load_attempts
+from app.repositories.tutor import training_context
 
 
 def session(history, now, exam, lesson, submitted=None):
@@ -66,3 +68,18 @@ def train(database, user_id, submission: Submission | None, start=None, lesson="
             return None
         history.append(row)
         return session(history, row["created_at"], exam, lesson, item)
+
+
+def ask_structured(database, user_id, body, tutor):
+    args = (database, user_id, body.lesson, BANK.version)
+    row = training_context(*args)
+    if not row or row[1] + 1 != body.revision:
+        return None
+    style, _, item, attempt, correct, assistance = row
+    focus = training_item(item).focus if item and not correct and assistance != "solution" else None
+    plan = choose(body.lesson, body.question, body.action, style, focus, attempt if focus else 0)
+    reply, _ = tutor.respond(user_id, body.lesson, plan, body.question, style)
+    if training_context(*args) != row:
+        return None
+    reason = "repeated_error" if focus and attempt == 2 and plan.action == "example" else "request"
+    return {**reply, "reason": reason, "practice": None, "step": None}

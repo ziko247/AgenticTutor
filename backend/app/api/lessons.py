@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.api.profile import db, identity
 from app.orchestration import lesson
 from app.orchestration.level_test import advance
-from app.orchestration.training import train
+from app.orchestration.training import ask_structured, train
 from app.pedagogy.advanced import LESSONS, AdvancedLesson, IntermediateLesson
 from app.pedagogy.python_lessons import Feedback, Lesson, check_answer
 from app.pedagogy.training import Submission
@@ -44,7 +44,7 @@ class PracticeRequest(BaseModel):
 
 
 class HelpRequest(BaseModel):
-    lesson: Lesson | Literal["introduction"] = "conversion"
+    lesson: Lesson | IntermediateLesson | AdvancedLesson | Literal["introduction"] = "conversion"
     model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
     revision: int = Field(gt=0, le=9007199254740991)
     action: Literal["hint", "example", "explain"]
@@ -109,11 +109,22 @@ def training(body: TrainingRequest, request: Request, user_id: Annotated[UUID, D
     return result
 
 
+def require_tutor_access(request, user_id, target):
+    if target in LESSONS:
+        require_advanced(request, user_id, LESSONS[target])
+    else:
+        lesson_user(request, user_id)
+    require_access(request, user_id, target, True)
+
+
 @router.post("/tutor")
 @router.post("/conversion/tutor", include_in_schema=False)
-def tutor(body: HelpRequest, request: Request, user_id: LessonUser):
-    require_access(request, user_id, body.lesson, True)
-    response = lesson.ask(db(request), user_id, body, request.app.state.tutor)
+def tutor(body: HelpRequest, request: Request, user_id: Annotated[UUID, Depends(identity)]):
+    require_tutor_access(request, user_id, body.lesson)
+    ask = ask_structured if body.lesson in LESSONS else lesson.ask
+    response = ask(db(request), user_id, body, request.app.state.tutor)
+    # Another tab can start an assessment while the model is responding.
+    require_tutor_access(request, user_id, body.lesson)
     if response is None:
         raise HTTPException(409, "Lesson changed")
     return response

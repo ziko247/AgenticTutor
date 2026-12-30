@@ -121,11 +121,13 @@ export function TrainingPanel({
   lesson,
   advanced = false,
   onStatus,
+  onSequence,
 }: {
   owner: string;
   lesson: string;
   advanced?: boolean;
   onStatus: (status: Session["exam"]["status"]) => void;
+  onSequence?: (sequence: number) => void;
 }) {
   const [session, setSession] = useState<Session | null>(null);
   const [busy, setBusy] = useState(false);
@@ -153,7 +155,8 @@ export function TrainingPanel({
       : null;
   useEffect(() => {
     if (exam) onStatus(exam.status);
-  }, [exam, onStatus]);
+    if (session) onSequence?.(session.sequence);
+  }, [exam, onStatus, onSequence, session]);
   function display(data: Session) {
     setSession(data);
     if (!data.unsupported) setAnswer(data.item?.previous ?? "");

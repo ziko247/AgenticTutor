@@ -34,7 +34,7 @@ Le [schéma 19](../supabase/migrations/20261229000600_python_level_tests.sql) co
 
 La page appelle `POST /dashboard/lessons/level-test/turn`. Next.js vérifie le compte et transmet à `POST /api/v1/me/lessons/level-test`. Pour consulter le niveau 2, envoyer `{"level":2,"action":"read"}`. Pour commencer, transmettre `action=start` et la série renvoyée. Pour répondre, transmettre `action=answer`, la série, la position et le texte. Le serveur renvoie 403 en cas de mauvais niveau, 409 pour une action interdite ou périmée et 422 pour une entrée mal formée.
 
-Ollama ne reçoit ni les questions ni les réponses de ce lot. Le point d’accès du tuteur bloque l’aide pendant une épreuve en cours. Le [plan Ollama](plan-ollama.md) détaille les sources à relire et les vérifications prévues pour les niveaux 2 et 3.
+Ollama ne reçoit ni les questions ni les réponses de ce lot. Le point d’accès du tuteur bloque l’aide pendant une épreuve en cours. Le [bilan de phase 14](phase-14.md) décrit les vérifications effectuées pour les niveaux 2 et 3.
 
 ## Tests exécutés
 

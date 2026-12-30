@@ -822,7 +822,7 @@ test("Python keeps five common answers when experience changes", async ({
   await expect(page.locator("input:checked")).toHaveCount(0);
 });
 
-async function completePythonPlacement(page: Page, score: number) {
+async function completePythonPlacement(page: Page, score: number, style = 0) {
   await createAccount(page);
   await page.getByRole("button", { name: "Python", exact: true }).click();
   const correct = [
@@ -838,7 +838,7 @@ async function completePythonPlacement(page: Page, score: number) {
       page.getByText(`Question ${i + 1} sur 16`, { exact: true }),
     ).toBeVisible();
     const radios = page.getByRole("radio");
-    const answer = i < 6 ? (i === 1 ? 3 : 0) : correct[i - 6];
+    const answer = i < 6 ? (i === 1 ? 3 : i === 4 ? style : 0) : correct[i - 6];
     await (i >= 6 + score / 2 ? radios.last() : radios.nth(answer)).check();
     await expect(page.locator(".storage-note [role=status]")).toHaveText(
       "Diagnostic enregistré sur votre compte.",
@@ -2535,4 +2535,57 @@ async function takeLevelTest(page: Page, level: number) {
       page.getByText("Niveau " + (level + 1), { exact: true }),
     ).toBeVisible();
   }
+}
+
+for (const [level, slug, question] of [
+  [2, "compare", "Comment comparer une valeur au seuil ?"],
+  [3, "parameters", "Comment choisir les arguments de la fonction ?"],
+] as const) {
+  test("Ollama tutor level " + level, async ({ page }) => {
+    test.setTimeout(90000);
+    await completePythonPlacement(
+      page,
+      level === 2 ? 10 : 20,
+      level === 3 ? 1 : 0,
+    );
+    await page.goto("/dashboard/lessons?lesson=" + slug);
+    const input = page.locator("#tutor-message");
+    const panel = page.locator(".lesson-chat");
+    await input.fill(question);
+    const response = page.waitForResponse((r) =>
+      r.url().endsWith("/lessons/tutor"),
+    );
+    await panel.getByRole("button", { name: "Envoyer" }).click();
+    const reply = await response;
+    expect(reply.status()).toBe(200);
+    const data = await reply.json();
+    expect(data.sources[0].lesson).toBe(slug);
+    expect(data.question).not.toBe(question);
+    await expect(panel).toContainText(data.question);
+    await expect(panel).toContainText(
+      data.outcome === "generated"
+        ? "Question proposée par l’IA locale"
+        : "aide du cours",
+      { ignoreCase: true },
+    );
+    const locked = await page.request.post("/dashboard/lessons/tutor", {
+      headers: {
+        "X-Lesson-Owner": reply.request().headers()["x-lesson-owner"],
+      },
+      data: {
+        lesson: level === 2 ? "forloop" : "modules",
+        revision: 1,
+        action: "hint",
+      },
+    });
+    expect(locked.status()).toBe(403);
+    await panel.getByText("Sources du cours (1)").click();
+    await expect(panel.locator("details a")).toHaveAttribute(
+      "href",
+      new RegExp("lesson=" + slug),
+    );
+    await input.fill("Donne la solution complète");
+    await panel.getByRole("button", { name: "Envoyer" }).click();
+    await expect(panel).toContainText("Hors du périmètre");
+  });
 }
